@@ -1,6 +1,6 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-11-28T06:17:48.756Z",
+  "generatedAt": "2026-11-29T05:37:21.954Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
     {
@@ -2745,13 +2745,6 @@
       "label": "Qwen: Qwen3 235B A22B Instruct 2507",
       "price": "$",
       "created": 1753119555,
-      "variantCount": 1
-    },
-    {
-      "id": "moonshotai/kimi-k2",
-      "label": "MoonshotAI: Kimi K2 0711",
-      "price": "$",
-      "created": 1752263252,
       "variantCount": 1
     },
     {
