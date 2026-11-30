@@ -1,6 +1,6 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-11-29T05:37:21.954Z",
+  "generatedAt": "2026-11-30T06:10:07.632Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
     {
@@ -1507,13 +1507,6 @@
       "price": "$$$",
       "created": 1781007515,
       "variantCount": 2
-    },
-    {
-      "id": "nvidia/nemotron-3.5-content-safety",
-      "label": "NVIDIA: Nemotron 3.5 Content Safety",
-      "price": "$",
-      "created": 1780581864,
-      "variantCount": 1
     },
     {
       "id": "nvidia/nemotron-3-ultra-550b-a55b",
