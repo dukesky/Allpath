@@ -1,13 +1,55 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-11-30T06:10:07.632Z",
+  "generatedAt": "2026-12-01T01:01:27.645Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
+    {
+      "id": "~google/gemini-hydrogen-latest",
+      "label": "Google: Gemini Hydrogen Latest",
+      "price": "$$",
+      "created": 1796076157,
+      "variantCount": 1
+    },
+    {
+      "id": "~google/gemini-carbon-latest",
+      "label": "Google: Gemini Carbon Latest",
+      "price": "$$",
+      "created": 1796076156,
+      "variantCount": 1
+    },
+    {
+      "id": "~google/gemini-neon-latest",
+      "label": "Google: Gemini Neon Latest",
+      "price": "$$",
+      "created": 1796075579,
+      "variantCount": 1
+    },
+    {
+      "id": "~moonshotai/kimi-pro-latest",
+      "label": "MoonshotAI: Kimi Pro Latest",
+      "price": "$$",
+      "created": 1796047803,
+      "variantCount": 1
+    },
+    {
+      "id": "stepfun/step-5",
+      "label": "StepFun: Step 5",
+      "price": "$$",
+      "created": 1796019325,
+      "variantCount": 1
+    },
     {
       "id": "inclusionai/lingsante-3.1-air-vl",
       "label": "inclusionAI: LingSante 3.1 Air VL",
       "price": "$",
       "created": 1795705284,
+      "variantCount": 1
+    },
+    {
+      "id": "inclusionai/ling-3.2-air",
+      "label": "inclusionAI: Ling 3.2 Air",
+      "price": "$",
+      "created": 1795589560,
       "variantCount": 1
     },
     {
@@ -184,13 +226,6 @@
       "price": "$$",
       "created": 1794326871,
       "variantCount": 2
-    },
-    {
-      "id": "nex-agi/nex-n2.6",
-      "label": "Nex AGI: Nex-N2.6",
-      "price": "$",
-      "created": 1794282379,
-      "variantCount": 1
     },
     {
       "id": "thinkingmachines/inkling-2-small",
@@ -400,20 +435,6 @@
       "label": "PrismML: Ternary Bonsai 2 9B",
       "price": "$",
       "created": 1792130995,
-      "variantCount": 1
-    },
-    {
-      "id": "moondream/moondream3-preview",
-      "label": "Moondream: Moondream 3 Preview",
-      "price": "$",
-      "created": 1792102385,
-      "variantCount": 1
-    },
-    {
-      "id": "moondream/moondream3.1-9b-a2b",
-      "label": "Moondream: Moondream 3.1",
-      "price": "$",
-      "created": 1792102373,
       "variantCount": 1
     },
     {
@@ -858,20 +879,6 @@
       "variantCount": 2
     },
     {
-      "id": "nex-agi/nex-n2.5-mini",
-      "label": "Nex AGI: Nex-N2.5-Mini",
-      "price": "$",
-      "created": 1788890061,
-      "variantCount": 1
-    },
-    {
-      "id": "nex-agi/nex-n2.5-pro",
-      "label": "Nex AGI: Nex-N2.5-Pro",
-      "price": "$",
-      "created": 1788890050,
-      "variantCount": 1
-    },
-    {
       "id": "openai/gpt-6-astra",
       "label": "OpenAI: GPT-6 Astra",
       "price": "$$$",
@@ -1157,13 +1164,6 @@
       "price": "$",
       "created": 1786302394,
       "variantCount": 2
-    },
-    {
-      "id": "inclusionai/ling-3.0-tiny",
-      "label": "inclusionAI: Ling 3.0 Tiny",
-      "price": "$",
-      "created": 1786034890,
-      "variantCount": 1
     },
     {
       "id": "meta/muse-spark-1.2",
@@ -1464,14 +1464,7 @@
       "label": "Z.ai: GLM 5.2",
       "price": "$$",
       "created": 1781631930,
-      "variantCount": 2
-    },
-    {
-      "id": "z-ai/glm-5.2:batch",
-      "label": "Z.ai: GLM 5.2 (batch)",
-      "price": "$",
-      "created": 1781631930,
-      "variantCount": 2
+      "variantCount": 1
     },
     {
       "id": "openrouter/fusion",
@@ -2500,14 +2493,7 @@
       "label": "Anthropic: Claude Sonnet 4.5",
       "price": "$$",
       "created": 1759161676,
-      "variantCount": 2
-    },
-    {
-      "id": "anthropic/claude-sonnet-4.5:batch",
-      "label": "Anthropic: Claude Sonnet 4.5 (batch)",
-      "price": "$$",
-      "created": 1759161676,
-      "variantCount": 2
+      "variantCount": 1
     },
     {
       "id": "deepseek/deepseek-v3.2-exp",
