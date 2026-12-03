@@ -1,8 +1,22 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-12-02T10:05:03.173Z",
+  "generatedAt": "2026-12-03T14:27:14.289Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
+    {
+      "id": "~recursive/flint-latest:free",
+      "label": "Recursive: Flint Latest (free)",
+      "price": "$",
+      "created": 1796252847,
+      "variantCount": 1
+    },
+    {
+      "id": "recursive/flint-v1.1:free",
+      "label": "Recursive: Flint 1.1 (free)",
+      "price": "$",
+      "created": 1796248465,
+      "variantCount": 1
+    },
     {
       "id": "z-ai/glm-5.4",
       "label": "Z.ai: GLM 5.4",
@@ -351,7 +365,14 @@
       "label": "Particle AI: Particle-1",
       "price": "$",
       "created": 1793207893,
-      "variantCount": 1
+      "variantCount": 2
+    },
+    {
+      "id": "particle-ai/particle-1:free",
+      "label": "Particle AI: Particle-1 (free)",
+      "price": "$",
+      "created": 1793207893,
+      "variantCount": 2
     },
     {
       "id": "openai/gpt-6.1-terra-pro",
@@ -396,13 +417,6 @@
       "variantCount": 2
     },
     {
-      "id": "recursive/flint-v1.0:free",
-      "label": "Recursive: Flint (free)",
-      "price": "$",
-      "created": 1792622765,
-      "variantCount": 1
-    },
-    {
       "id": "minimax/minimax-m3.1-flash",
       "label": "MiniMax: MiniMax M3.1 Flash",
       "price": "$",
@@ -414,14 +428,21 @@
       "label": "DeepSeek: DeepSeek V4.1 Flash 1017",
       "price": "$",
       "created": 1792225624,
-      "variantCount": 2
+      "variantCount": 3
     },
     {
       "id": "deepseek/deepseek-v4.1-flash-1017:batch",
       "label": "DeepSeek: DeepSeek V4.1 Flash 1017 (batch)",
       "price": "$",
       "created": 1792225624,
-      "variantCount": 2
+      "variantCount": 3
+    },
+    {
+      "id": "deepseek/deepseek-v4.1-flash-1017:tee",
+      "label": "DeepSeek: DeepSeek V4.1 Flash 1017 (TEE)",
+      "price": "$",
+      "created": 1792225624,
+      "variantCount": 3
     },
     {
       "id": "elorian/glimpse",
@@ -512,13 +533,6 @@
       "label": "Meta: Muse Wonder",
       "price": "$$$",
       "created": 1791807945,
-      "variantCount": 1
-    },
-    {
-      "id": "stepfun/step-5-preview",
-      "label": "StepFun: Step 5 Preview",
-      "price": "$$",
-      "created": 1791462849,
       "variantCount": 1
     },
     {
@@ -645,13 +659,6 @@
       "label": "AionLabs: Aion 3.5",
       "price": "$$",
       "created": 1790170961,
-      "variantCount": 1
-    },
-    {
-      "id": "upstage/solar-mini4",
-      "label": "Upstage: Solar Mini 4",
-      "price": "$",
-      "created": 1790160358,
       "variantCount": 1
     },
     {
@@ -806,7 +813,14 @@
       "label": "DeepSeek: DeepSeek Flash Latest",
       "price": "$",
       "created": 1789399150,
-      "variantCount": 1
+      "variantCount": 2
+    },
+    {
+      "id": "~deepseek/deepseek-flash-latest:tee",
+      "label": "DeepSeek: DeepSeek Flash Latest (TEE)",
+      "price": "$",
+      "created": 1789399150,
+      "variantCount": 2
     },
     {
       "id": "inference-net/schematron-v2-turbo",
@@ -988,7 +1002,14 @@
       "label": "Z.ai: GLM Flash Latest",
       "price": "$",
       "created": 1787817633,
-      "variantCount": 1
+      "variantCount": 2
+    },
+    {
+      "id": "~z-ai/glm-flash-latest:tee",
+      "label": "Z.ai: GLM Flash Latest (TEE)",
+      "price": "$",
+      "created": 1787817633,
+      "variantCount": 2
     },
     {
       "id": "qwen/qwen3.8-flash",
@@ -1002,14 +1023,21 @@
       "label": "Z.ai: GLM 5.3 Flash",
       "price": "$",
       "created": 1787752741,
-      "variantCount": 2
+      "variantCount": 3
     },
     {
       "id": "z-ai/glm-5.3-flash:batch",
       "label": "Z.ai: GLM 5.3 Flash (batch)",
       "price": "$",
       "created": 1787752741,
-      "variantCount": 2
+      "variantCount": 3
+    },
+    {
+      "id": "z-ai/glm-5.3-flash:tee",
+      "label": "Z.ai: GLM 5.3 Flash (TEE)",
+      "price": "$",
+      "created": 1787752741,
+      "variantCount": 3
     },
     {
       "id": "meta/muse-spark-1.2-contributor",
@@ -2155,7 +2183,7 @@
     {
       "id": "moonshotai/kimi-k2.5",
       "label": "MoonshotAI: Kimi K2.5",
-      "price": "$$",
+      "price": "$",
       "created": 1769487076,
       "variantCount": 1
     },
@@ -2542,13 +2570,6 @@
       "label": "Qwen: Qwen3 Next 80B A3B Instruct",
       "price": "$",
       "created": 1757612213,
-      "variantCount": 1
-    },
-    {
-      "id": "moonshotai/kimi-k2-0905",
-      "label": "MoonshotAI: Kimi K2 0905",
-      "price": "$$",
-      "created": 1757021147,
       "variantCount": 1
     },
     {
