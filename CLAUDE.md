@@ -99,6 +99,24 @@ ignores `expiresAt` for them).
 - Featuring/unfeaturing can take up to 5 minutes to show (per-instance cache). In `next dev` the memo also resets
   whenever a route compiles; restart the dev server to force a refresh.
 
+## Personal Site (Tian Zhang)
+
+Two more host rewrites in `middleware.ts`, same app and deploy: `tian.all-path.com` → `/tian` (personal home page)
+and `blog.all-path.com` → `/blog` (personal blog). Both are also reachable on the main host at those paths. Each of
+the two hosts also serves the other's tree unrewritten, so in-site links are always plain `/tian` and `/blog/<slug>`.
+Links from product pages to the personal site must be absolute (`https://all-path.com/tian`): a bare `/tian` on
+`trading.all-path.com` would be rewritten into the trading tree.
+
+- Pages live in the route group `app/(personal)/` (shared layout + `PersonalChrome.tsx`); colours are the `p-*`
+  Tailwind tokens backed by CSS variables in `app/globals.css` (`.personal`, light and dark).
+- `app/(personal)/tian/HeroAnimation.tsx` is the hero animation (canvas, no library). It is self-contained so it can
+  be replaced; its header comment lists the behaviours a replacement must keep. Geometry: `lib/pathField.ts`.
+- **Adding a blog post**: create `lib/personalBlog/posts/<slug>.ts` (metadata + Markdown body; copy the existing
+  post), then import it into `PERSONAL_BLOG_POSTS` in `lib/personalBlog.ts`. Index, post page, prev/next, reading
+  time, Open Graph image and the home page's Writing list follow. Markdown subset: `lib/miniMarkdown.ts`.
+- This blog is separate from the Trading Agent product blog (`lib/tradingBlog.ts`, `app/trading/blog/`).
+- Public repo: no email address or private details on these pages; bio facts only as confirmed by Tian.
+
 ## Env Vars (`.env.local`)
 
 ```

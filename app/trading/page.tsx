@@ -447,6 +447,10 @@ export default function TradingPage() {
             <a className="hover:text-primary" href={`mailto:${CONTACT_EMAIL}`}>
               Contact
             </a>
+            {/* Absolute: on trading.all-path.com a bare /tian would land in the trading tree. */}
+            <a className="hover:text-primary" href="https://all-path.com/tian">
+              Built by Tian Zhang
+            </a>
           </div>
         </footer>
       </div>

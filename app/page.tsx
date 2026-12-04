@@ -136,6 +136,9 @@ export default function HomePage() {
             <a className="hover:text-primary" href={GITHUB_URL} rel="noopener noreferrer" target="_blank">
               GitHub
             </a>
+            <Link className="hover:text-primary" href="/tian">
+              Built by Tian Zhang
+            </Link>
           </div>
         </footer>
       </div>
