@@ -1,8 +1,15 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-12-03T14:27:14.289Z",
+  "generatedAt": "2026-12-04T12:56:58.530Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
+    {
+      "id": "minimax/minimax-m4",
+      "label": "MiniMax: MiniMax M4",
+      "price": "$$",
+      "created": 1796311489,
+      "variantCount": 1
+    },
     {
       "id": "~recursive/flint-latest:free",
       "label": "Recursive: Flint Latest (free)",
@@ -1070,7 +1077,7 @@
     {
       "id": "~z-ai/glm-latest",
       "label": "Z.ai: GLM Latest",
-      "price": "$",
+      "price": "$$",
       "created": 1787151053,
       "variantCount": 1
     },
