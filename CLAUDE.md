@@ -99,6 +99,25 @@ ignores `expiresAt` for them).
 - Featuring/unfeaturing can take up to 5 minutes to show (per-instance cache). In `next dev` the memo also resets
   whenever a route compiles; restart the dev server to force a refresh.
 
+## Personal Site (Tian Zhang)
+
+Two more host rewrites in `middleware.ts`, same app and deploy: `tianzhang.all-path.com` → `/tian` (personal home
+page) and `blog.all-path.com` → `/blog` (personal blog; index at `/`, posts at `/<slug>`). On those two hosts the
+long form (`/blog/<slug>`, `/tian`) is 308-redirected to the clean URL. `all-path.com/tian` and `all-path.com/blog`
+serve the same pages and work without the subdomains. Links between home page, blog and posts use
+`app/(personal)/PersonalLink.tsx`: the canonical absolute URL in the HTML, switched to the all-path.com path when
+the page is read on any other host. Links from product pages point at `https://tianzhang.all-path.com`.
+
+- Pages live in the route group `app/(personal)/` (shared layout + `PersonalChrome.tsx`); colours are the `p-*`
+  Tailwind tokens backed by CSS variables in `app/globals.css` (`.personal`, light and dark).
+- `app/(personal)/tian/HeroAnimation.tsx` is the hero animation (canvas, no library). It is self-contained so it can
+  be replaced; its header comment lists the behaviours a replacement must keep. Geometry: `lib/pathField.ts`.
+- **Adding a blog post**: create `lib/personalBlog/posts/<slug>.ts` (metadata + Markdown body; copy the existing
+  post), then import it into `PERSONAL_BLOG_POSTS` in `lib/personalBlog.ts`. Index, post page, prev/next, reading
+  time, Open Graph image and the home page's Writing list follow. Markdown subset: `lib/miniMarkdown.ts`.
+- This blog is separate from the Trading Agent product blog (`lib/tradingBlog.ts`, `app/trading/blog/`).
+- Public repo: no email address or private details on these pages; bio facts only as confirmed by Tian.
+
 ## Env Vars (`.env.local`)
 
 ```

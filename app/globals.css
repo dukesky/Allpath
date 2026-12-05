@@ -10,3 +10,36 @@ body {
   @apply bg-fog text-ink;
   font-family: "Avenir Next", "Segoe UI", sans-serif;
 }
+
+/* ── Personal site (/tian and /blog) ─────────────────────────────────────────
+   Same cream-and-ink family as the product pages, but set as an editorial
+   page (serif type, hairlines, no cards) and, unlike them, it follows the
+   reader's light/dark setting. Colours are exposed to Tailwind as `p-*`. */
+.personal {
+  color-scheme: light dark;
+  --p-bg: #f8f1e4;
+  --p-raise: rgba(255, 255, 255, 0.55);
+  --p-ink: #101727;
+  --p-body: #2c3547;
+  --p-muted: #636b7a;
+  --p-rule: #dfd2bb;
+  --p-link: #0958d9;
+  --p-warm: #e2551f;
+}
+
+@media (prefers-color-scheme: dark) {
+  .personal {
+    --p-bg: #0c111d;
+    --p-raise: rgba(255, 255, 255, 0.04);
+    --p-ink: #f4efe4;
+    --p-body: #cdd2dc;
+    --p-muted: #8d96a6;
+    --p-rule: #252d3e;
+    --p-link: #8fb6ff;
+    --p-warm: #ff8a5c;
+  }
+}
+
+.personal ::selection {
+  background: color-mix(in srgb, var(--p-link) 22%, transparent);
+}

@@ -12,11 +12,31 @@ import type { NextRequest } from "next/server";
  *
  * On the primary host nothing changes: `/trading` and `/agent` remain
  * reachable at https://all-path.com/trading and https://all-path.com/agent.
+ *
+ * The personal site works the same way: `tianzhang.all-path.com` → `/tian`
+ * (home page) and `blog.all-path.com` → `/blog` (personal blog). Those two
+ * hosts show clean URLs only (`cleanUrls`): `blog.all-path.com/blog/<slug>`
+ * is redirected to `blog.all-path.com/<slug>`, so a post has one address per
+ * host. Links between the two hosts are absolute (see `PersonalLink`).
  */
-const MICROSITE_TREES: ReadonlyArray<{ hosts: ReadonlySet<string>; basePath: string }> = [
+type MicrositeTree = {
+  hosts: ReadonlySet<string>;
+  basePath: string;
+  /** Redirect `<basePath>/x` on this host to `/x` instead of serving both. */
+  cleanUrls?: boolean;
+};
+
+const MICROSITE_TREES: readonly MicrositeTree[] = [
   { hosts: new Set(["trading.all-path.com", "trading.localhost"]), basePath: "/trading" },
-  { hosts: new Set(["agent.all-path.com", "agent.localhost"]), basePath: "/agent" }
+  { hosts: new Set(["agent.all-path.com", "agent.localhost"]), basePath: "/agent" },
+  { hosts: new Set(["tianzhang.all-path.com", "tianzhang.localhost"]), basePath: "/tian", cleanUrls: true },
+  { hosts: new Set(["blog.all-path.com", "blog.localhost"]), basePath: "/blog", cleanUrls: true }
 ];
+
+/** True for `/blog` and `/blog/x`, false for `/blogging`. */
+function isUnder(pathname: string, base: string): boolean {
+  return pathname === base || pathname.startsWith(`${base}/`);
+}
 
 export function middleware(req: NextRequest) {
   const host = (req.headers.get("host") ?? "").split(":")[0].toLowerCase();
@@ -24,9 +44,20 @@ export function middleware(req: NextRequest) {
   if (!tree) return NextResponse.next();
 
   const { pathname } = req.nextUrl;
+  // Generated social cards keep their real path (their URL is built from the
+  // route, and link-preview crawlers should not have to follow a redirect).
+  const isSocialCard = pathname.includes("/opengraph-image");
+  if (tree.cleanUrls && !isSocialCard && isUnder(pathname, tree.basePath)) {
+    // Build the target from the Host header: behind a proxy (Cloud Run) or a
+    // dev alias, `req.nextUrl` can carry the server's own host instead.
+    const proto = req.headers.get("x-forwarded-proto")?.split(",")[0].trim() || req.nextUrl.protocol.replace(":", "");
+    const cleanPath = pathname.slice(tree.basePath.length) || "/";
+    const clean = new URL(`${cleanPath}${req.nextUrl.search}`, `${proto}://${req.headers.get("host")}`);
+    return NextResponse.redirect(clean, 308);
+  }
   // Already the microsite tree, or an asset/API path — leave it alone.
   if (
-    pathname.startsWith(tree.basePath) ||
+    isUnder(pathname, tree.basePath) ||
     pathname.startsWith("/_next") ||
     pathname.startsWith("/api") ||
     /\.[a-z0-9]+$/i.test(pathname) // favicon.ico, *.png, *.svg, ...
