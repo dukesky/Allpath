@@ -101,11 +101,12 @@ ignores `expiresAt` for them).
 
 ## Personal Site (Tian Zhang)
 
-Two more host rewrites in `middleware.ts`, same app and deploy: `tian.all-path.com` → `/tian` (personal home page)
-and `blog.all-path.com` → `/blog` (personal blog). Both are also reachable on the main host at those paths. Each of
-the two hosts also serves the other's tree unrewritten, so in-site links are always plain `/tian` and `/blog/<slug>`.
-Links from product pages to the personal site must be absolute (`https://all-path.com/tian`): a bare `/tian` on
-`trading.all-path.com` would be rewritten into the trading tree.
+Two more host rewrites in `middleware.ts`, same app and deploy: `tianzhang.all-path.com` → `/tian` (personal home
+page) and `blog.all-path.com` → `/blog` (personal blog; index at `/`, posts at `/<slug>`). On those two hosts the
+long form (`/blog/<slug>`, `/tian`) is 308-redirected to the clean URL. `all-path.com/tian` and `all-path.com/blog`
+serve the same pages and work without the subdomains. Links between home page, blog and posts use
+`app/(personal)/PersonalLink.tsx`: the canonical absolute URL in the HTML, switched to the all-path.com path when
+the page is read on any other host. Links from product pages point at `https://tianzhang.all-path.com`.
 
 - Pages live in the route group `app/(personal)/` (shared layout + `PersonalChrome.tsx`); colours are the `p-*`
   Tailwind tokens backed by CSS variables in `app/globals.css` (`.personal`, light and dark).

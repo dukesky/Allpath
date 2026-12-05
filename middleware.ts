@@ -13,24 +13,24 @@ import type { NextRequest } from "next/server";
  * On the primary host nothing changes: `/trading` and `/agent` remain
  * reachable at https://all-path.com/trading and https://all-path.com/agent.
  *
- * The personal site works the same way: `tian.all-path.com` → `/tian` (home
- * page) and `blog.all-path.com` → `/blog` (personal blog). Those two link to
- * each other with plain `/tian` and `/blog/...` paths, so each host also
- * serves the other's tree (`passThrough`) instead of nesting it — the same
- * links then work on either subdomain, on all-path.com and on localhost.
+ * The personal site works the same way: `tianzhang.all-path.com` → `/tian`
+ * (home page) and `blog.all-path.com` → `/blog` (personal blog). Those two
+ * hosts show clean URLs only (`cleanUrls`): `blog.all-path.com/blog/<slug>`
+ * is redirected to `blog.all-path.com/<slug>`, so a post has one address per
+ * host. Links between the two hosts are absolute (see `PersonalLink`).
  */
 type MicrositeTree = {
   hosts: ReadonlySet<string>;
   basePath: string;
-  /** Other route trees this host serves at their real paths. */
-  passThrough?: readonly string[];
+  /** Redirect `<basePath>/x` on this host to `/x` instead of serving both. */
+  cleanUrls?: boolean;
 };
 
 const MICROSITE_TREES: readonly MicrositeTree[] = [
   { hosts: new Set(["trading.all-path.com", "trading.localhost"]), basePath: "/trading" },
   { hosts: new Set(["agent.all-path.com", "agent.localhost"]), basePath: "/agent" },
-  { hosts: new Set(["tian.all-path.com", "tian.localhost"]), basePath: "/tian", passThrough: ["/blog"] },
-  { hosts: new Set(["blog.all-path.com", "blog.localhost"]), basePath: "/blog", passThrough: ["/tian"] }
+  { hosts: new Set(["tianzhang.all-path.com", "tianzhang.localhost"]), basePath: "/tian", cleanUrls: true },
+  { hosts: new Set(["blog.all-path.com", "blog.localhost"]), basePath: "/blog", cleanUrls: true }
 ];
 
 /** True for `/blog` and `/blog/x`, false for `/blogging`. */
@@ -44,10 +44,20 @@ export function middleware(req: NextRequest) {
   if (!tree) return NextResponse.next();
 
   const { pathname } = req.nextUrl;
+  // Generated social cards keep their real path (their URL is built from the
+  // route, and link-preview crawlers should not have to follow a redirect).
+  const isSocialCard = pathname.includes("/opengraph-image");
+  if (tree.cleanUrls && !isSocialCard && isUnder(pathname, tree.basePath)) {
+    // Build the target from the Host header: behind a proxy (Cloud Run) or a
+    // dev alias, `req.nextUrl` can carry the server's own host instead.
+    const proto = req.headers.get("x-forwarded-proto")?.split(",")[0].trim() || req.nextUrl.protocol.replace(":", "");
+    const cleanPath = pathname.slice(tree.basePath.length) || "/";
+    const clean = new URL(`${cleanPath}${req.nextUrl.search}`, `${proto}://${req.headers.get("host")}`);
+    return NextResponse.redirect(clean, 308);
+  }
   // Already the microsite tree, or an asset/API path — leave it alone.
   if (
     isUnder(pathname, tree.basePath) ||
-    tree.passThrough?.some((base) => isUnder(pathname, base)) ||
     pathname.startsWith("/_next") ||
     pathname.startsWith("/api") ||
     /\.[a-z0-9]+$/i.test(pathname) // favicon.ico, *.png, *.svg, ...

@@ -1,6 +1,7 @@
-import Link from "next/link";
 import type { Metadata } from "next";
-import { PERSONAL_SITE, formatPostDate, listPersonalBlogPosts, postPath, readingMinutes } from "@/lib/personalBlog";
+import { PERSONAL_SITE, formatPostDate, listPersonalBlogPosts, readingMinutes } from "@/lib/personalBlog";
+import PersonalLink from "../PersonalLink";
+import { HOME, postLink } from "../links";
 import { Eyebrow, WRAP } from "../PersonalChrome";
 
 const DESCRIPTION = "Essays by Tian Zhang on AI agents, how companies will be organized around them, and the future of work.";
@@ -31,9 +32,9 @@ export default function PersonalBlogIndex() {
         </h1>
         <p className="mt-6 max-w-xl font-display text-xl leading-relaxed text-p-body">
           Essays by{" "}
-          <Link className="text-p-link underline-offset-4 hover:underline" href={PERSONAL_SITE.homePath}>
+          <PersonalLink className="text-p-link underline-offset-4 hover:underline" {...HOME}>
             Tian Zhang
-          </Link>
+          </PersonalLink>
           .
         </p>
       </section>
@@ -50,15 +51,15 @@ export default function PersonalBlogIndex() {
             </p>
             <article className="max-w-2xl">
               <h2 className="font-display text-[1.75rem] font-semibold leading-tight tracking-tight sm:text-4xl">
-                <Link className="transition-colors hover:text-p-link" href={postPath(post.slug)}>
+                <PersonalLink className="transition-colors hover:text-p-link" {...postLink(post.slug)}>
                   {post.title}
-                </Link>
+                </PersonalLink>
               </h2>
               <p className="mt-3 font-prose text-[18px] leading-[1.65] text-p-body">{post.summary}</p>
               <p className="mt-4 text-[15px]">
-                <Link className="text-p-link underline-offset-4 hover:underline" href={postPath(post.slug)}>
+                <PersonalLink className="text-p-link underline-offset-4 hover:underline" {...postLink(post.slug)}>
                   Read the essay →
-                </Link>
+                </PersonalLink>
               </p>
             </article>
           </li>

@@ -1,5 +1,6 @@
-import Link from "next/link";
 import { PERSONAL_SITE } from "@/lib/personalBlog";
+import PersonalLink from "./PersonalLink";
+import { BLOG, HOME, homeSection } from "./links";
 
 /** Links out. Used by the home page and the footer. */
 export const ELSEWHERE = [
@@ -13,26 +14,24 @@ export const WRAP = "mx-auto w-full max-w-5xl px-5 sm:px-8";
 
 const navLink = "transition-colors hover:text-p-ink";
 
-/* In-site links are plain paths (`/tian`, `/blog/...`): the middleware serves
-   both trees on both personal hosts, so they work everywhere. Links to the
-   AllPath product sites are absolute, because `/` on a personal host is the
-   personal site. */
+/* Links between home page, blog and posts go through `PersonalLink`: absolute
+   canonical URLs, with the all-path.com paths as the fallback. */
 export function SiteHeader() {
   return (
     <header className={`${WRAP} relative z-10 flex items-center justify-between gap-4 py-6`}>
-      <Link className="font-display text-xl font-semibold tracking-tight" href={PERSONAL_SITE.homePath}>
+      <PersonalLink className="font-display text-xl font-semibold tracking-tight" {...HOME}>
         {PERSONAL_SITE.author}
-      </Link>
+      </PersonalLink>
       <nav aria-label="Site" className="flex items-center gap-5 text-sm text-p-muted sm:gap-7">
-        <Link className={navLink} href={`${PERSONAL_SITE.homePath}#about`}>
+        <PersonalLink className={navLink} {...homeSection("about")}>
           About
-        </Link>
-        <Link className={navLink} href={`${PERSONAL_SITE.homePath}#projects`}>
+        </PersonalLink>
+        <PersonalLink className={navLink} {...homeSection("projects")}>
           Projects
-        </Link>
-        <Link className={navLink} href={PERSONAL_SITE.blogPath}>
+        </PersonalLink>
+        <PersonalLink className={`${navLink} font-medium text-p-ink`} {...BLOG}>
           Blog
-        </Link>
+        </PersonalLink>
       </nav>
     </header>
   );
@@ -43,15 +42,19 @@ export function SiteFooter() {
     <footer className={`${WRAP} mt-20 pb-10`}>
       <div className="flex flex-col gap-3 border-t border-p-rule pt-6 text-sm text-p-muted sm:flex-row sm:items-center sm:justify-between">
         <p>
-          © {new Date().getFullYear()} {PERSONAL_SITE.author} · Builder of{" "}
+          © {new Date().getFullYear()}{" "}
+          <PersonalLink className="text-p-body underline-offset-4 hover:underline" {...HOME}>
+            {PERSONAL_SITE.author}
+          </PersonalLink>{" "}
+          · Builder of{" "}
           <a className="text-p-body underline-offset-4 hover:underline" href="https://all-path.com">
             AllPath
           </a>
         </p>
         <div className="flex flex-wrap gap-5">
-          <Link className={navLink} href={PERSONAL_SITE.blogPath}>
+          <PersonalLink className={navLink} {...BLOG}>
             Blog
-          </Link>
+          </PersonalLink>
           {ELSEWHERE.map((item) => (
             <a key={item.label} className={navLink} href={item.href} rel="me noopener">
               {item.label}

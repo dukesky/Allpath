@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
@@ -7,12 +6,13 @@ import {
   adjacentPosts,
   formatPostDate,
   getPersonalBlogPost,
-  postPath,
   postUrl,
   readingMinutes,
   type PersonalBlogPost
 } from "@/lib/personalBlog";
 import { Eyebrow, WRAP } from "../../PersonalChrome";
+import PersonalLink from "../../PersonalLink";
+import { BLOG, HOME, postLink } from "../../links";
 import PostBody from "../PostBody";
 import PostCover from "../PostCover";
 
@@ -67,15 +67,15 @@ function articleJsonLd(post: PersonalBlogPost): string {
 
 function Neighbour({ post, label, align }: { post: PersonalBlogPost; label: string; align: "left" | "right" }) {
   return (
-    <Link
+    <PersonalLink
       className={`group block py-6 ${align === "right" ? "sm:pl-8 sm:text-right" : "sm:pr-8"}`}
-      href={postPath(post.slug)}
+      {...postLink(post.slug)}
     >
       <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-p-muted">{label}</span>
       <span className="mt-2 block font-display text-xl font-semibold leading-snug transition-colors group-hover:text-p-link">
         {post.title}
       </span>
-    </Link>
+    </PersonalLink>
   );
 }
 
@@ -91,9 +91,9 @@ export default async function PersonalBlogPostPage({ params }: Params) {
         <header className={`${WRAP} pt-8 sm:pt-14`}>
           <div className="mx-auto max-w-[44rem]">
             <Eyebrow>
-              <Link className="hover:text-p-ink" href={PERSONAL_SITE.blogPath}>
+              <PersonalLink className="hover:text-p-ink" {...BLOG}>
                 Blog
-              </Link>{" "}
+              </PersonalLink>{" "}
               · <time dateTime={post.date}>{formatPostDate(post.date)}</time> · {readingMinutes(post)} min read
             </Eyebrow>
             <h1 className="mt-5 font-display text-[2.3rem] font-semibold leading-[1.06] tracking-tight sm:text-[3.4rem]">
@@ -102,9 +102,9 @@ export default async function PersonalBlogPostPage({ params }: Params) {
             <p className="mt-6 font-display text-xl leading-relaxed text-p-body sm:text-2xl">{post.summary}</p>
             <p className="mt-6 text-[15px] text-p-muted">
               By{" "}
-              <Link className="text-p-body underline-offset-4 hover:underline" href={PERSONAL_SITE.homePath}>
+              <PersonalLink className="text-p-body underline-offset-4 hover:underline" {...HOME}>
                 {PERSONAL_SITE.author}
-              </Link>
+              </PersonalLink>
               {post.originallyPublished && (
                 <>
                   {" · "}
@@ -140,12 +140,12 @@ export default async function PersonalBlogPostPage({ params }: Params) {
             </nav>
           )}
           <p className="mt-8 flex flex-wrap gap-x-8 gap-y-2 text-[15px]">
-            <Link className="text-p-link underline-offset-4 hover:underline" href={PERSONAL_SITE.blogPath}>
+            <PersonalLink className="text-p-link underline-offset-4 hover:underline" {...BLOG}>
               ← All posts
-            </Link>
-            <Link className="text-p-link underline-offset-4 hover:underline" href={PERSONAL_SITE.homePath}>
+            </PersonalLink>
+            <PersonalLink className="text-p-link underline-offset-4 hover:underline" {...HOME}>
               About {PERSONAL_SITE.author}
-            </Link>
+            </PersonalLink>
           </p>
         </div>
       </div>

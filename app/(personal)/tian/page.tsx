@@ -1,23 +1,24 @@
-import Link from "next/link";
 import type { Metadata } from "next";
-import { PERSONAL_SITE, formatPostDate, listPersonalBlogPosts, postPath, readingMinutes } from "@/lib/personalBlog";
+import { PERSONAL_SITE, formatPostDate, listPersonalBlogPosts, readingMinutes } from "@/lib/personalBlog";
+import PersonalLink from "../PersonalLink";
+import { BLOG, postLink } from "../links";
 import { ELSEWHERE, Eyebrow, WRAP } from "../PersonalChrome";
 import HeroAnimation from "./HeroAnimation";
 
-const TAGLINE = "I build AllPath, where many AI models work on one question, and write about AI agents and the future of work.";
+const TAGLINE = "Build Something Interesting";
 const DESCRIPTION =
   "Tian Zhang builds AllPath, a multi-model AI chat, and the open-source AllPath Trading Agent, and writes about AI agents and the future of work.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(PERSONAL_SITE.homeUrl),
-  title: "Tian Zhang — builder of AllPath",
+  title: "Tian Zhang — Build Something Interesting",
   description: DESCRIPTION,
   alternates: { canonical: PERSONAL_SITE.homeUrl },
   openGraph: {
     type: "profile",
     url: PERSONAL_SITE.homeUrl,
     siteName: PERSONAL_SITE.author,
-    title: "Tian Zhang — builder of AllPath",
+    title: "Tian Zhang — Build Something Interesting",
     description: DESCRIPTION
   },
   twitter: { card: "summary", creator: "@BriceTian" }
@@ -68,29 +69,18 @@ export default function PersonalHomePage() {
 
   return (
     <main>
-      {/* Hero. On wide screens (lg and up) the animation sits behind the text and fans
-          out to the right; on a phone it is its own band under the text. */}
+      {/* Hero: the name, one line, the animation. On wide screens (lg and
+          up) the animation sits behind the text and fans out to the right;
+          on a phone it is its own band under the text. */}
       <section className="relative overflow-hidden">
         <div className="pointer-events-none absolute inset-0 hidden lg:block">
           <HeroAnimation />
         </div>
-        <div className={`${WRAP} relative pb-10 pt-12 sm:pt-20 lg:min-h-[34rem] lg:pb-48`}>
-          <Eyebrow>Builder of AllPath</Eyebrow>
-          <h1 className="mt-5 font-display text-[3.4rem] font-semibold leading-[0.98] tracking-tight sm:text-8xl">
-            Tian Zhang
+        <div className={`${WRAP} relative pb-6 pt-12 sm:pt-20 lg:min-h-[34rem] lg:pb-48`}>
+          <h1 className="font-display text-[3.4rem] font-semibold leading-[0.98] tracking-tight sm:text-8xl">
+            {PERSONAL_SITE.author}
           </h1>
-          <p className="mt-7 max-w-xl font-display text-2xl leading-snug text-p-body sm:text-[1.75rem]">{TAGLINE}</p>
-          <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-3 text-[15px]">
-            <Link
-              className="rounded-full bg-p-ink px-5 py-2.5 font-medium text-p-bg transition-opacity hover:opacity-85"
-              href={PERSONAL_SITE.blogPath}
-            >
-              Read the blog
-            </Link>
-            <a className={arrowLink} href="#projects">
-              See the projects ↓
-            </a>
-          </div>
+          <p className="mt-7 font-display text-[1.7rem] leading-snug text-p-body sm:text-4xl">{TAGLINE}</p>
         </div>
         <div className="pointer-events-none h-52 lg:hidden">
           <HeroAnimation />
@@ -156,18 +146,21 @@ export default function PersonalHomePage() {
                     <time dateTime={post.date}>{formatPostDate(post.date)}</time> · {readingMinutes(post)} min read
                   </p>
                   <h3 className="mt-2 font-display text-2xl font-semibold leading-tight tracking-tight">
-                    <Link className="transition-colors hover:text-p-link" href={postPath(post.slug)}>
+                    <PersonalLink className="transition-colors hover:text-p-link" {...postLink(post.slug)}>
                       {post.title}
-                    </Link>
+                    </PersonalLink>
                   </h3>
                   <p className="mt-2 max-w-xl leading-7 text-p-body">{post.summary}</p>
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-[15px]">
-              <Link className={arrowLink} href={PERSONAL_SITE.blogPath}>
-                All writing →
-              </Link>
+            <p className="mt-4">
+              <PersonalLink
+                className="inline-block rounded-full bg-p-ink px-5 py-2.5 text-[15px] font-medium text-p-bg transition-opacity hover:opacity-85"
+                {...BLOG}
+              >
+                Read the blog →
+              </PersonalLink>
             </p>
           </div>
         </section>

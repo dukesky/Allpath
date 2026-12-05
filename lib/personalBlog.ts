@@ -34,21 +34,24 @@ export type PersonalBlogPost = {
 
 export const PERSONAL_BLOG_POSTS: readonly PersonalBlogPost[] = [futureOfWork];
 
-/** Public addresses. In-site links use the paths, which work on every host
-    (see `middleware.ts`); the absolute URLs are for canonical and Open Graph. */
+/** Public addresses. The URLs are the canonical ones (each site on its own
+    host); the paths are the same pages on all-path.com, which keep working
+    without the subdomains. Links use both: see `PersonalLink`. */
 export const PERSONAL_SITE = {
   author: "Tian Zhang",
-  homeUrl: "https://tian.all-path.com",
+  homeUrl: "https://tianzhang.all-path.com",
   blogUrl: "https://blog.all-path.com",
   homePath: "/tian",
-  blogPath: "/blog"
+  blogPath: "/blog",
+  /** Hosts on which the canonical URLs are used as they are. */
+  hosts: ["tianzhang.all-path.com", "blog.all-path.com"]
 } as const;
 
 export function postPath(slug: string): string {
   return `${PERSONAL_SITE.blogPath}/${slug}`;
 }
 
-/** Canonical address of a post: the short form on the blog's own host. */
+/** Canonical address of a post: `/<slug>` on the blog's own host. */
 export function postUrl(slug: string): string {
   return `${PERSONAL_SITE.blogUrl}/${slug}`;
 }

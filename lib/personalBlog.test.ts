@@ -98,11 +98,18 @@ describe("personal blog registry", () => {
   it("builds in-site paths and canonical URLs", () => {
     expect(postPath("a-post")).toBe("/blog/a-post");
     expect(postUrl("a-post")).toBe("https://blog.all-path.com/a-post");
+    expect(PERSONAL_SITE.homeUrl).toBe("https://tianzhang.all-path.com");
+    expect(PERSONAL_SITE.blogUrl).toBe("https://blog.all-path.com");
     expect(PERSONAL_SITE.homePath).toBe("/tian");
+    expect(PERSONAL_SITE.blogPath).toBe("/blog");
   });
 });
 
 describe("first post", () => {
+  it("is the only post for now", () => {
+    expect(PERSONAL_BLOG_POSTS.map((p) => p.slug)).toEqual(["future-of-work-ai-flattens-companies"]);
+  });
+
   const post = getPersonalBlogPost("future-of-work-ai-flattens-companies")!;
 
   it("keeps the published title and credits Medium", () => {

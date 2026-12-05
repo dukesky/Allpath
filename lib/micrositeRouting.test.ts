@@ -53,13 +53,29 @@ describe("trading microsite host rewrite", () => {
   });
 });
 
+/** Where the middleware redirects a request, as "host/path", or null. */
+function redirectTarget(host: string, path: string): string | null {
+  const req = new NextRequest(`https://${host}${path}`, { headers: { host } });
+  const res = middleware(req);
+  const location = res.headers.get("location");
+  if (!location) return null;
+  expect(res.status).toBe(308);
+  const url = new URL(location);
+  return `${url.host}${url.pathname}`;
+}
+
 describe("personal site host rewrites", () => {
-  it("serves the home page at tian.all-path.com", () => {
-    expect(rewriteTarget("tian.all-path.com", "/")).toBe("/tian");
-    expect(rewriteTarget("tian.localhost", "/")).toBe("/tian");
+  it("serves the home page at tianzhang.all-path.com", () => {
+    expect(rewriteTarget("tianzhang.all-path.com", "/")).toBe("/tian");
+    expect(rewriteTarget("tianzhang.localhost", "/")).toBe("/tian");
   });
 
-  it("serves the blog index and posts at blog.all-path.com", () => {
+  it("no longer treats tian.all-path.com as a site", () => {
+    expect(rewriteTarget("tian.all-path.com", "/")).toBeNull();
+    expect(redirectTarget("tian.all-path.com", "/tian")).toBeNull();
+  });
+
+  it("serves the blog index at / and posts at /<slug> on blog.all-path.com", () => {
     expect(rewriteTarget("blog.all-path.com", "/")).toBe("/blog");
     expect(rewriteTarget("blog.all-path.com", "/future-of-work-ai-flattens-companies")).toBe(
       "/blog/future-of-work-ai-flattens-companies"
@@ -67,36 +83,56 @@ describe("personal site host rewrites", () => {
     expect(rewriteTarget("blog.localhost", "/")).toBe("/blog");
   });
 
-  it("leaves in-tree links alone on each subdomain", () => {
-    expect(rewriteTarget("tian.all-path.com", "/tian")).toBeNull();
-    expect(rewriteTarget("blog.all-path.com", "/blog")).toBeNull();
-    expect(rewriteTarget("blog.all-path.com", "/blog/future-of-work-ai-flattens-companies")).toBeNull();
+  it("redirects the long form to the clean URL on each personal host", () => {
+    expect(redirectTarget("blog.all-path.com", "/blog")).toBe("blog.all-path.com/");
+    expect(redirectTarget("blog.all-path.com", "/blog/future-of-work-ai-flattens-companies")).toBe(
+      "blog.all-path.com/future-of-work-ai-flattens-companies"
+    );
+    expect(redirectTarget("tianzhang.all-path.com", "/tian")).toBe("tianzhang.all-path.com/");
+    // The clean URL itself is rewritten, not redirected again.
+    expect(redirectTarget("blog.all-path.com", "/future-of-work-ai-flattens-companies")).toBeNull();
   });
 
-  it("lets the two personal hosts link to each other with plain paths", () => {
-    // The home page links to /blog/<slug>; the blog links back to /tian.
-    expect(rewriteTarget("tian.all-path.com", "/blog")).toBeNull();
-    expect(rewriteTarget("tian.all-path.com", "/blog/future-of-work-ai-flattens-companies")).toBeNull();
-    expect(rewriteTarget("blog.all-path.com", "/tian")).toBeNull();
+  it("redirects to the host the reader used, not the server's own", () => {
+    // Behind Cloud Run (or a dev alias) the request URL carries the internal
+    // host; the public one is in the Host header.
+    const req = new NextRequest("http://localhost:8080/blog/a-post?ref=x", {
+      headers: { host: "blog.all-path.com", "x-forwarded-proto": "https" }
+    });
+    const res = middleware(req);
+    expect(res.status).toBe(308);
+    expect(res.headers.get("location")).toBe("https://blog.all-path.com/a-post?ref=x");
+  });
+
+  it("serves a post's social card at its real path, without a redirect", () => {
+    const card = "/blog/future-of-work-ai-flattens-companies/opengraph-image-abc123";
+    expect(redirectTarget("blog.all-path.com", card)).toBeNull();
+    expect(rewriteTarget("blog.all-path.com", card)).toBeNull();
   });
 
   it("matches whole path segments only", () => {
-    // A post whose slug merely starts with "blog" or "tian" is still a post.
+    // A post whose slug merely starts with "blog" is still a post.
     expect(rewriteTarget("blog.all-path.com", "/blogging-with-agents")).toBe("/blog/blogging-with-agents");
-    expect(rewriteTarget("blog.all-path.com", "/tian-on-agents")).toBe("/blog/tian-on-agents");
+    expect(redirectTarget("blog.all-path.com", "/blogging-with-agents")).toBeNull();
   });
 
-  it("leaves assets, Open Graph images and the API alone", () => {
+  it("leaves assets and the API alone", () => {
     expect(rewriteTarget("blog.all-path.com", "/allpath-logo-mark.png")).toBeNull();
-    expect(rewriteTarget("tian.all-path.com", "/api/share/featured")).toBeNull();
+    expect(rewriteTarget("tianzhang.all-path.com", "/api/share/featured")).toBeNull();
+  });
+
+  it("keeps /tian and /blog working on the main host, untouched", () => {
+    // Fallback addresses before DNS exists for the two subdomains.
+    for (const host of ["all-path.com", "www.all-path.com", "localhost"]) {
+      for (const path of ["/tian", "/blog", "/blog/future-of-work-ai-flattens-companies"]) {
+        expect(rewriteTarget(host, path)).toBeNull();
+        expect(redirectTarget(host, path)).toBeNull();
+      }
+    }
   });
 
   it("keeps the trading blog and the personal blog apart", () => {
-    // /blog means the trading blog on the trading host, the personal blog on
-    // the main host, and nothing is rewritten on the main host.
     expect(rewriteTarget("trading.all-path.com", "/blog")).toBe("/trading/blog");
-    expect(rewriteTarget("all-path.com", "/blog")).toBeNull();
-    expect(rewriteTarget("all-path.com", "/tian")).toBeNull();
-    expect(rewriteTarget("www.all-path.com", "/blog/future-of-work-ai-flattens-companies")).toBeNull();
+    expect(redirectTarget("trading.all-path.com", "/trading/blog")).toBeNull();
   });
 });
