@@ -1,6 +1,6 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-12-05T05:59:56.251Z",
+  "generatedAt": "2026-12-05T19:52:15.892Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
     {
@@ -2333,13 +2333,6 @@
       "price": "$$",
       "created": 1765389775,
       "variantCount": 2
-    },
-    {
-      "id": "mistralai/devstral-2512",
-      "label": "Mistral: Devstral 2 2512",
-      "price": "$",
-      "created": 1765285419,
-      "variantCount": 1
     },
     {
       "id": "relace/relace-search",
