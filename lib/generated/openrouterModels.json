@@ -1,8 +1,15 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-12-04T12:56:58.530Z",
+  "generatedAt": "2026-12-05T00:19:24.048Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
+    {
+      "id": "qwen/qwen4-35b-a3b",
+      "label": "Qwen: Qwen4 35B A3B",
+      "price": "$",
+      "created": 1796350868,
+      "variantCount": 1
+    },
     {
       "id": "minimax/minimax-m4",
       "label": "MiniMax: MiniMax M4",
@@ -291,6 +298,13 @@
       "variantCount": 1
     },
     {
+      "id": "anthropic/claude-mythos-5.2",
+      "label": "Anthropic: Claude Mythos 5.2",
+      "price": "$$$",
+      "created": 1794189415,
+      "variantCount": 1
+    },
+    {
       "id": "liquid/lfm-3-1.7b",
       "label": "LiquidAI: LFM3-1.7B",
       "price": "$",
@@ -349,7 +363,7 @@
     {
       "id": "tencent/hy4",
       "label": "Tencent: Hy4",
-      "price": "$",
+      "price": "$$",
       "created": 1793766031,
       "variantCount": 1
     },
@@ -365,6 +379,27 @@
       "label": "Z.ai: GLM 5.3 FlashX Legal",
       "price": "$",
       "created": 1793626154,
+      "variantCount": 1
+    },
+    {
+      "id": "openai/gpt-5.6-cyber",
+      "label": "OpenAI: GPT-5.6 Cyber",
+      "price": "$$$",
+      "created": 1793287256,
+      "variantCount": 1
+    },
+    {
+      "id": "anthropic/claude-mythos-5",
+      "label": "Anthropic: Claude Mythos 5",
+      "price": "$$$",
+      "created": 1793287254,
+      "variantCount": 1
+    },
+    {
+      "id": "anthropic/claude-mythos-5.1",
+      "label": "Anthropic: Claude Mythos 5.1",
+      "price": "$$$",
+      "created": 1793287252,
       "variantCount": 1
     },
     {
@@ -2330,7 +2365,7 @@
     {
       "id": "amazon/nova-2-lite-v1",
       "label": "Amazon: Nova 2 Lite",
-      "price": "$",
+      "price": "$$",
       "created": 1764696672,
       "variantCount": 1
     },
