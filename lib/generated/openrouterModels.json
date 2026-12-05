@@ -1,8 +1,15 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-12-05T00:19:24.048Z",
+  "generatedAt": "2026-12-05T05:59:56.251Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
+    {
+      "id": "stealth/tinsel-alpha",
+      "label": "Tinsel Alpha",
+      "price": "$",
+      "created": 1796352012,
+      "variantCount": 1
+    },
     {
       "id": "qwen/qwen4-35b-a3b",
       "label": "Qwen: Qwen4 35B A3B",
