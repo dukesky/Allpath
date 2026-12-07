@@ -1,6 +1,6 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-12-05T19:52:15.892Z",
+  "generatedAt": "2026-12-07T06:12:45.498Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
     {
@@ -249,8 +249,8 @@
       "variantCount": 2
     },
     {
-      "id": "baidu/ernie-5.5-flash-preview:free",
-      "label": "Baidu: ERNIE-5.5-Flash-Preview (free)",
+      "id": "baidu/ernie-5.5-flash-preview",
+      "label": "Baidu: ERNIE-5.5-Flash-Preview",
       "price": "$",
       "created": 1794333533,
       "variantCount": 1
