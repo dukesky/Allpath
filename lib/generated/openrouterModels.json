@@ -1,13 +1,20 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-12-08T01:15:19.029Z",
+  "generatedAt": "2026-12-08T23:05:45.476Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
     {
-      "id": "stealth/tinsel-alpha",
-      "label": "Tinsel Alpha",
+      "id": "google/gemini-nano-banana-3",
+      "label": "Google: Nano Banana 3",
+      "price": "$$",
+      "created": 1796749366,
+      "variantCount": 1
+    },
+    {
+      "id": "meta/muse-ember-1.1:free",
+      "label": "Meta: Muse Ember 1.1 (free)",
       "price": "$",
-      "created": 1796352012,
+      "created": 1796741635,
       "variantCount": 1
     },
     {
@@ -57,7 +64,14 @@
       "label": "Amazon Ergo",
       "price": "$$",
       "created": 1796147413,
-      "variantCount": 1
+      "variantCount": 2
+    },
+    {
+      "id": "amazon/ergo-1.0:tee",
+      "label": "Amazon Ergo (TEE)",
+      "price": "$$",
+      "created": 1796147413,
+      "variantCount": 2
     },
     {
       "id": "scaledown/toolcall:free",
@@ -624,7 +638,14 @@
       "label": "Google: Nano Banana 2.1",
       "price": "$$",
       "created": 1791300825,
-      "variantCount": 1
+      "variantCount": 2
+    },
+    {
+      "id": "google/gemini-nano-banana-2.1:batch",
+      "label": "Google: Nano Banana 2.1 (batch)",
+      "price": "$$",
+      "created": 1791300825,
+      "variantCount": 2
     },
     {
       "id": "mistralai/mistral-large-4-0",
@@ -1170,14 +1191,21 @@
       "label": "Qwen: Qwen3.8 27B",
       "price": "$",
       "created": 1786722910,
-      "variantCount": 2
+      "variantCount": 3
     },
     {
       "id": "qwen/qwen3.8-27b:batch",
       "label": "Qwen: Qwen3.8 27B (batch)",
       "price": "$",
       "created": 1786722910,
-      "variantCount": 2
+      "variantCount": 3
+    },
+    {
+      "id": "qwen/qwen3.8-27b:tee",
+      "label": "Qwen: Qwen3.8 27B (TEE)",
+      "price": "$",
+      "created": 1786722910,
+      "variantCount": 3
     },
     {
       "id": "google/gemini-3.7-flash",
@@ -1541,7 +1569,14 @@
       "label": "Google: Nano Banana 2 Lite (Gemini 3.1 Flash Lite Image)",
       "price": "$",
       "created": 1782837225,
-      "variantCount": 1
+      "variantCount": 2
+    },
+    {
+      "id": "google/gemini-3.1-flash-lite-image:batch",
+      "label": "Google: Nano Banana 2 Lite (Gemini 3.1 Flash Lite Image) (batch)",
+      "price": "$",
+      "created": 1782837225,
+      "variantCount": 2
     },
     {
       "id": "sakana/fugu-ultra",
@@ -1569,14 +1604,7 @@
       "label": "Z.ai: GLM 5.2",
       "price": "$$",
       "created": 1781631930,
-      "variantCount": 2
-    },
-    {
-      "id": "z-ai/glm-5.2:tee",
-      "label": "Z.ai: GLM 5.2 (TEE)",
-      "price": "$",
-      "created": 1781631930,
-      "variantCount": 2
+      "variantCount": 1
     },
     {
       "id": "openrouter/fusion",
@@ -1828,7 +1856,14 @@
       "label": "Qwen: Qwen3.6 27B",
       "price": "$",
       "created": 1777255064,
-      "variantCount": 1
+      "variantCount": 2
+    },
+    {
+      "id": "qwen/qwen3.6-27b:tee",
+      "label": "Qwen: Qwen3.6 27B (TEE)",
+      "price": "$",
+      "created": 1777255064,
+      "variantCount": 2
     },
     {
       "id": "openai/gpt-5.5-pro",
@@ -1954,14 +1989,21 @@
       "label": "Google: Gemma 4 31B",
       "price": "$",
       "created": 1775148486,
-      "variantCount": 2
+      "variantCount": 3
     },
     {
       "id": "google/gemma-4-31b-it:free",
       "label": "Google: Gemma 4 31B (free)",
       "price": "$",
       "created": 1775148486,
-      "variantCount": 2
+      "variantCount": 3
+    },
+    {
+      "id": "google/gemma-4-31b-it:tee",
+      "label": "Google: Gemma 4 31B (TEE)",
+      "price": "$",
+      "created": 1775148486,
+      "variantCount": 3
     },
     {
       "id": "qwen/qwen3.6-plus",
@@ -2150,7 +2192,14 @@
       "label": "Qwen: Qwen3.5-27B",
       "price": "$",
       "created": 1772053810,
-      "variantCount": 1
+      "variantCount": 2
+    },
+    {
+      "id": "qwen/qwen3.5-27b:tee",
+      "label": "Qwen: Qwen3.5-27B (TEE)",
+      "price": "$",
+      "created": 1772053810,
+      "variantCount": 2
     },
     {
       "id": "qwen/qwen3.5-122b-a10b",
@@ -2507,13 +2556,6 @@
       "label": "OpenAI: GPT-5.1-Codex-Mini",
       "price": "$",
       "created": 1763057820,
-      "variantCount": 1
-    },
-    {
-      "id": "amazon/nova-premier-v1",
-      "label": "Amazon: Nova Premier 1.0",
-      "price": "$$",
-      "created": 1761950332,
       "variantCount": 1
     },
     {
