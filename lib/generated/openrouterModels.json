@@ -1,6 +1,6 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-12-07T06:12:45.498Z",
+  "generatedAt": "2026-12-08T01:15:19.029Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
     {
@@ -15,7 +15,14 @@
       "label": "Qwen: Qwen4 35B A3B",
       "price": "$",
       "created": 1796350868,
-      "variantCount": 1
+      "variantCount": 2
+    },
+    {
+      "id": "qwen/qwen4-35b-a3b:tee",
+      "label": "Qwen: Qwen4 35B A3B (TEE)",
+      "price": "$",
+      "created": 1796350868,
+      "variantCount": 2
     },
     {
       "id": "minimax/minimax-m4",
@@ -134,7 +141,14 @@
       "label": "Thinking Machines: Inkling 2 Mini",
       "price": "$",
       "created": 1795227585,
-      "variantCount": 1
+      "variantCount": 2
+    },
+    {
+      "id": "thinkingmachines/inkling-2-mini:tee",
+      "label": "Thinking Machines: Inkling 2 Mini (TEE)",
+      "price": "$",
+      "created": 1795227585,
+      "variantCount": 2
     },
     {
       "id": "radixark/daisyrose-27b",
@@ -232,6 +246,13 @@
       "label": "Qwen: Qwen4 Max",
       "price": "$$",
       "created": 1794795526,
+      "variantCount": 1
+    },
+    {
+      "id": "inclusionai/ling-3.2-flash",
+      "label": "inclusionAI: Ling 3.2 Flash",
+      "price": "$",
+      "created": 1794591958,
       "variantCount": 1
     },
     {
@@ -1548,7 +1569,14 @@
       "label": "Z.ai: GLM 5.2",
       "price": "$$",
       "created": 1781631930,
-      "variantCount": 1
+      "variantCount": 2
+    },
+    {
+      "id": "z-ai/glm-5.2:tee",
+      "label": "Z.ai: GLM 5.2 (TEE)",
+      "price": "$",
+      "created": 1781631930,
+      "variantCount": 2
     },
     {
       "id": "openrouter/fusion",
@@ -1891,21 +1919,35 @@
       "label": "Z.ai: GLM 5.1",
       "price": "$$",
       "created": 1775578025,
-      "variantCount": 1
+      "variantCount": 2
+    },
+    {
+      "id": "z-ai/glm-5.1:tee",
+      "label": "Z.ai: GLM 5.1 (TEE)",
+      "price": "$$",
+      "created": 1775578025,
+      "variantCount": 2
     },
     {
       "id": "google/gemma-4-26b-a4b-it",
       "label": "Google: Gemma 4 26B A4B",
       "price": "$",
       "created": 1775227989,
-      "variantCount": 2
+      "variantCount": 3
     },
     {
       "id": "google/gemma-4-26b-a4b-it:free",
       "label": "Google: Gemma 4 26B A4B  (free)",
       "price": "$",
       "created": 1775227989,
-      "variantCount": 2
+      "variantCount": 3
+    },
+    {
+      "id": "google/gemma-4-26b-a4b-it:tee",
+      "label": "Google: Gemma 4 26B A4B  (TEE)",
+      "price": "$",
+      "created": 1775227989,
+      "variantCount": 3
     },
     {
       "id": "google/gemma-4-31b-it",
