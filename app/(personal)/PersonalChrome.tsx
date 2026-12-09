@@ -5,6 +5,7 @@ import { BLOG, HOME, homeSection } from "./links";
 /** Links out. Used by the home page and the footer. */
 export const ELSEWHERE = [
   { label: "GitHub", href: "https://github.com/dukesky" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/tian-zhang-87b4a0165/" },
   { label: "X", href: "https://x.com/BriceTian" },
   { label: "Medium", href: "https://medium.com/@0tianzhang0" }
 ] as const;
