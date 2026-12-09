@@ -3,9 +3,12 @@ import { PERSONAL_SITE, formatPostDate, listPersonalBlogPosts, readingMinutes } 
 import PersonalLink from "../PersonalLink";
 import { BLOG, postLink } from "../links";
 import { ELSEWHERE, Eyebrow, WRAP } from "../PersonalChrome";
+import { BUILD_INTRO_ID, INTRO_BLOCKS, introBootScript } from "@/lib/buildIntro";
+import BuildIntro, { RebuildLink } from "./BuildIntro";
 import HeroAnimation from "./HeroAnimation";
 
-const TAGLINE = "Build Something Interesting";
+/** The tagline is the three intro blocks, in order. */
+const TAGLINE = INTRO_BLOCKS.map((block) => block.label).join(" ");
 const DESCRIPTION =
   "Tian Zhang builds AllPath, a multi-model AI chat, and the open-source AllPath Trading Agent, and writes about AI agents and the future of work.";
 
@@ -68,6 +71,11 @@ export default function PersonalHomePage() {
   const posts = listPersonalBlogPosts().slice(0, 3);
 
   return (
+    <>
+      {/* First-visit intro: a sheet over the page, hidden in the HTML. The
+          inline script reveals it before first paint when it should show. */}
+      <BuildIntro />
+      <script dangerouslySetInnerHTML={{ __html: introBootScript(BUILD_INTRO_ID) }} />
     <main>
       {/* Hero: the name, one line, the animation. On wide screens (lg and
           up) the animation sits behind the text and fans out to the right;
@@ -80,7 +88,15 @@ export default function PersonalHomePage() {
           <h1 className="font-display text-[3.4rem] font-semibold leading-[0.98] tracking-tight sm:text-8xl">
             {PERSONAL_SITE.author}
           </h1>
-          <p className="mt-7 font-display text-[1.7rem] leading-snug text-p-body sm:text-4xl">{TAGLINE}</p>
+          {/* One span per word: the intro's blocks land on them. */}
+          <p className="mt-7 font-display text-[1.55rem] leading-snug text-p-body sm:text-4xl">
+            {INTRO_BLOCKS.map((block, i) => (
+              <span key={block.id}>
+                {i > 0 && " "}
+                <span data-intro-word={block.id}>{block.label}</span>
+              </span>
+            ))}
+          </p>
         </div>
         <div className="pointer-events-none h-52 lg:hidden">
           <HeroAnimation />
@@ -177,7 +193,12 @@ export default function PersonalHomePage() {
             ))}
           </ul>
         </section>
+
+        <p className="mt-2 text-right">
+          <RebuildLink className="font-mono text-[11px] uppercase tracking-[0.18em] text-p-muted transition-colors hover:text-p-ink" />
+        </p>
       </div>
     </main>
+    </>
   );
 }
