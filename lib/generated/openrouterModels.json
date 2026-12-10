@@ -1,6 +1,6 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-12-08T23:05:45.476Z",
+  "generatedAt": "2026-12-10T02:23:42.755Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
     {
@@ -1079,13 +1079,6 @@
       "label": "IBM: Granite 4.2 8B",
       "price": "$",
       "created": 1788206780,
-      "variantCount": 1
-    },
-    {
-      "id": "tencent/hy4-preview",
-      "label": "Tencent: Hy4 preview",
-      "price": "$$",
-      "created": 1787897375,
       "variantCount": 1
     },
     {
