@@ -1,6 +1,6 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-12-10T02:23:42.755Z",
+  "generatedAt": "2026-12-11T05:16:59.549Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
     {
@@ -405,7 +405,7 @@
     {
       "id": "tencent/hy4",
       "label": "Tencent: Hy4",
-      "price": "$$",
+      "price": "$",
       "created": 1793766031,
       "variantCount": 1
     },
@@ -449,14 +449,7 @@
       "label": "Particle AI: Particle-1",
       "price": "$",
       "created": 1793207893,
-      "variantCount": 2
-    },
-    {
-      "id": "particle-ai/particle-1:free",
-      "label": "Particle AI: Particle-1 (free)",
-      "price": "$",
-      "created": 1793207893,
-      "variantCount": 2
+      "variantCount": 1
     },
     {
       "id": "openai/gpt-6.1-terra-pro",
@@ -895,7 +888,7 @@
     {
       "id": "~deepseek/deepseek-pro-latest",
       "label": "DeepSeek: DeepSeek Pro Latest",
-      "price": "$$",
+      "price": "$",
       "created": 1789399174,
       "variantCount": 1
     },
@@ -1231,7 +1224,7 @@
     {
       "id": "deepseek/deepseek-v4-pro-0813",
       "label": "DeepSeek: DeepSeek V4 Pro 0813",
-      "price": "$$",
+      "price": "$",
       "created": 1786549364,
       "variantCount": 1
     },
