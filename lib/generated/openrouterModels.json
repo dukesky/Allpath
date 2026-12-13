@@ -1,6 +1,6 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-12-12T05:05:57.465Z",
+  "generatedAt": "2026-12-13T03:55:15.012Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
     {
@@ -83,7 +83,7 @@
     {
       "id": "amazon/ergo-1.0:tee",
       "label": "Amazon Ergo (TEE)",
-      "price": "$$",
+      "price": "$",
       "created": 1796147413,
       "variantCount": 2
     },
