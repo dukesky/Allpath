@@ -1,8 +1,22 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-12-14T03:14:37.840Z",
+  "generatedAt": "2026-12-15T09:28:47.796Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
+    {
+      "id": "deepseek/deepseek-v4.1-flash-1214",
+      "label": "DeepSeek: DeepSeek V4.1 Flash 1214",
+      "price": "$",
+      "created": 1797250980,
+      "variantCount": 2
+    },
+    {
+      "id": "deepseek/deepseek-v4.1-flash-1214:batch",
+      "label": "DeepSeek: DeepSeek V4.1 Flash 1214 (batch)",
+      "price": "$",
+      "created": 1797250980,
+      "variantCount": 2
+    },
     {
       "id": "openai/gpt-6.3-astra",
       "label": "OpenAI: GPT-6.3 Astra",
@@ -1163,7 +1177,14 @@
       "label": "Z.ai: GLM Latest",
       "price": "$$",
       "created": 1787151053,
-      "variantCount": 1
+      "variantCount": 2
+    },
+    {
+      "id": "~z-ai/glm-latest:free",
+      "label": "Z.ai: GLM Latest (free)",
+      "price": "$",
+      "created": 1787151053,
+      "variantCount": 2
     },
     {
       "id": "tencent/hy-mt2-7b",
@@ -1177,19 +1198,26 @@
       "label": "Z.ai: GLM 5.3",
       "price": "$",
       "created": 1787086655,
-      "variantCount": 2
+      "variantCount": 3
     },
     {
       "id": "z-ai/glm-5.3:batch",
       "label": "Z.ai: GLM 5.3 (batch)",
       "price": "$",
       "created": 1787086655,
-      "variantCount": 2
+      "variantCount": 3
+    },
+    {
+      "id": "z-ai/glm-5.3:free",
+      "label": "Z.ai: GLM 5.3 (free)",
+      "price": "$",
+      "created": 1787086655,
+      "variantCount": 3
     },
     {
       "id": "qwen/qwen3.8-27b",
       "label": "Qwen: Qwen3.8 27B",
-      "price": "$$",
+      "price": "$",
       "created": 1786722910,
       "variantCount": 3
     },
