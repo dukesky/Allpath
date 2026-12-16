@@ -1,6 +1,6 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-12-16T05:33:55.981Z",
+  "generatedAt": "2026-12-16T20:46:32.184Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
     {
@@ -67,8 +67,8 @@
       "variantCount": 1
     },
     {
-      "id": "meta/muse-ember-1.1:free",
-      "label": "Meta: Muse Ember 1.1 (free)",
+      "id": "meta/muse-ember-1.1",
+      "label": "Meta: Muse Ember 1.1",
       "price": "$",
       "created": 1796741635,
       "variantCount": 1
