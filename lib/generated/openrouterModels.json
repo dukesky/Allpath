@@ -1,8 +1,36 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-12-15T09:28:47.796Z",
+  "generatedAt": "2026-12-16T05:33:55.981Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
+    {
+      "id": "google/lyria-4",
+      "label": "Google: Lyria 4",
+      "price": "$",
+      "created": 1797376078,
+      "variantCount": 1
+    },
+    {
+      "id": "juice/juice-1",
+      "label": "MagicPath: Juice 1",
+      "price": "$$$",
+      "created": 1797368414,
+      "variantCount": 1
+    },
+    {
+      "id": "qwen/qwen3.8-flash-next",
+      "label": "Qwen: Qwen3.8 Flash Next",
+      "price": "$",
+      "created": 1797366751,
+      "variantCount": 1
+    },
+    {
+      "id": "scaledown/toolcall-fast:free",
+      "label": "ScaleDown: Toolcall Fast (free)",
+      "price": "$",
+      "created": 1797356898,
+      "variantCount": 1
+    },
     {
       "id": "deepseek/deepseek-v4.1-flash-1214",
       "label": "DeepSeek: DeepSeek V4.1 Flash 1214",
@@ -988,13 +1016,6 @@
       "label": "Sakana: Fugu Max",
       "price": "$$",
       "created": 1789104771,
-      "variantCount": 1
-    },
-    {
-      "id": "inclusionai/ling-3.0-flash-vl",
-      "label": "inclusionAI: Ling 3.0 Flash VL",
-      "price": "$",
-      "created": 1789056114,
       "variantCount": 1
     },
     {
