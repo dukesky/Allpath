@@ -1,8 +1,22 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-12-16T20:46:32.184Z",
+  "generatedAt": "2026-12-17T17:38:46.261Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
+    {
+      "id": "mistralai/mistral-5-flash",
+      "label": "Mistral: Mistral 5 Flash",
+      "price": "$",
+      "created": 1797522689,
+      "variantCount": 1
+    },
+    {
+      "id": "mistralai/mistral-5-nano",
+      "label": "Mistral: Mistral 5 Nano",
+      "price": "$",
+      "created": 1797522689,
+      "variantCount": 1
+    },
     {
       "id": "google/lyria-4",
       "label": "Google: Lyria 4",
@@ -15,13 +29,6 @@
       "label": "MagicPath: Juice 1",
       "price": "$$$",
       "created": 1797368414,
-      "variantCount": 1
-    },
-    {
-      "id": "qwen/qwen3.8-flash-next",
-      "label": "Qwen: Qwen3.8 Flash Next",
-      "price": "$",
-      "created": 1797366751,
       "variantCount": 1
     },
     {
@@ -1238,7 +1245,7 @@
     {
       "id": "qwen/qwen3.8-27b",
       "label": "Qwen: Qwen3.8 27B",
-      "price": "$",
+      "price": "$$",
       "created": 1786722910,
       "variantCount": 3
     },
@@ -2906,14 +2913,7 @@
       "label": "Morph: Morph V3 Fast",
       "price": "$",
       "created": 1751910002,
-      "variantCount": 2
-    },
-    {
-      "id": "morph/morph-v3-fast:batch",
-      "label": "Morph: Morph V3 Fast (batch)",
-      "price": "$",
-      "created": 1751910002,
-      "variantCount": 2
+      "variantCount": 1
     },
     {
       "id": "mistralai/mistral-small-3.2-24b-instruct",
