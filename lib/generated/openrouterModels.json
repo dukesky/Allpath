@@ -1,8 +1,22 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-12-18T03:55:58.239Z",
+  "generatedAt": "2026-12-18T17:23:14.379Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
+    {
+      "id": "~google/gemini-helium-latest",
+      "label": "Google: Gemini Helium Latest",
+      "price": "$$",
+      "created": 1797612338,
+      "variantCount": 1
+    },
+    {
+      "id": "google/gemini-helium",
+      "label": "Google: Gemini Helium",
+      "price": "$$",
+      "created": 1797612338,
+      "variantCount": 1
+    },
     {
       "id": "mistralai/mistral-5-flash",
       "label": "Mistral: Mistral 5 Flash",
@@ -958,7 +972,7 @@
     {
       "id": "~deepseek/deepseek-pro-latest",
       "label": "DeepSeek: DeepSeek Pro Latest",
-      "price": "$$",
+      "price": "$",
       "created": 1789399174,
       "variantCount": 1
     },
@@ -1287,7 +1301,7 @@
     {
       "id": "deepseek/deepseek-v4-pro-0813",
       "label": "DeepSeek: DeepSeek V4 Pro 0813",
-      "price": "$$",
+      "price": "$",
       "created": 1786549364,
       "variantCount": 1
     },
