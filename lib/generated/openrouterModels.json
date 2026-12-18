@@ -1,6 +1,6 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-12-17T17:38:46.261Z",
+  "generatedAt": "2026-12-18T03:55:58.239Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
     {
@@ -43,14 +43,21 @@
       "label": "DeepSeek: DeepSeek V4.1 Flash 1214",
       "price": "$",
       "created": 1797250980,
-      "variantCount": 2
+      "variantCount": 3
     },
     {
       "id": "deepseek/deepseek-v4.1-flash-1214:batch",
       "label": "DeepSeek: DeepSeek V4.1 Flash 1214 (batch)",
       "price": "$",
       "created": 1797250980,
-      "variantCount": 2
+      "variantCount": 3
+    },
+    {
+      "id": "deepseek/deepseek-v4.1-flash-1214:tee",
+      "label": "DeepSeek: DeepSeek V4.1 Flash 1214 (TEE)",
+      "price": "$",
+      "created": 1797250980,
+      "variantCount": 3
     },
     {
       "id": "openai/gpt-6.3-astra",
@@ -132,7 +139,7 @@
     {
       "id": "amazon/ergo-1.0:tee",
       "label": "Amazon Ergo (TEE)",
-      "price": "$",
+      "price": "$$",
       "created": 1796147413,
       "variantCount": 2
     },
@@ -951,7 +958,7 @@
     {
       "id": "~deepseek/deepseek-pro-latest",
       "label": "DeepSeek: DeepSeek Pro Latest",
-      "price": "$",
+      "price": "$$",
       "created": 1789399174,
       "variantCount": 1
     },
@@ -1082,13 +1089,6 @@
       "variantCount": 2
     },
     {
-      "id": "meta/muse-spark-1.3-contributor",
-      "label": "Meta: Muse Spark 1.3 Contributor",
-      "price": "$",
-      "created": 1788381519,
-      "variantCount": 1
-    },
-    {
       "id": "meta/muse-spark-1.3",
       "label": "Meta: Muse Spark 1.3",
       "price": "$$",
@@ -1173,13 +1173,6 @@
       "variantCount": 3
     },
     {
-      "id": "meta/muse-spark-1.2-contributor",
-      "label": "Meta: Muse Spark 1.2 Contributor",
-      "price": "$",
-      "created": 1787336476,
-      "variantCount": 1
-    },
-    {
       "id": "deepseek/deepseek-v4-flash-vision-exp",
       "label": "DeepSeek: DeepSeek V4 Flash Vision Exp",
       "price": "$",
@@ -1245,7 +1238,7 @@
     {
       "id": "qwen/qwen3.8-27b",
       "label": "Qwen: Qwen3.8 27B",
-      "price": "$$",
+      "price": "$",
       "created": 1786722910,
       "variantCount": 3
     },
@@ -1294,7 +1287,7 @@
     {
       "id": "deepseek/deepseek-v4-pro-0813",
       "label": "DeepSeek: DeepSeek V4 Pro 0813",
-      "price": "$",
+      "price": "$$",
       "created": 1786549364,
       "variantCount": 1
     },
@@ -1910,7 +1903,7 @@
     {
       "id": "qwen/qwen3.6-27b:tee",
       "label": "Qwen: Qwen3.6 27B (TEE)",
-      "price": "$",
+      "price": "$$",
       "created": 1777255064,
       "variantCount": 2
     },
