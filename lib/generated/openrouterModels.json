@@ -1,6 +1,6 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-12-18T17:23:14.379Z",
+  "generatedAt": "2026-12-19T03:52:03.705Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
     {
@@ -15,7 +15,14 @@
       "label": "Google: Gemini Helium",
       "price": "$$",
       "created": 1797612338,
-      "variantCount": 1
+      "variantCount": 2
+    },
+    {
+      "id": "google/gemini-helium:batch",
+      "label": "Google: Gemini Helium (batch)",
+      "price": "$$",
+      "created": 1797612338,
+      "variantCount": 2
     },
     {
       "id": "mistralai/mistral-5-flash",
@@ -29,6 +36,13 @@
       "label": "Mistral: Mistral 5 Nano",
       "price": "$",
       "created": 1797522689,
+      "variantCount": 1
+    },
+    {
+      "id": "nex-agi/nex-ic",
+      "label": "Nex AGI: Nex-IC",
+      "price": "$",
+      "created": 1797504610,
       "variantCount": 1
     },
     {
@@ -148,27 +162,27 @@
       "label": "Amazon Ergo",
       "price": "$$",
       "created": 1796147413,
-      "variantCount": 2
+      "variantCount": 3
+    },
+    {
+      "id": "amazon/ergo-1.0:batch",
+      "label": "Amazon Ergo (batch)",
+      "price": "$",
+      "created": 1796147413,
+      "variantCount": 3
     },
     {
       "id": "amazon/ergo-1.0:tee",
       "label": "Amazon Ergo (TEE)",
       "price": "$$",
       "created": 1796147413,
-      "variantCount": 2
+      "variantCount": 3
     },
     {
       "id": "scaledown/toolcall:free",
       "label": "ScaleDown: Toolcall (free)",
       "price": "$",
       "created": 1796133865,
-      "variantCount": 1
-    },
-    {
-      "id": "~google/gemini-hydrogen-latest",
-      "label": "Google: Gemini Hydrogen Latest",
-      "price": "$$",
-      "created": 1796076157,
       "variantCount": 1
     },
     {
@@ -1478,14 +1492,21 @@
       "label": "MoonshotAI: Kimi K3",
       "price": "$$",
       "created": 1784215858,
-      "variantCount": 2
+      "variantCount": 3
     },
     {
       "id": "moonshotai/kimi-k3:batch",
       "label": "MoonshotAI: Kimi K3 (batch)",
       "price": "$$",
       "created": 1784215858,
-      "variantCount": 2
+      "variantCount": 3
+    },
+    {
+      "id": "moonshotai/kimi-k3:tee",
+      "label": "MoonshotAI: Kimi K3 (TEE)",
+      "price": "$$",
+      "created": 1784215858,
+      "variantCount": 3
     },
     {
       "id": "meta/muse-spark-1.1",
@@ -1870,7 +1891,14 @@
       "label": "MoonshotAI: Kimi Latest",
       "price": "$$",
       "created": 1777318428,
-      "variantCount": 1
+      "variantCount": 2
+    },
+    {
+      "id": "~moonshotai/kimi-latest:tee",
+      "label": "MoonshotAI: Kimi Latest (TEE)",
+      "price": "$$",
+      "created": 1777318428,
+      "variantCount": 2
     },
     {
       "id": "~google/gemini-flash-latest",
@@ -2160,13 +2188,6 @@
       "variantCount": 2
     },
     {
-      "id": "z-ai/glm-5-turbo",
-      "label": "Z.ai: GLM 5 Turbo",
-      "price": "$$",
-      "created": 1773583573,
-      "variantCount": 1
-    },
-    {
       "id": "nvidia/nemotron-3-super-120b-a12b",
       "label": "NVIDIA: Nemotron 3 Super",
       "price": "$",
@@ -2344,7 +2365,7 @@
     {
       "id": "z-ai/glm-5",
       "label": "Z.ai: GLM 5",
-      "price": "$$",
+      "price": "$",
       "created": 1770829182,
       "variantCount": 1
     },
@@ -2748,13 +2769,6 @@
       "variantCount": 1
     },
     {
-      "id": "z-ai/glm-4.5v",
-      "label": "Z.ai: GLM 4.5V",
-      "price": "$",
-      "created": 1754922288,
-      "variantCount": 1
-    },
-    {
       "id": "openai/gpt-5",
       "label": "OpenAI: GPT-5",
       "price": "$$",
@@ -2843,13 +2857,6 @@
       "label": "Qwen: Qwen3 30B A3B Instruct 2507",
       "price": "$",
       "created": 1753806965,
-      "variantCount": 1
-    },
-    {
-      "id": "z-ai/glm-4.5",
-      "label": "Z.ai: GLM 4.5",
-      "price": "$",
-      "created": 1753471347,
       "variantCount": 1
     },
     {
