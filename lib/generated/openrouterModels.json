@@ -1,8 +1,29 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-12-19T03:52:03.705Z",
+  "generatedAt": "2026-12-19T16:30:51.925Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
+    {
+      "id": "prime-intellect/intellect-4",
+      "label": "Prime Intellect: INTELLECT-4",
+      "price": "$",
+      "created": 1797646072,
+      "variantCount": 2
+    },
+    {
+      "id": "prime-intellect/intellect-4:free",
+      "label": "Prime Intellect: INTELLECT-4 (free)",
+      "price": "$",
+      "created": 1797646072,
+      "variantCount": 2
+    },
+    {
+      "id": "meta/muse-glimmer-1.5",
+      "label": "Meta: Muse Glimmer 1.5",
+      "price": "$",
+      "created": 1797630757,
+      "variantCount": 1
+    },
     {
       "id": "~google/gemini-helium-latest",
       "label": "Google: Gemini Helium Latest",
@@ -120,14 +141,21 @@
       "label": "Qwen: Qwen4 35B A3B",
       "price": "$",
       "created": 1796350868,
-      "variantCount": 2
+      "variantCount": 3
+    },
+    {
+      "id": "qwen/qwen4-35b-a3b:batch",
+      "label": "Qwen: Qwen4 35B A3B (batch)",
+      "price": "$",
+      "created": 1796350868,
+      "variantCount": 3
     },
     {
       "id": "qwen/qwen4-35b-a3b:tee",
       "label": "Qwen: Qwen4 35B A3B (TEE)",
       "price": "$",
       "created": 1796350868,
-      "variantCount": 2
+      "variantCount": 3
     },
     {
       "id": "minimax/minimax-m4",
