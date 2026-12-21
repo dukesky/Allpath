@@ -1,8 +1,29 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-12-21T03:57:27.789Z",
+  "generatedAt": "2026-12-21T20:47:51.399Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
+    {
+      "id": "anthropic/claude-opus-5.6",
+      "label": "Anthropic: Claude Opus 5.6",
+      "price": "$$$",
+      "created": 1797877359,
+      "variantCount": 1
+    },
+    {
+      "id": "anthropic/claude-sonnet-5.6",
+      "label": "Anthropic: Claude Sonnet 5.6",
+      "price": "$$",
+      "created": 1797877358,
+      "variantCount": 1
+    },
+    {
+      "id": "subquadratic/subq-savant-1.5",
+      "label": "Subquadratic: SubQ Savant 1.5",
+      "price": "$",
+      "created": 1797869677,
+      "variantCount": 1
+    },
     {
       "id": "prime-intellect/intellect-4",
       "label": "Prime Intellect: INTELLECT-4",
@@ -232,7 +253,14 @@
       "label": "MoonshotAI: Kimi Pro Latest",
       "price": "$$",
       "created": 1796047803,
-      "variantCount": 1
+      "variantCount": 2
+    },
+    {
+      "id": "~moonshotai/kimi-pro-latest:tee",
+      "label": "MoonshotAI: Kimi Pro Latest (TEE)",
+      "price": "$$$",
+      "created": 1796047803,
+      "variantCount": 2
     },
     {
       "id": "stepfun/step-5",
@@ -617,14 +645,21 @@
       "label": "MoonshotAI: Kimi K3.1 Pro",
       "price": "$$",
       "created": 1792778188,
-      "variantCount": 2
+      "variantCount": 3
     },
     {
       "id": "moonshotai/kimi-k3.1-pro:batch",
       "label": "MoonshotAI: Kimi K3.1 Pro (batch)",
       "price": "$$",
       "created": 1792778188,
-      "variantCount": 2
+      "variantCount": 3
+    },
+    {
+      "id": "moonshotai/kimi-k3.1-pro:tee",
+      "label": "MoonshotAI: Kimi K3.1 Pro (TEE)",
+      "price": "$$$",
+      "created": 1792778188,
+      "variantCount": 3
     },
     {
       "id": "minimax/minimax-m3.1-flash",
@@ -1021,7 +1056,7 @@
     {
       "id": "~deepseek/deepseek-pro-latest",
       "label": "DeepSeek: DeepSeek Pro Latest",
-      "price": "$$",
+      "price": "$",
       "created": 1789399174,
       "variantCount": 1
     },
@@ -1261,14 +1296,21 @@
       "label": "Z.ai: GLM Latest",
       "price": "$$",
       "created": 1787151053,
-      "variantCount": 2
+      "variantCount": 3
     },
     {
       "id": "~z-ai/glm-latest:free",
       "label": "Z.ai: GLM Latest (free)",
       "price": "$",
       "created": 1787151053,
-      "variantCount": 2
+      "variantCount": 3
+    },
+    {
+      "id": "~z-ai/glm-latest:tee",
+      "label": "Z.ai: GLM Latest (TEE)",
+      "price": "$$",
+      "created": 1787151053,
+      "variantCount": 3
     },
     {
       "id": "tencent/hy-mt2-7b",
@@ -1282,21 +1324,28 @@
       "label": "Z.ai: GLM 5.3",
       "price": "$",
       "created": 1787086655,
-      "variantCount": 3
+      "variantCount": 4
     },
     {
       "id": "z-ai/glm-5.3:batch",
       "label": "Z.ai: GLM 5.3 (batch)",
       "price": "$",
       "created": 1787086655,
-      "variantCount": 3
+      "variantCount": 4
     },
     {
       "id": "z-ai/glm-5.3:free",
       "label": "Z.ai: GLM 5.3 (free)",
       "price": "$",
       "created": 1787086655,
-      "variantCount": 3
+      "variantCount": 4
+    },
+    {
+      "id": "z-ai/glm-5.3:tee",
+      "label": "Z.ai: GLM 5.3 (TEE)",
+      "price": "$$",
+      "created": 1787086655,
+      "variantCount": 4
     },
     {
       "id": "qwen/qwen3.8-27b",
@@ -1350,7 +1399,7 @@
     {
       "id": "deepseek/deepseek-v4-pro-0813",
       "label": "DeepSeek: DeepSeek V4 Pro 0813",
-      "price": "$$",
+      "price": "$",
       "created": 1786549364,
       "variantCount": 1
     },
