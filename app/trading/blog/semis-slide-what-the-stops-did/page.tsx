@@ -19,7 +19,7 @@ import {
 
 const post = getTradingBlogPost("semis-slide-what-the-stops-did")!;
 const GITHUB = "https://github.com/dukesky/allpath-trading-agent";
-const DEMO_GUIDE = `${GITHUB}#try-it-in-one-minute-no-keys`;
+const DEMO_GUIDE = `${GITHUB}#try-it-in-one-command`;
 
 const DEMO_COMMANDS = `git clone https://github.com/dukesky/allpath-trading-agent
 cd allpath-trading-agent

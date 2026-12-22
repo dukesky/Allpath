@@ -18,8 +18,8 @@ export default function TradingBlogIndex() {
         <p className="font-mono text-xs uppercase tracking-[0.24em] text-primary">Trading Agent · blog</p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight">What the account did, and what we learned.</h1>
         <p className="mt-4 max-w-3xl text-base leading-7 text-slate-700">
-          Write-ups from running the agent on its public paper account. The numbers come from the same
-          fills that appear in the{" "}
+          Release notes, and write-ups from running the agent on its public paper account. Account
+          numbers come from the same fills that appear in the{" "}
           <Link className="font-medium text-primary hover:underline" href="/trading/journal">
             live journal
           </Link>

@@ -27,6 +27,16 @@ export type TradingBlogPost = {
 
 export const TRADING_BLOG_POSTS: readonly TradingBlogPost[] = [
   {
+    slug: "allpath-v2",
+    title: "AllPath V2: One Screen, One Command, and a Plan It Holds You To",
+    summary:
+      "The new version puts the chart, the waiting order and the chat on one page, starts without a broker account, and checks every proposal against the limits you set.",
+    date: "2026-12-22",
+    readingMinutes: 4,
+    tags: ["release", "v2"],
+    note: "Simulated accounts only. Screenshots show sample data. Not financial advice."
+  },
+  {
     slug: "semis-slide-what-the-stops-did",
     title: "The Chips Fell. Here's What Our Trading Agent Did.",
     summary:
