@@ -50,14 +50,15 @@ export default function Post() {
         remembering in three months why you bought it is the tedious part. AllPath is built to take over that part.
       </P>
       <P>
-        You tell it what you think. It looks up prices and news, writes a plan with a reason to own the stock,
-        places to add and a place to get out, and then watches those levels while the market is open. When
-        one is hit, it comes back to you with an order and its reasons.
+        You tell it what you think. It looks up prices and news and drafts a plan: a reason to own the stock,
+        places to add, a place to get out. Once you approve the plan and switch it on, it checks those levels
+        every hour while the market is open, or as often as you set. When a check finds one has been
+        reached, it comes back to you with an order and its reasons.
       </P>
       <P>
-        The first version could already do this, but you had to go looking for things: the chart on one page, the
-        waiting order on another, the chat on a third. Setting it up meant getting broker keys first. V2 is
-        mostly about those two problems.
+        The first version could already do this, but you had to go looking for things: your account on one page,
+        orders from rules on another, the chat on a third, and no price chart for a stock at all. To place
+        simulated orders, you first had to get Alpaca paper keys. V2 is mostly about those two problems.
       </P>
 
       <Figure caption="18 seconds of the new home page: a price falls through the add level, an order card appears, and the fill lands on the chart. Recorded from the demo, with sample data.">
@@ -87,55 +88,61 @@ export default function Post() {
         src="/trading/v2/desk.png"
       />
       <P>
-        An order card says what would be bought or sold, which rule fired, and what the agent makes of it.
-        You press Approve or Reject. If something is unclear, you ask in the chat next to it.
+        An order card says what would be bought or sold, which rule fired if one did, and what the agent makes of
+        it. You press Approve or Reject. If something is unclear, you ask in the chat next to it.
       </P>
       <P>
-        Your account can also be drawn against the S&amp;P 500, the Nasdaq 100 or any ticker you type, so
-        a good month in a rising market looks like what it is.
+        Your account can also be drawn against the S&amp;P 500 and the Nasdaq 100, or on the performance page
+        against other tickers you type, so you can see how much of a good month was just the market.
       </P>
 
-      <H2>You can start without a broker</H2>
-      <P>
-        One command now opens a setup page in your browser. You connect an AI model, choose how much
-        pretend money to begin with, and answer seven short questions: how long you are investing for,
-        what you hope for, how big a loss you could sit through, how much one stock may take of the account,
-        how much cash to keep, what you own or follow, and how involved you want to be.
-      </P>
-      <P>
-        From the answers it drafts a plan, suggests a short list, and writes a first strategy for you to
-        accept, change or turn down. An Alpaca paper account still works, but it is now optional.
-      </P>
-
-      <H2>Your plan is checked, not just filed</H2>
-      <P>
-        Most of us have limits we set on a calm day. V2 writes them down and holds each proposed order against
-        them: does it fit, is it close to a limit, or does it break one? The answer appears on the card with
-        the number behind it. This check is arithmetic, with no AI model involved.
-      </P>
-      <P>
-        If you ask in chat for a trade that goes against your plan, it tells you which part and waits for
-        you to confirm in a second message. It will not stop you after that. It is your account.
-      </P>
       <Shot
         alt="The Strategies page with sample data: each strategy with its weight against target, nearest price level and when a rule last fired."
         caption="Every strategy with its weight against target, the nearest level and the last time a rule fired. Sample data."
         src="/trading/v2/strategies.png"
       />
 
+      <H2>You can start without a broker</H2>
+      <P>
+        A setup page now opens in your browser. You connect an AI model and choose how much pretend money to
+        begin with. Then, in the chat, it asks seven short questions: how long you are investing for,
+        what you hope for, how big a loss you could sit through, how much one stock may take of the account,
+        how much cash to keep, what you own or follow, and how involved you want to be. You can skip them.
+      </P>
+      <P>
+        It then suggests a short list, drafts a first strategy for the stock you pick, and writes your answers up
+        as a plan. Nothing is saved until you accept it, and a strategy does nothing until you switch it on.
+        An Alpaca paper account still works, but it is now optional. If you choose Alpaca, the plan checks and
+        briefs described below start switched off.
+      </P>
+
+      <H2>Purchases are checked against your plan</H2>
+      <P>
+        Most of us have limits we set on a calm day. Once you accept your plan, V2 holds each stock purchase
+        waiting for your approval against it: does it fit, is it close to a limit, or does it break one? The
+        answer appears on the card with the number behind it. The check is arithmetic, with no AI model
+        involved. Sales and options are not checked against these limits.
+      </P>
+      <P>
+        If you ask in chat for a trade that goes against your plan, it tells you which part and waits for
+        you to confirm in a second message. Then it makes the order card, and you approve or reject it as
+        usual. The separate safety limits, such as the largest single order, still apply.
+      </P>
+
       <H2>It remembers what you said no to</H2>
       <P>
-        Each night it checks the day against every plan and may propose a change to a strategy. In V2, when you turn
-        one down you can say why, and the same idea does not come back unless something new has
-        happened.
+        Each night it checks the day against every plan and may propose a change to a strategy. In V2 that review
+        reads what you turned down, and why if you said. It will not propose the same change again for 30
+        days unless it can point to something new.
       </P>
       <P>
-        With Telegram connected, you get a two-paragraph brief after each trading day. On Fridays there is a
-        short look back at the week. If you have been away for a few days, it starts with what you missed.
+        With Telegram connected, you get a short brief each weekday evening, one line if nothing happened. On
+        Fridays there is a look back at the week. If you have been away for a few days, it starts with what
+        you missed.
       </P>
       <P>
-        A new Timeline page keeps the record: rules that fired, orders, proposals and nightly reviews, in the order
-        they happened.
+        A new Timeline page keeps the record, newest first: rules that fired, orders, proposals and nightly
+        reviews.
       </P>
 
       <H2>What has not changed</H2>
@@ -146,13 +153,14 @@ export default function Post() {
         simulated order and send me a receipt); the agent cannot switch that on for itself.
       </P>
       <P>
-        It does not predict prices. It can also be wrong, which is why its reasons are on the card and its memory is
-        a file you can open.
+        It does not predict prices. It can also be wrong, which is why its reasons are on the card and its memory
+        is kept in files you can open.
       </P>
       <P>
-        Some limits to know about: it covers US stocks, the web pages are in English (the chat can answer
-        in your language), and there is no phone app yet. The pages do work in a phone browser, and Telegram
-        carries the messages.
+        Some limits to know about: it covers US stocks, and the web pages are in English. On a new practice
+        install the chat answers in the language you write in; elsewhere, set <Code>AGENT_LANGUAGE=auto</Code>.
+        There is no phone app yet. The pages fit a phone browser if you run it with <Code>serve</Code> on your own
+        network, and Telegram can carry the messages once you connect it.
       </P>
 
       <H2>Try it</H2>
@@ -161,12 +169,14 @@ export default function Post() {
         <A href="https://docs.astral.sh/uv/getting-started/installation/">uv</A>, then run:
       </P>
       <Terminal>{DEMO}</Terminal>
-      <P>It opens in your browser with a sample portfolio and an order waiting for your answer. To set up your own:</P>
+      <P>It opens in your browser with a sample portfolio and an order waiting for your answer. It does not include the plan checks; those need your own setup:</P>
       <Terminal>{START}</Terminal>
       <P>
-        Already running AllPath? Pull the latest version and restart. The new screens are there right away.
-        The plan checks, briefs and the other changes to how it behaves stay off on existing installs until you turn them on; they are
-        listed in <A href={`${GITHUB}/blob/main/docs/advanced-setup.md#advisor-features`}>Advanced setup</A>.
+        Already running AllPath? Pull the latest version and restart. The new screens are there right away. The
+        plan checks, briefs and other changes to how it behaves are on for a new install set up with the
+        practice account. On existing installs, and on any that use Alpaca keys, they are off until you turn
+        them on. They are listed in{" "}
+        <A href={`${GITHUB}/blob/main/docs/advanced-setup.md#advisor-features`}>Advanced setup</A>.
       </P>
       <P>
         AllPath is free and open source under the MIT license. If something confuses you in the first ten minutes,{" "}
