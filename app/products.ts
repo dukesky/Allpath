@@ -44,9 +44,9 @@ export const PRODUCTS: Product[] = [
   {
     slug: "trading-agent",
     name: "Trading Agent",
-    tagline: "It proposes. You approve.",
+    tagline: "It watches. You decide.",
     description:
-      "A self-hosted trading agent that watches your strategies, explains its reasoning, and never places an order without your sign-off.",
+      "A self-hosted stock assistant that watches your stocks all day and only bothers you when there's something to decide.",
     highlights: [
       "YAML strategies checked hourly",
       "Chat with memory on web and Telegram",
@@ -85,7 +85,7 @@ export const PRODUCTS: Product[] = [
       principles: [
         "It asks before it acts, unless you set a strategy to run on its own",
         "Position caps and daily limits are deterministic code the model can't reach around",
-        "Strategy edits arrive as side-by-side diffs and change nothing until approved",
+        "Strategy edits arrive as side-by-side diffs and by default change nothing until you approve",
         "Simulated accounts only"
       ],
       audience: "Retail investors who want a disciplined second brain for their own rules — not a black box that trades for them.",

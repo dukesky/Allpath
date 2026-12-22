@@ -22,7 +22,7 @@ const PIPELINE = [
   { label: "rule fires", detail: "price < 150 in a strategy you approved", who: "sentinel" },
   { label: "agent researches", detail: "reads the chart, your memory, the thesis", who: "agent" },
   { label: "card arrives", detail: "the order, the trigger, and what the agent thinks", who: "agent" },
-  { label: "you decide", detail: "on the web, by link, or in Telegram", who: "you" },
+  { label: "you decide", detail: "on the web or in Telegram", who: "you" },
   { label: "risk gate", detail: "deterministic caps — cannot be bypassed", who: "code" },
   { label: "simulated order", detail: "practice account or Alpaca paper", who: "broker" }
 ] as const;
@@ -32,7 +32,7 @@ const PILLARS = [
     eyebrow: "Watching",
     title: "Agree on the plan once. Plain code watches the price.",
     body:
-      "A strategy is a short written plan: why you own it, where to add, where to get out. Its rules are checked on a schedule during market hours by ordinary code, with no AI model and no model cost. The nearest level and the last time a rule fired are on one page.",
+      "A strategy is a short written plan: why you own it, where to add, where to get out. Its rules are checked every hour while the market is open (or as often as you set) by ordinary code, with no AI model and no model cost. The nearest level and the last time a rule fired are on one page.",
     shot: "strategies",
     alt: "Strategies page: three sample strategies with who decides, price, weight against target, nearest level and last fire."
   },
@@ -57,7 +57,7 @@ const PILLARS = [
 const GUARANTEES = [
   ["Simulated accounts only", "Orders go to the built-in practice account or an Alpaca paper account. The risk gate refuses any other broker."],
   ["It asks, unless you say otherwise", "New strategies wait for your Approve. You can set one to auto; the agent cannot, and a 15% drawdown puts every auto strategy back to asking."],
-  ["Risk gate in code", "Position caps and daily limits are deterministic Python the LLM cannot reach around. They apply to every order, auto strategies included."],
+  ["Risk gate in code", "Position caps and daily limits are deterministic Python the LLM cannot reach around. Every order goes through them, auto strategies included; selling to cut a loss is never blocked by a size cap."],
   ["Strategy edits are diffs", "Chat drafts and reflection proposals land as side-by-side diffs. By default they apply only after you approve them."],
   ["Runs on your machine", "SQLite, local YAML, your own API keys. Nothing leaves your box but the calls you configured."],
   ["Honest state", "Draft strategies are labelled not monitored. Fills show submitted vs filled. A stale heartbeat shows as stale."]
@@ -269,13 +269,14 @@ export default function TradingPage() {
             })}
           </ol>
           <p className="mt-5 max-w-3xl text-sm leading-6 text-slate-600">
-            This is the default setting, <code className="font-mono text-xs">confirm</code>: if you do
-            nothing, nothing happens. You choose per strategy.{" "}
+            This is the default setting, <code className="font-mono text-xs">confirm</code>: the order
+            waits until you answer. You choose per strategy.{" "}
             <code className="font-mono text-xs">notify</code> only tells you.{" "}
             <code className="font-mono text-xs">auto</code> skips your step: the rule places the
-            simulated order through the same risk gate and you get a receipt. Only you can switch a
-            strategy to <code className="font-mono text-xs">auto</code>, and the agent you chat with has
-            no tool that places an order.
+            simulated order through the same risk gate, some rules after a quick go-or-skip check by
+            a model, and you get a receipt. Only you can switch a
+            strategy to <code className="font-mono text-xs">auto</code>, and the agent you chat with
+            cannot place an order on its own.
           </p>
         </section>
 
