@@ -62,7 +62,7 @@ export const PRODUCTS: Product[] = [
     mark: "📈",
     details: {
       pitch:
-        "An open-source LLM trading agent you run on your own machine. You write the plan once; it watches the market, talks it through with you, reflects after every close — and puts a human approval gate in front of every order.",
+        "An open-source stock assistant you run on your own machine. You talk through the plan; it watches your stocks all day, only bothers you when there's something to decide, and reviews itself after every close.",
       steps: [
         {
           title: "Write the plan once",
@@ -83,18 +83,18 @@ export const PRODUCTS: Product[] = [
       ],
       principlesTitle: "Guardrails",
       principles: [
-        "The agent can only propose — a human clicks Approve on every order",
+        "It asks before it acts, unless you set a strategy to run on its own",
         "Position caps and daily limits are deterministic code the model can't reach around",
         "Strategy edits arrive as side-by-side diffs and change nothing until approved",
-        "Paper trading by default; live trading is a deliberate config change"
+        "Simulated accounts only"
       ],
       audience: "Retail investors who want a disciplined second brain for their own rules — not a black box that trades for them.",
       visual: {
         kind: "image",
-        src: "/trading/dashboard-dark.png",
-        alt: "Dashboard: equity curve, positions table and compact strategy cards (demo data).",
-        width: 2560,
-        height: 2360
+        src: "/trading/v2/desk.png",
+        alt: "The Desk: account, chart with the plan's price levels, and an order waiting for a decision (demo data).",
+        width: 1920,
+        height: 1200
       },
       links: [
         { label: "Full walkthrough", href: "/trading" },

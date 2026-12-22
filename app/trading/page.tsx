@@ -4,9 +4,9 @@ import type { Metadata } from "next";
 import CopyButton from "./CopyButton";
 
 export const metadata: Metadata = {
-  title: "AllPath Trading Agent — a self-hosted trading agent that proposes, never acts alone",
+  title: "AllPath — it watches your stocks and only bothers you when there's something to decide",
   description:
-    "An open-source, self-hosted LLM trading agent: YAML strategies watched hourly, a chat agent with memory, an after-close reflection loop — and a human approval gate in front of every order. Paper trading by default.",
+    "An open-source personal stock assistant that runs on your own computer. You talk to it, it writes the plan, plain code watches the price, and it asks you before it acts unless you say otherwise. Simulated accounts only.",
   alternates: { canonical: "https://trading.all-path.com" }
 };
 
@@ -16,49 +16,49 @@ const GAME = "/trading/game";
 const PAPER_PDF = "/trading/allpath-paper-ai4f-2026.pdf";
 const CONTACT_EMAIL = "0tianzhang0@gmail.com";
 
-/* The trust boundary, drawn as the pipeline it actually is. Only the human
-   node carries the accent — everything the agent does is grey until you act. */
+/* How an order happens on the default setting (`confirm`). `auto` strategies
+   skip the human node; the text under the pipeline says so. */
 const PIPELINE = [
-  { label: "rule fires", detail: "price < 150 in your YAML strategy", who: "sentinel" },
+  { label: "rule fires", detail: "price < 150 in a strategy you approved", who: "sentinel" },
   { label: "agent researches", detail: "reads the chart, your memory, the thesis", who: "agent" },
-  { label: "proposal queued", detail: "order or strategy change, with a diff", who: "agent" },
-  { label: "you approve", detail: "web, phone push, or Telegram link", who: "you" },
+  { label: "card arrives", detail: "the order, the trigger, and what the agent thinks", who: "agent" },
+  { label: "you decide", detail: "on the web, by link, or in Telegram", who: "you" },
   { label: "risk gate", detail: "deterministic caps — cannot be bypassed", who: "code" },
-  { label: "paper order", detail: "Alpaca paper account by default", who: "broker" }
+  { label: "simulated order", detail: "practice account or Alpaca paper", who: "broker" }
 ] as const;
 
 const PILLARS = [
   {
-    eyebrow: "Strategy sentinel",
-    title: "Write the plan once. It gets checked every hour.",
+    eyebrow: "Watching",
+    title: "Agree on the plan once. Plain code watches the price.",
     body:
-      "Strategies are plain YAML: a thesis, a target weight, and rules like `price < 140 → sell all`. During market hours the sentinel evaluates every active strategy on your interval, arms and fires rules, and queues anything that needs a decision.",
+      "A strategy is a short written plan: why you own it, where to add, where to get out. Its rules are checked on a schedule during market hours by ordinary code, with no AI model and no model cost. The nearest level and the last time a rule fired are on one page.",
     shot: "strategies",
-    alt: "Strategies page: cards for four fictional strategies with horizon and bias chips, live price and day change, and colour-coded key levels."
+    alt: "Strategies page: three sample strategies with who decides, price, weight against target, nearest level and last fire."
   },
   {
-    eyebrow: "An agent that remembers",
-    title: "Talk to it in the browser or in Telegram — same agent, same memory.",
+    eyebrow: "Talking",
+    title: "Tell it what you think. It does the homework.",
     body:
-      "Ask what a position looks like against its plan, tighten a stop, draft a new strategy. It keeps four layers of memory (your profile, strategies, per-stock notes, lessons) and consolidates them nightly, so it gets less generic the longer you use it. Bring your own model: OpenRouter (any model, one key), OpenAI, or Anthropic — pick a different tier for chat, hourly review, and memory.",
+      "Ask why it proposed something, what your riskiest position is, or for a plan on a stock you have been thinking about. It works in the browser and in Telegram with the same memory, which you can open and read. Bring your own model: OpenRouter, OpenAI, Anthropic, or a free local one.",
     shot: "chat",
-    alt: "Chat page: the agent answers a question about NVDA with a small table, then queues a stop-loss change for approval."
+    alt: "Agent page: the agent lists the two things waiting for a decision, with holdings and the waiting cards beside the chat."
   },
   {
-    eyebrow: "Nightly reflection",
-    title: "After the close, it re-reads the day and tells you what it thinks.",
+    eyebrow: "Every night",
+    title: "After the close, it checks the day against each plan.",
     body:
-      "A bounded reflection session reviews every strategy against the day's fills, prices, and triggers, writes durable lessons into memory, and — when a thesis has drifted — proposes a revision. You get the report on your phone; the proposal waits on the Pending page.",
+      "It reviews fills, prices and triggers, writes down what it learned, and proposes a change when a plan has drifted. You see the change line by line and decide whether it applies.",
     shot: "reviews",
-    alt: "Pending page: a reflection-proposed strategy revision shown as a side-by-side diff, and a triggered buy order with its price context, each with Approve and Reject."
+    alt: "Action needed page: a triggered buy order, and a stop change proposed by the nightly review shown side by side."
   }
 ] as const;
 
 const GUARANTEES = [
-  ["Paper by default", "Alpaca paper trading out of the box. Live trading is a deliberate .env change, not a checkbox."],
-  ["Every order waits for you", "The agent can only propose. Web, one-tap link, or Telegram — but a human clicks Approve."],
-  ["Risk gate in code", "Position caps and daily limits are deterministic Python the LLM cannot reach around."],
-  ["Strategy edits are diffs", "Chat drafts and reflection proposals land as side-by-side diffs. Nothing writes to a strategy file except your approval."],
+  ["Simulated accounts only", "Orders go to the built-in practice account or an Alpaca paper account. The risk gate refuses any other broker."],
+  ["It asks, unless you say otherwise", "New strategies wait for your Approve. You can set one to auto; the agent cannot, and a 15% drawdown puts every auto strategy back to asking."],
+  ["Risk gate in code", "Position caps and daily limits are deterministic Python the LLM cannot reach around. They apply to every order, auto strategies included."],
+  ["Strategy edits are diffs", "Chat drafts and reflection proposals land as side-by-side diffs. By default they apply only after you approve them."],
   ["Runs on your machine", "SQLite, local YAML, your own API keys. Nothing leaves your box but the calls you configured."],
   ["Honest state", "Draft strategies are labelled not monitored. Fills show submitted vs filled. A stale heartbeat shows as stale."]
 ] as const;
@@ -66,37 +66,35 @@ const GUARANTEES = [
 /* Handed verbatim to the user's coding agent (Claude Code, Codex, Cursor…).
    Deliberately keeps every secret OUT of the agent's hands: the app's own
    first-run wizard and Settings page collect the keys afterwards. */
-const AGENT_PROMPT = `Set up the AllPath Trading Agent (https://github.com/dukesky/allpath-trading-agent) on this machine and hand me a running dashboard:
+const AGENT_PROMPT = `Set up the AllPath stock assistant (https://github.com/dukesky/allpath-trading-agent) on this machine and leave it open in my browser:
 
-1. Check Python 3.11+ is available and that uv is installed (install uv if missing: https://docs.astral.sh/uv/getting-started/installation/).
-2. git clone https://github.com/dukesky/allpath-trading-agent, cd into it, run: uv sync
-3. cp .env.example .env — leave every key EMPTY. Do not ask me for API keys or secrets in this chat, and never commit .env.
-4. Start the server as a background process: uv run allpath-trade serve
-5. First run prints a one-time login token in the server output — find it and show it to me.
-6. Open http://127.0.0.1:8791 in my browser. I'll sign in with the token; the built-in setup wizard then collects my Alpaca paper keys (free account, no funding needed) and the Settings page takes one LLM key (OpenRouter, OpenAI, or Anthropic).
+1. Check that uv is installed (install it if missing: https://docs.astral.sh/uv/getting-started/installation/). uv brings its own Python if needed.
+2. git clone https://github.com/dukesky/allpath-trading-agent and cd into it.
+3. Start it as a background process: uv run allpath-trade start
+4. It opens my browser already signed in. If no browser opens, show me the one-time link it printed.
+5. Stop there. I will do the setup in the browser: pick an AI model, paste my own key, choose the built-in practice account. Do not ask me for API keys in this chat, and never commit .env.
 
-Everything runs locally on 127.0.0.1 and it is paper trading by default — do not change that. You are done when the dashboard loads and you've shown me the login token.`;
+It listens on this computer only and uses simulated accounts. Do not change that.`;
+
+const DEMO_COMMAND = "uvx --from git+https://github.com/dukesky/allpath-trading-agent allpath-trade demo";
 
 const STEPS = [
   {
-    title: "Clone and install",
-    hint: "Needs Python 3.11+ and uv. Nothing else to install — the broker and data clients ship with the package.",
-    code: "git clone https://github.com/dukesky/allpath-trading-agent\ncd allpath-trading-agent\nuv sync",
+    title: "Look around first (no account, no key)",
+    hint: "Opens a sample portfolio in your browser, already signed in: a rule has just fired and an order is waiting. Needs only uv.",
+    code: DEMO_COMMAND,
     links: [{ label: "Install uv", href: "https://docs.astral.sh/uv/getting-started/installation/" }]
   },
   {
-    title: "Get a broker key (free paper account)",
-    hint: "Alpaca paper accounts are free and need no funding. Generate the key pair from the Paper Trading dashboard (right-hand panel).",
-    code: "# .env\nALPACA_API_KEY=your_paper_key\nALPACA_SECRET_KEY=your_paper_secret\nALPACA_PAPER=true",
-    links: [
-      { label: "Create Alpaca account", href: "https://app.alpaca.markets/signup" },
-      { label: "Paper trading & API keys", href: "https://app.alpaca.markets/paper/dashboard/overview" }
-    ]
+    title: "Start your own",
+    hint: "The first run downloads what it needs, then opens the app in your browser. Keep the terminal window open while you use it.",
+    code: "git clone https://github.com/dukesky/allpath-trading-agent.git\ncd allpath-trading-agent\nuv run allpath-trade start",
+    links: []
   },
   {
-    title: "Pick an LLM provider",
-    hint: "One key is enough. OpenRouter is recommended (any model behind one key); OpenAI and Anthropic connect directly. You can pick different models per tier later in Settings.",
-    code: "# .env — choose ONE\nLLM_PROVIDER=openrouter\nOPENROUTER_API_KEY=sk-or-...\n\n# or: LLM_PROVIDER=openai     + OPENAI_API_KEY=...\n# or: LLM_PROVIDER=anthropic  + ANTHROPIC_API_KEY=...",
+    title: "Finish setup in the browser",
+    hint: "Pick an AI model and paste its key (you pay the provider for what you use), or run a free local model. Then choose the built-in practice account. You do not need a broker.",
+    code: "1. Connect an AI model   → Test it\n2. Choose an account     → practice account\n3. Meet your advisor     → seven short questions",
     links: [
       { label: "OpenRouter keys", href: "https://openrouter.ai/settings/keys" },
       { label: "OpenAI keys", href: "https://platform.openai.com/api-keys" },
@@ -104,25 +102,10 @@ const STEPS = [
     ]
   },
   {
-    title: "Start the web UI",
-    hint: "The first run prints a login token in the terminal. Open the URL, paste the token, and you are on the dashboard.",
-    code: "cp .env.example .env   # then fill in the keys above\nuv run allpath-trade serve\n# → http://127.0.0.1:8791",
+    title: "Get your first plan",
+    hint: "Say what you think in plain words. The draft lands under Action needed; read it, approve it, and activate it so its rules start being checked.",
+    code: "You:   Add to NVDA on pullbacks under 170, up to 20% of the account,\n       and get out below 140.\nAgent: Drafted. It is waiting under Action needed.",
     links: []
-  },
-  {
-    title: "Draft a strategy in chat, then approve it",
-    hint: "Describe the plan in plain English. The draft lands on Pending as a diff; approve it, then activate it on the Strategies page so the sentinel starts watching.",
-    code: "You: \"Buy NVDA on pullbacks under 170, up to 20% of the account, hard stop at 140.\"\nAgent: Draft queued for your approval as #1 — open Pending.\n# Approve on Pending → Activate on the Strategies page → the sentinel starts watching",
-    links: []
-  },
-  {
-    title: "Take it with you (optional)",
-    hint: "Push via ntfy or pair a Telegram bot in Settings. Triggers, fills, nightly reports, and one-tap approve links reach your phone.",
-    code: "Settings → Push notifications (ntfy)  or  Settings → Telegram\n# triggers, fills, nightly reports and approve links on your phone",
-    links: [
-      { label: "ntfy app", href: "https://ntfy.sh/" },
-      { label: "Telegram BotFather", href: "https://t.me/BotFather" }
-    ]
   }
 ] as const;
 
@@ -141,15 +124,15 @@ export default function TradingPage() {
             <p className="font-mono text-xs font-medium uppercase tracking-[0.28em] text-primary">
               AllPath · Trading Agent
             </p>
-            <h2 className="mt-5 text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl lg:text-[3.6rem]">
-              A trading agent that proposes.
+            <h2 className="mt-5 text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl lg:text-[3rem]">
+              It watches your stocks all day.
               <br />
-              <span className="text-slate-500">You approve.</span>
+              <span className="text-slate-500">It only bothers you when there&apos;s something to decide.</span>
             </h2>
             <p className="mt-6 max-w-xl text-base leading-8 text-slate-700 sm:text-lg">
-              Self-hosted, open source. Write strategies in plain YAML, let a sentinel watch them
-              every hour, chat with an agent that remembers how you think — and keep a human
-              approval gate in front of every single order.
+              A personal stock assistant that runs on your own computer. You talk to it, it writes
+              the plan, and when a rule fires it tells you why and asks what you want to do. Open
+              source, simulated accounts only.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <a
@@ -162,7 +145,7 @@ export default function TradingPage() {
                 className="inline-flex items-center rounded-full border border-slate-300 bg-white px-5 py-3 text-sm font-medium text-slate-800 transition hover:border-primary hover:text-primary"
                 href="#quick-start"
               >
-                Run it in 5 minutes
+                Try it in one command
               </a>
               <Link
                 className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/40 bg-emerald-50 px-5 py-3 text-sm font-medium text-emerald-800 transition hover:border-emerald-600"
@@ -181,8 +164,8 @@ export default function TradingPage() {
             <p className="mt-4 text-sm text-slate-600">Paper accepted to the AI4F workshop at ACM ICAIF 2026 · <a className="underline-offset-2 hover:underline" href={PAPER_PDF}>PDF</a></p>
             <dl className="mt-8 grid max-w-md grid-cols-3 gap-4 font-mono text-[11px] uppercase tracking-wider text-slate-500">
               <div>
-                <dt>Broker</dt>
-                <dd className="mt-1 text-sm normal-case tracking-normal text-slate-900">Alpaca · paper</dd>
+                <dt>Account</dt>
+                <dd className="mt-1 text-sm normal-case tracking-normal text-slate-900">Simulated only</dd>
               </div>
               <div>
                 <dt>Models</dt>
@@ -201,16 +184,21 @@ export default function TradingPage() {
                 <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
                 <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
                 <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-                <span className="ml-3 font-mono text-[11px] text-white/40">127.0.0.1:8791 — Dashboard</span>
+                <span className="ml-3 font-mono text-[11px] text-white/40">localhost — Desk</span>
               </div>
-              <Image
-                alt="Dashboard: equity curve with week / month / YTD / year tabs, positions table, and compact strategy cards. All figures are demo data."
+              <video
+                aria-label="NVDA falls through the add level on the chart, an order card appears with the agent's reasons, the user presses Approve, and the fill shows up on the chart. All figures are demo data."
+                autoPlay
                 className="h-auto w-full"
-                height={1180}
-                priority
-                sizes="(min-width: 1024px) 720px, 100vw"
-                src="/trading/dashboard-dark.png"
-                width={1280}
+                controls
+                height={900}
+                loop
+                muted
+                playsInline
+                poster="/trading/v2/desk-tour-poster.jpg"
+                preload="metadata"
+                src="/trading/v2/desk-tour.mp4"
+                width={1600}
               />
             </div>
             <figcaption className="mt-3 text-center font-mono text-[11px] text-slate-500">
@@ -252,7 +240,7 @@ export default function TradingPage() {
         <section className="mt-8 rounded-[2rem] border border-[#eadfcf] bg-white/70 px-6 py-10 backdrop-blur lg:px-12">
           <p className="font-mono text-xs uppercase tracking-[0.24em] text-slate-500">How an order happens</p>
           <h3 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
-            Six hops. One of them is you.
+            Six steps. By default, one of them is you.
           </h3>
           <ol className="mt-8 grid gap-3 md:grid-cols-6">
             {PIPELINE.map((step, i) => {
@@ -281,9 +269,13 @@ export default function TradingPage() {
             })}
           </ol>
           <p className="mt-5 max-w-3xl text-sm leading-6 text-slate-600">
-            The agent has no tool that places an order or writes a strategy file. It can research,
-            remember, and propose. Approval is a click on the Pending page, a one-time link in a
-            notification, or nothing at all — in which case nothing happens.
+            This is the default setting, <code className="font-mono text-xs">confirm</code>: if you do
+            nothing, nothing happens. You choose per strategy.{" "}
+            <code className="font-mono text-xs">notify</code> only tells you.{" "}
+            <code className="font-mono text-xs">auto</code> skips your step: the rule places the
+            simulated order through the same risk gate and you get a receipt. Only you can switch a
+            strategy to <code className="font-mono text-xs">auto</code>, and the agent you chat with has
+            no tool that places an order.
           </p>
         </section>
 
@@ -305,10 +297,10 @@ export default function TradingPage() {
                 <Image
                   alt={p.alt}
                   className="h-auto w-full"
-                  height={1100}
+                  height={900}
                   sizes="(min-width: 1024px) 560px, 100vw"
-                  src={`/trading/${p.shot}-dark.png`}
-                  width={1280}
+                  src={`/trading/v2/${p.shot}.png`}
+                  width={1440}
                 />
               </figure>
             </article>
@@ -319,7 +311,7 @@ export default function TradingPage() {
         <section className="mt-8 rounded-[2rem] bg-[#101727] px-6 py-12 text-slate-100 lg:px-12">
           <p className="font-mono text-xs uppercase tracking-[0.24em] text-slate-400">What it will not do</p>
           <h3 className="mt-3 max-w-2xl text-2xl font-semibold tracking-tight sm:text-3xl">
-            Built for the boring failure modes: nothing moves money without you.
+            Built for the boring failure modes. No real money, no way around the limits.
           </h3>
           <ul className="mt-8 grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
             {GUARANTEES.map(([title, body]) => (
@@ -338,7 +330,7 @@ export default function TradingPage() {
         >
           <p className="font-mono text-xs uppercase tracking-[0.24em] text-slate-500">Quick start</p>
           <h3 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">
-            Six steps to a running agent. Paper account, no card.
+            Try it in one command. Set it up in ten minutes.
           </h3>
 
           {/* One-prompt setup: paste into a coding agent, get a dashboard. */}
@@ -360,7 +352,7 @@ export default function TradingPage() {
             </pre>
             <p className="border-t border-slate-800 px-5 py-3 text-xs leading-5 text-slate-500">
               Your API keys never touch the agent chat — the app&apos;s own setup wizard collects
-              them locally afterwards. Prefer doing it by hand? The same six steps are below.
+              them locally afterwards. Prefer doing it by hand? The steps are below.
             </p>
           </div>
 
@@ -403,8 +395,8 @@ export default function TradingPage() {
             <a className="font-medium text-primary underline-offset-2 hover:underline" href={`${GITHUB}#readme`}>
               README
             </a>{" "}
-            (English and Chinese). Live trading is a deliberate <code className="font-mono text-xs">.env</code> change,
-            never the default.
+            (English and Chinese). Orders only ever go to a simulated account: the risk gate refuses any
+            other broker.
           </p>
         </section>
 
@@ -413,12 +405,12 @@ export default function TradingPage() {
           <p className="font-mono text-xs uppercase tracking-[0.24em] text-slate-500">More of the UI</p>
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {[
-              ["strategy_detail", "Strategy detail: thesis, rules with live state, version history, and the per-strategy notification toggle."],
-              ["memory", "Memory page: the agent's curated layers — profile, strategies, per-stock notes, lessons — read-only, written only through conversation."],
-              ["settings", "Settings: model dropdowns from a live catalog, per-channel notification tests, Telegram pairing, one Save."]
+              ["strategy_detail", "One strategy: chart, thesis, rules with their state, version history, and a box to ask for a change."],
+              ["desk", "The Desk: account, performance against the index, chart with your levels, what needs a decision, and the chat."],
+              ["timeline", "Timeline: every rule fire, order, proposal, nightly review and memory change, in order."]
             ].map(([shot, alt]) => (
               <figure key={shot} className="overflow-hidden rounded-2xl border border-slate-800/60 bg-[#14151a]">
-                <Image alt={alt} className="h-auto w-full" height={800} sizes="(min-width: 1024px) 400px, 100vw" src={`/trading/${shot}-dark.png`} width={1280} />
+                <Image alt={alt} className="h-auto w-full" height={900} sizes="(min-width: 1024px) 400px, 100vw" src={`/trading/v2/${shot}.png`} width={1440} />
                 <figcaption className="px-3 py-2 text-[11px] leading-5 text-slate-400">{alt}</figcaption>
               </figure>
             ))}
@@ -432,7 +424,7 @@ export default function TradingPage() {
             <Link className="font-medium text-slate-900 hover:text-primary" href="/">
               AllPath
             </Link>
-            . Not investment advice. Paper trading by default; live trading is at your own risk.
+            . Not investment advice. Simulated accounts only.
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <a className="hover:text-primary" href={GITHUB}>
