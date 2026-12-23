@@ -18,6 +18,17 @@ const nextConfig: NextConfig = {
       }
     ];
   },
+  // Group Chat's avatars became small WebP files. Saved profiles in readers'
+  // browsers and shared conversations still hold the old addresses.
+  async redirects() {
+    return [
+      {
+        source: "/avatars/:name([^/]+)\\.(png|jpg|jpeg)",
+        destination: "/avatars/:name.webp",
+        permanent: true
+      }
+    ];
+  },
   async rewrites() {
     return [
       { source: "/trading/game", destination: "/trading/game/index.html" },

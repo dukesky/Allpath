@@ -61,7 +61,7 @@ export function MessageFeed({
       {!sessionId && (
         <section className="mx-auto flex max-w-3xl flex-col items-center rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50 via-white to-white px-6 py-10 text-center shadow-sm">
           <div className="relative h-16 w-16 overflow-hidden rounded-2xl border border-amber-200 bg-white p-3 shadow-sm">
-            <Image alt="AllPath logo" className="object-contain" fill sizes="64px" src="/allpath-logo-mark.png" />
+            <Image alt="AllPath logo" className="object-contain" fill sizes="64px" src="/allpath-mark.png" />
           </div>
           <h2 className="mt-5 text-2xl font-semibold text-slate-900">Start fast</h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
@@ -78,7 +78,7 @@ export function MessageFeed({
                   onToggleSetupSection("quickStart");
                 }}
               >
-                {story} · {members.length} characters
+                {story} ({members.length} characters)
               </button>
             ))}
           </div>
@@ -104,11 +104,11 @@ export function MessageFeed({
 
       {showStarterPrompts && (
         <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 py-8">
-          {/* 成员卡片行 */}
+          {/* Member cards */}
           {activeSessionMembers.filter((m) => !m.muted).length > 0 && (
             <div className="w-full">
               <p className="mb-3 text-center text-xs font-semibold uppercase tracking-wide text-slate-400">
-                当前对话阵容
+                In this conversation
               </p>
               <div className="flex flex-wrap justify-center gap-3">
                 {activeSessionMembers.filter((m) => !m.muted).map((member, idx) => {
@@ -144,7 +144,7 @@ export function MessageFeed({
           {/* Starter prompts */}
           <div className="w-full">
             <p className="mb-2 text-center text-xs font-semibold uppercase tracking-wide text-slate-400">
-              {activeStory ? `${activeStory} · 开始提问` : "开始提问"}
+              {activeStory ? `${activeStory}: ask a question` : "Ask a question"}
             </p>
             <div className="flex flex-wrap justify-center gap-2">
               {starterPrompts.slice(0, 4).map((prompt) => (

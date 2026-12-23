@@ -10,26 +10,20 @@ export interface CatalogModel {
   variantCount?: number;
 }
 
-export const POPULAR_MODEL_IDS = new Set([
-  "openai/gpt-4o",
-  "openai/gpt-4o-mini",
-  "openai/o3-mini",
-  "openai/o1",
-  "anthropic/claude-3.5-sonnet",
-  "anthropic/claude-3.5-haiku",
-  "anthropic/claude-3-opus",
-  "google/gemini-2.0-flash",
-  "google/gemini-2.5-flash",
-  "google/gemini-2.5-pro",
-  "meta-llama/llama-3.3-70b-instruct",
-  "meta-llama/llama-3.1-8b-instruct",
-  "deepseek/deepseek-r1",
-  "deepseek/deepseek-chat",
-  "mistralai/mistral-large",
-  "mistralai/mistral-nemo",
-  "qwen/qwen-2.5-72b-instruct",
-  "x-ai/grok-2-1212",
-]);
+/* The models offered first in Group Chat. Checked against OpenRouter's live
+   list on 2026-12-23. `FEATURED_MODELS` below drops any that later disappear
+   from the auto-refreshed catalog, so a retired model stops being offered
+   without a code change. */
+const CURATED_MODELS: CatalogModel[] = [
+  { id: "openai/gpt-6-luna", label: "GPT-6 Luna", price: "$" },
+  { id: "openai/gpt-6.2-sol", label: "GPT-6.2 Sol", price: "$$" },
+  { id: "anthropic/claude-haiku-5.5", label: "Claude Haiku 5.5", price: "$" },
+  { id: "anthropic/claude-sonnet-5.6", label: "Claude Sonnet 5.6", price: "$$" },
+  { id: "google/gemini-3.8-flash", label: "Gemini 3.8 Flash", price: "$$" },
+  { id: "deepseek/deepseek-v4.1-flash", label: "DeepSeek V4.1 Flash", price: "$" },
+  { id: "x-ai/grok-4.7", label: "Grok 4.7", price: "$$" },
+  { id: "qwen/qwen3.8-flash", label: "Qwen3.8 Flash", price: "$" }
+];
 
 const NEW_WINDOW_DAYS = 60;
 
@@ -40,7 +34,7 @@ export function isNew(model: CatalogModel): boolean {
 }
 
 export function isPopular(model: CatalogModel): boolean {
-  return POPULAR_MODEL_IDS.has(model.id) || (model.variantCount ?? 0) >= 3;
+  return (model.variantCount ?? 0) >= 3;
 }
 
 export function providerFromId(modelId: string): string {
@@ -69,36 +63,20 @@ export function providerLabel(provider: string): string {
   return PROVIDER_LABELS[provider] ?? provider;
 }
 
-export const FEATURED_MODELS: CatalogModel[] = [
-  { id: "openai/gpt-4o-mini", label: "GPT-4o mini", price: "$" },
-  { id: "openai/gpt-4o", label: "GPT-4o", price: "$$" },
-  { id: "anthropic/claude-3.5-haiku", label: "Claude 3.5 Haiku", price: "$" },
-  { id: "anthropic/claude-3.5-sonnet", label: "Claude 3.5 Sonnet", price: "$$" },
-  { id: "google/gemini-2.5-flash", label: "Gemini 2.5 Flash", price: "$" },
-  { id: "google/gemini-2.0-flash", label: "Gemini 2.0 Flash", price: "$" },
-  { id: "deepseek/deepseek-r1", label: "DeepSeek R1", price: "$" },
-  { id: "meta-llama/llama-3.3-70b-instruct", label: "Llama 3.3 70B", price: "$" },
-];
-
-const FALLBACK_MORE_MODELS: CatalogModel[] = [
-  { id: "openai/o3-mini", label: "OpenAI o3-mini", price: "$$" },
-  { id: "openai/o1", label: "OpenAI o1", price: "$$$" },
-  { id: "anthropic/claude-3-opus", label: "Claude 3 Opus", price: "$$$" },
-  { id: "google/gemini-2.5-pro", label: "Gemini 2.5 Pro", price: "$$" },
-  { id: "mistralai/mistral-large", label: "Mistral Large", price: "$$" },
-  { id: "x-ai/grok-2-1212", label: "Grok 2", price: "$$" },
-  { id: "qwen/qwen-2.5-72b-instruct", label: "Qwen 2.5 72B", price: "$" },
-  { id: "meta-llama/llama-3.1-8b-instruct", label: "Llama 3.1 8B", price: "$" },
-];
-
 const generatedModels = ((generatedCatalog as { models?: CatalogModel[] }).models ?? []).filter(
   (model) => !!model?.id && !!model?.label && !!model?.price
 );
-const featuredIds = new Set(FEATURED_MODELS.map((model) => model.id));
-const generatedMoreModels = generatedModels.filter((model) => !featuredIds.has(model.id));
+const catalogIds = new Set(generatedModels.map((model) => model.id));
 
-export const MORE_MODELS: CatalogModel[] =
-  generatedMoreModels.length > 0 ? generatedMoreModels : FALLBACK_MORE_MODELS;
+/** The curated models that are in the given catalog; all of them if it is empty. */
+export function availableModels(curated: CatalogModel[], ids: ReadonlySet<string>): CatalogModel[] {
+  return ids.size === 0 ? curated : curated.filter((model) => ids.has(model.id));
+}
+
+export const FEATURED_MODELS: CatalogModel[] = availableModels(CURATED_MODELS, catalogIds);
+const featuredIds = new Set(FEATURED_MODELS.map((model) => model.id));
+
+export const MORE_MODELS: CatalogModel[] = generatedModels.filter((model) => !featuredIds.has(model.id));
 
 export function modelPriceTag(modelId: string): PriceTier | "?" {
   const found = [...FEATURED_MODELS, ...MORE_MODELS].find((model) => model.id === modelId);

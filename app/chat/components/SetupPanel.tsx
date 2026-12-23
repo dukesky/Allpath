@@ -124,7 +124,7 @@ export function SetupPanel(props: SetupPanelProps) {
 
   return (
     <div className="flex h-full flex-col overflow-y-auto rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-      {/* 顶部链接 */}
+      {/* Top links */}
       <div className="flex gap-3 text-sm">
         <Link href="/agents" className="font-medium text-primary">
           Agent Personality Studio
@@ -136,7 +136,7 @@ export function SetupPanel(props: SetupPanelProps) {
 
       {props.shareForkBanner && <div className="mt-4">{props.shareForkBanner}</div>}
 
-      {/* Trial 状态块 */}
+      {/* Trial status */}
       <div className="mt-4 space-y-3">
         {trialStatus?.available === true && trialStatus.requiresInviteCode && (
           <form
@@ -190,7 +190,7 @@ export function SetupPanel(props: SetupPanelProps) {
         )}
       </div>
 
-      {/* 步骤指示器 */}
+      {/* Step indicator */}
       <div className="mt-4 flex items-center justify-center gap-2">
         {([1, 2, 3] as const).map((step, idx) => (
           <div key={step} className="flex items-center gap-2">
@@ -214,15 +214,15 @@ export function SetupPanel(props: SetupPanelProps) {
         ))}
       </div>
       <div className="mt-1 flex justify-around text-[10px] text-slate-500">
-        <span>选角色组</span>
-        <span>选模型</span>
-        <span>开始</span>
+        <span>Characters</span>
+        <span>Model</span>
+        <span>Start</span>
       </div>
 
-      {/* Step 1: 选故事 */}
+      {/* Step 1: pick a group */}
       {setupStep === 1 && (
         <div className="mt-4 flex-1">
-          <p className="mb-3 text-sm font-semibold text-slate-800">选一个剧本开始</p>
+          <p className="mb-3 text-sm font-semibold text-slate-800">Pick a group to start</p>
           <div className="space-y-2">
             {quickStartStories.map(({ story, members }) => (
               <button
@@ -252,13 +252,13 @@ export function SetupPanel(props: SetupPanelProps) {
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-slate-800">{story}</p>
                   <p className="text-[11px] text-slate-500">
-                    {members.length} 个角色 · {storyExperience(story).tagline.slice(0, 30)}…
+                    {members.length} characters. {storyExperience(story).tagline}
                   </p>
                 </div>
                 {selectedStory === story && <span className="text-primary">✓</span>}
               </button>
             ))}
-            {/* 自定义选项 */}
+            {/* Custom option */}
             <button
               type="button"
               onClick={() => props.onSelectedStoryChange(CUSTOMIZED_STORY)}
@@ -272,14 +272,14 @@ export function SetupPanel(props: SetupPanelProps) {
                 ✏
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-slate-700">自定义配置</p>
-                <p className="text-[11px] text-slate-500">手动配置角色、模型和提示词</p>
+                <p className="text-sm font-medium text-slate-700">Custom setup</p>
+                <p className="text-[11px] text-slate-500">Choose the characters, models and prompts yourself</p>
               </div>
               {selectedStory === CUSTOMIZED_STORY && <span className="text-primary">✓</span>}
             </button>
           </div>
 
-          {/* 角色详情展开（仅选择非自定义剧本后显示） */}
+          {/* Character details (only after picking a ready-made group) */}
           {selectedStory && selectedStory !== CUSTOMIZED_STORY && selectedStoryMembers.length > 0 && (
             <div className="mt-3">
               <button
@@ -291,7 +291,7 @@ export function SetupPanel(props: SetupPanelProps) {
                 }
                 className="flex w-full items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-600 hover:bg-slate-50"
               >
-                <span>查看角色详情</span>
+                <span>Show character details</span>
                 <span>{expandedDetailStory === selectedStory ? "▲" : "▼"}</span>
               </button>
               {expandedDetailStory === selectedStory && (
@@ -332,12 +332,12 @@ export function SetupPanel(props: SetupPanelProps) {
             }}
             className="mt-4 w-full rounded-lg bg-primary px-3 py-2 text-sm font-medium text-white disabled:opacity-40"
           >
-            下一步 →
+            Next
           </button>
         </div>
       )}
 
-      {/* Step 2: 选模型 */}
+      {/* Step 2: pick a model */}
       {setupStep === 2 && (
         <div className="mt-4 flex-1">
           <button
@@ -345,9 +345,9 @@ export function SetupPanel(props: SetupPanelProps) {
             onClick={() => props.onSetupStepChange(1)}
             className="mb-3 text-xs text-slate-500 hover:text-slate-700"
           >
-            ← 返回
+            Back
           </button>
-          <p className="mb-3 text-sm font-semibold text-slate-800">选择模型（应用到所有角色）</p>
+          <p className="mb-3 text-sm font-semibold text-slate-800">Pick a model for every character</p>
           <div className="flex flex-wrap gap-2">
             {modelPickerCatalog.featuredModels.map((model) => {
               const active = quickStartModel === model.id;
@@ -379,14 +379,14 @@ export function SetupPanel(props: SetupPanelProps) {
             })}
           </div>
 
-          {/* 更多模型 */}
+          {/* More models */}
           <div className="mt-3">
             <button
               type="button"
               onClick={() => setShowMoreModels(!showMoreModels)}
               className="flex w-full items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-600 hover:bg-slate-50"
             >
-              <span>更多模型</span>
+              <span>More models</span>
               <span>{showMoreModels ? "▲" : "▼"}</span>
             </button>
             {showMoreModels && (
@@ -418,20 +418,20 @@ export function SetupPanel(props: SetupPanelProps) {
             )}
           </div>
 
-          {/* 高级设置折叠 */}
+          {/* Advanced settings */}
           <button
             type="button"
             onClick={props.onAdvancedToggle}
             className="mt-4 flex w-full items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-xs text-slate-600"
           >
-            <span>高级设置</span>
+            <span>Advanced settings</span>
             <span>{isAdvancedOpen ? "▲" : "▼"}</span>
           </button>
           {isAdvancedOpen && (
             <div className="mt-2 space-y-3 rounded-xl border border-slate-200 p-3">
               {/* Session Rules */}
               <div className="space-y-2">
-                <p className="text-xs font-medium text-slate-700">Agent 初始提示（Session Rules）</p>
+                <p className="text-xs font-medium text-slate-700">Starting prompt (Session Rules)</p>
                 <select
                   className="w-full rounded-md border border-slate-300 px-2 py-1 text-sm"
                   value={selectedPromptPresetId}
@@ -442,7 +442,7 @@ export function SetupPanel(props: SetupPanelProps) {
                       {p.name}
                     </option>
                   ))}
-                  <option value={CUSTOM_PROMPT_PRESET_ID}>自定义</option>
+                  <option value={CUSTOM_PROMPT_PRESET_ID}>Custom</option>
                 </select>
                 {selectedPromptPresetId === CUSTOM_PROMPT_PRESET_ID ? (
                   <textarea
@@ -460,15 +460,15 @@ export function SetupPanel(props: SetupPanelProps) {
               </div>
               {/* API Key Mode */}
               <div className="space-y-1">
-                <p className="text-xs font-medium text-slate-700">OpenRouter API Key 模式</p>
+                <p className="text-xs font-medium text-slate-700">OpenRouter API key</p>
                 <select
                   className="w-full rounded-md border border-slate-300 px-2 py-1 text-sm"
                   value={apiKeyMode}
                   onChange={(e) => props.onApiKeyModeChange(e.target.value as ApiKeyMode)}
                 >
-                  <option value="default_profile">使用 User Profile 默认 Key</option>
-                  <option value="unified">统一 Key（在此处输入一次）</option>
-                  <option value="by_agent">每个 Agent 单独配置</option>
+                  <option value="default_profile">Use the default key from User Profile</option>
+                  <option value="unified">One key for all (enter it here)</option>
+                  <option value="by_agent">A separate key for each agent</option>
                 </select>
                 {apiKeyMode === "default_profile" && (
                   <div className="space-y-1">
@@ -477,7 +477,7 @@ export function SetupPanel(props: SetupPanelProps) {
                       type="password"
                       value={defaultProfileApiKey}
                       readOnly
-                      placeholder="User Profile 中无默认 Key"
+                      placeholder="No default key in User Profile"
                     />
                     {!defaultProfileApiKey.trim() && hasServerOpenRouterAccess && (
                       <p className="text-xs text-emerald-700">
@@ -492,13 +492,13 @@ export function SetupPanel(props: SetupPanelProps) {
                     type="password"
                     value={unifiedApiKey}
                     onChange={(e) => props.onUnifiedApiKeyChange(e.target.value)}
-                    placeholder="所有 OpenRouter Agent 共用"
+                    placeholder="Used by every OpenRouter agent"
                   />
                 )}
               </div>
               {/* Participants section */}
               <div className="space-y-2">
-                <p className="text-xs font-medium text-slate-700">参与者配置</p>
+                <p className="text-xs font-medium text-slate-700">Participants</p>
                 {participants.map((participant, index) => {
                   const selectedProfile =
                     profiles.find((profile) => profile.id === participant.profileId) ?? null;
@@ -509,7 +509,7 @@ export function SetupPanel(props: SetupPanelProps) {
                       key={participant.id}
                       className="space-y-2 rounded-xl border border-slate-200 p-3"
                     >
-                      <p className="text-xs font-semibold text-slate-700">参与者 {index + 1}</p>
+                      <p className="text-xs font-semibold text-slate-700">Participant {index + 1}</p>
                       <select
                         className="w-full rounded-md border border-slate-300 px-2 py-1 text-sm"
                         value={participant.storyFilter}
@@ -652,7 +652,7 @@ export function SetupPanel(props: SetupPanelProps) {
                   checked={summarizerEnabled}
                   onChange={(e) => props.onSummarizerEnabledChange(e.target.checked)}
                 />
-                启用 Summarizer
+                Turn on the summarizer
               </label>
               {summarizerEnabled && (
                 <div className="space-y-2 rounded-xl border border-slate-200 p-3">
@@ -797,13 +797,13 @@ export function SetupPanel(props: SetupPanelProps) {
               onClick={() => props.onSetupStepChange(3)}
               className="mt-4 w-full rounded-lg bg-primary px-3 py-2 text-sm font-medium text-white disabled:opacity-40"
             >
-              下一步 →
+              Next
             </button>
           )}
         </div>
       )}
 
-      {/* Step 3: 确认 & 开始 */}
+      {/* Step 3: confirm and start */}
       {setupStep === 3 && (
         <div className="mt-4 flex-1">
           <button
@@ -811,9 +811,9 @@ export function SetupPanel(props: SetupPanelProps) {
             onClick={() => props.onSetupStepChange(2)}
             className="mb-3 text-xs text-slate-500 hover:text-slate-700"
           >
-            ← 返回
+            Back
           </button>
-          <p className="mb-3 text-sm font-semibold text-slate-800">确认阵容</p>
+          <p className="mb-3 text-sm font-semibold text-slate-800">Check your group</p>
           <div className="space-y-2 rounded-xl border border-slate-200 p-3">
             <p className="text-xs font-medium text-slate-500">{selectedStory}</p>
             {selectedStoryMembers.map((m, i) => (
@@ -840,7 +840,7 @@ export function SetupPanel(props: SetupPanelProps) {
             onClick={() => props.onQuickStartStory(selectedStory)}
             className="mt-4 w-full rounded-lg bg-primary px-3 py-2 text-sm font-medium text-white"
           >
-            开始对话 ▶
+            Start the conversation
           </button>
         </div>
       )}

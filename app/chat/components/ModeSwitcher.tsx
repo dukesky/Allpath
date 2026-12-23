@@ -9,13 +9,13 @@ interface ModeSwitcherProps {
 }
 
 const MODE_LABELS: Record<Mode, string> = {
-  roundtable: "圆桌",
-  one_to_one: "一对一",
+  roundtable: "Round table",
+  one_to_one: "One-to-one",
 };
 
 const MODE_DESCRIPTIONS: Record<Mode, string> = {
-  roundtable: "圆桌：所有角色互相看见彼此的回复",
-  one_to_one: "一对一：每个角色只看你的消息，不看其他角色的回复",
+  roundtable: "Every character sees the others' replies.",
+  one_to_one: "Each character sees only your messages, not the others' replies.",
 };
 
 export function ModeSwitcher({ sessionMode, onChangeMode, disabled }: ModeSwitcherProps) {

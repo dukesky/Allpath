@@ -1,12 +1,12 @@
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 
 const DEFAULT_AVATARS = [
-  "/avatars/default-cat.png",
-  "/avatars/default-fox.png",
-  "/avatars/default-owl.png",
-  "/avatars/default-panda.png",
-  "/avatars/default-penguin.png",
-  "/avatars/default-rabbit.png",
+  "/avatars/default-cat.webp",
+  "/avatars/default-fox.webp",
+  "/avatars/default-owl.webp",
+  "/avatars/default-panda.webp",
+  "/avatars/default-penguin.webp",
+  "/avatars/default-rabbit.webp",
 ];
 
 export function getDefaultAvatarUrl(index: number): string {
