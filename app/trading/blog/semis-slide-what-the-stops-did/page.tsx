@@ -1,8 +1,9 @@
 import Image from "next/image";
-import Link from "next/link";
 import type { Metadata } from "next";
+import { TRADING_REPO, TRADING_URL } from "@/lib/siteLinks";
 import { getTradingBlogPost, signedPct, totalChangePct } from "@/lib/tradingBlog";
-import { A, BlogPostShell, Figure, H2, P, Terminal } from "../BlogChrome";
+import { A, BlogPostShell, Figure, H2, P, postMetadata, Terminal } from "../BlogChrome";
+import SiteLink from "../../../_site/SiteLink";
 import IndexedChart from "../IndexedChart";
 import {
   ACCOUNT,
@@ -18,19 +19,13 @@ import {
 } from "./data";
 
 const post = getTradingBlogPost("semis-slide-what-the-stops-did")!;
-const GITHUB = "https://github.com/dukesky/allpath-trading-agent";
-const DEMO_GUIDE = `${GITHUB}#try-it-in-one-command`;
+const DEMO_GUIDE = `${TRADING_REPO}#try-it-in-one-command`;
 
 const DEMO_COMMANDS = `git clone https://github.com/dukesky/allpath-trading-agent
 cd allpath-trading-agent
 uv run allpath-trade demo`;
 
-export const metadata: Metadata = {
-  title: `${post.title} | AllPath Trading Agent`,
-  description: post.summary,
-  alternates: { canonical: `https://trading.all-path.com/blog/${post.slug}` },
-  openGraph: { title: post.title, description: post.summary, type: "article", publishedTime: post.date }
-};
+export const metadata: Metadata = postMetadata(post);
 
 function usd(n: number): string {
   return n.toLocaleString("en-US", { style: "currency", currency: "USD" });
@@ -82,25 +77,25 @@ export default function Post() {
             The account started nearly fully invested. As positions exited, its exposure changed. All
             series are indexed to 100 at the October 28 close and run through the November 20, 2026 close.
             This is a paper account; its values are the after-close broker snapshots published to the{" "}
-            <A href="/trading/journal">live journal</A>, not an audited NAV.
+            <A href={`${TRADING_URL}/journal`}>live journal</A>, not an audited NAV.
           </>
         }
       >
         <IndexedChart
           dates={DATES}
           series={[
-            { label: "Account", values: ACCOUNT, color: "#0958d9", emphasis: true },
-            { label: "S&P 500", values: SP500, color: "#64748b" },
-            { label: "SOX", values: SOX, color: "#101727", dash: "7 4" },
+            { label: "Account", values: ACCOUNT, color: "#1746F5", emphasis: true },
+            { label: "S&P 500", values: SP500, color: "#4A5A6A" },
+            { label: "SOX", values: SOX, color: "#0A1A2B", dash: "7 4" },
             { label: "NVDA", values: NVDA, color: "#c2410c", dash: "2 4" }
           ]}
           title="Line chart: the paper account, the S&P 500, the Philadelphia Semiconductor Index (SOX) and NVDA, each indexed to 100 at the October 28, 2026 close, through the November 20, 2026 close. The account ends down 11.2%, the S&P 500 down 10.8%, SOX down 28.0% and NVDA down 41.7%."
         />
-        <dl className="mt-4 grid grid-cols-3 divide-x divide-[#eadfcf] rounded-xl border border-[#eadfcf] bg-white text-center">
+        <dl className="mt-4 grid grid-cols-3 divide-x divide-rule rounded-xl border border-rule bg-white text-center">
           {STRIP.map((s) => (
             <div key={s.label} className="px-2 py-3">
-              <dt className="font-mono text-[11px] uppercase tracking-wider text-slate-500">{s.label}</dt>
-              <dd className="mt-1 font-mono text-base font-semibold tabular-nums text-slate-900 sm:text-lg">
+              <dt className="text-[14px] text-quiet">{s.label}</dt>
+              <dd className="mt-1 font-mono text-base font-semibold tabular-nums text-ink sm:text-lg">
                 {signedPct(totalChangePct(s.values))}
               </dd>
             </div>
@@ -134,14 +129,14 @@ export default function Post() {
       >
         <ol aria-label="Flow diagram: from a triggered rule to a recorded fill" className="grid gap-3 sm:grid-cols-4">
           {FLOW.map((f, i) => (
-            <li key={f.step} className="relative rounded-xl border border-[#eadfcf] bg-white px-3 py-3">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-slate-500">Step {i + 1}</p>
-              <p className="mt-1 text-sm font-semibold text-slate-900">{f.step}</p>
-              <p className="mt-1 text-[13px] leading-5 text-slate-600">{f.detail}</p>
+            <li key={f.step} className="relative rounded-xl border border-rule bg-white px-3 py-3">
+              <p className="text-[14px] text-quiet">Step {i + 1}</p>
+              <p className="mt-1 text-sm font-semibold text-ink">{f.step}</p>
+              <p className="mt-1 text-[15px] leading-[1.4] text-quiet">{f.detail}</p>
               {i < FLOW.length - 1 && (
                 <span
                   aria-hidden
-                  className="absolute -bottom-[18px] left-1/2 z-10 -translate-x-1/2 text-sm text-slate-400 sm:-right-[13px] sm:bottom-auto sm:left-auto sm:top-1/2 sm:-translate-y-1/2 sm:translate-x-0"
+                  className="absolute -bottom-[18px] left-1/2 z-10 -translate-x-1/2 text-sm text-quiet sm:-right-[13px] sm:bottom-auto sm:left-auto sm:top-1/2 sm:-translate-y-1/2 sm:translate-x-0"
                 >
                   <span className="sm:hidden">↓</span>
                   <span className="hidden sm:inline">→</span>
@@ -150,8 +145,8 @@ export default function Post() {
             </li>
           ))}
         </ol>
-        <div className="mt-4 overflow-hidden rounded-xl border border-[#eadfcf] bg-[#f6f3ec]">
-          <p className="border-b border-[#eadfcf] bg-white px-3 py-2 font-mono text-[11px] uppercase tracking-wider text-slate-600">
+        <div className="mt-4 overflow-hidden rounded-xl border border-rule bg-mist">
+          <p className="border-b border-rule bg-white px-3 py-2 text-[14px] text-quiet">
             Demo, sample data
           </p>
           {/* On phones the card keeps a readable width and scrolls sideways. */}
@@ -175,14 +170,14 @@ export default function Post() {
         20.
       </P>
 
-      <div className="mt-6 overflow-x-auto rounded-2xl border border-[#eadfcf] bg-white/80 px-3 py-2 sm:px-5">
-        <table className="w-full border-collapse text-[13px] sm:text-sm">
+      <div className="mt-6 overflow-x-auto rounded-2xl border border-rule bg-white/80 px-3 py-2 sm:px-5">
+        <table className="w-full border-collapse text-[14px] sm:text-[16px]">
           <caption className="sr-only">
             What actually filled: seven sales in the paper account, with each strategy&apos;s stop level, the
             fill price and the stock&apos;s November 20 close.
           </caption>
           <thead>
-            <tr className="border-b border-slate-200 text-left font-mono text-[11px] uppercase tracking-wider text-slate-500">
+            <tr className="border-b border-rule text-left text-[14px] text-quiet">
               <th className="py-2 pr-3" scope="col">Sold</th>
               <th className="py-2 pr-3" scope="col">Ticker</th>
               <th className="py-2 pr-3 text-right" scope="col">Stop</th>
@@ -192,8 +187,8 @@ export default function Post() {
           </thead>
           <tbody>
             {EXITS.map((e) => (
-              <tr key={`${e.date}-${e.ticker}`} className="border-b border-slate-100 font-mono tabular-nums last:border-0">
-                <td className="whitespace-nowrap py-2 pr-3 text-slate-600">{e.date}</td>
+              <tr key={`${e.date}-${e.ticker}`} className="border-b border-rule/60 font-mono tabular-nums last:border-0">
+                <td className="whitespace-nowrap py-2 pr-3 text-quiet">{e.date}</td>
                 <th className="py-2 pr-3 text-left font-semibold" scope="row">{e.ticker}</th>
                 <td className="py-2 pr-3 text-right">${e.stop}</td>
                 <td className="py-2 pr-3 text-right">{usd(e.soldAt)}</td>
@@ -203,7 +198,7 @@ export default function Post() {
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-sm leading-6 text-slate-600">
+      <p className="mt-3 text-[16px] leading-[1.5] text-quiet">
         Stop = the strategy&apos;s stated threshold. Fill = the paper execution price. The second NVDA row
         closes the re-entry described below; it is not evidence that an active $205 stop protected those
         new shares.
@@ -251,14 +246,14 @@ export default function Post() {
           </>
         }
       >
-        <table className="w-full border-collapse text-[13px] sm:text-sm">
+        <table className="w-full border-collapse text-[14px] sm:text-[16px]">
           <caption className="sr-only">
             NVDA fills in order: the first exit on October 30, seven purchases from November 2 to November
             10, and the final exit on November 12, each with its price and whether it was above or below
             the $205 stop line.
           </caption>
           <thead>
-            <tr className="border-b border-slate-200 text-left font-mono text-[11px] uppercase tracking-wider text-slate-500">
+            <tr className="border-b border-rule text-left text-[14px] text-quiet">
               <th className="py-2 pl-2 pr-3" scope="col">Date</th>
               <th className="py-2 pr-3" scope="col">Fill</th>
               <th className="py-2 pr-3 text-right" scope="col">Price</th>
@@ -269,12 +264,12 @@ export default function Post() {
             {NVDA_SEQUENCE.map((f, i) => (
               <tr
                 key={i}
-                className={`border-b border-slate-100 font-mono tabular-nums last:border-0 ${f.side === "sell" ? "bg-slate-100/70 font-semibold" : ""}`}
+                className={`border-b border-rule/60 font-mono tabular-nums last:border-0 ${f.side === "sell" ? "bg-mist font-semibold" : ""}`}
               >
-                <td className="whitespace-nowrap py-2 pl-2 pr-3 text-slate-600">{f.date}</td>
+                <td className="whitespace-nowrap py-2 pl-2 pr-3 text-quiet">{f.date}</td>
                 <td className="py-2 pr-3">{f.what}</td>
                 <td className="py-2 pr-3 text-right">{usd(f.price)}</td>
-                <td className="whitespace-nowrap py-2 pr-2 text-right text-slate-600">
+                <td className="whitespace-nowrap py-2 pr-2 text-right text-quiet">
                   {f.price >= NVDA_STOP ? "above" : "below"}
                 </td>
               </tr>
@@ -319,11 +314,11 @@ export default function Post() {
             { title: "Before November 10", body: RULES_BEFORE },
             { title: "Since November 10", body: RULES_SINCE }
           ].map((v) => (
-            <div key={v.title} className="overflow-hidden rounded-xl bg-[#101727]">
-              <p className="border-b border-white/10 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.18em] text-slate-400">
-                {v.title} · YAML
+            <div key={v.title} className="overflow-hidden rounded-xl bg-ink">
+              <p className="border-b border-white/10 px-4 py-2 text-[14px] text-white/75">
+                {v.title}
               </p>
-              <pre className="whitespace-pre-wrap break-words p-4 font-mono text-[12px] leading-[1.55] text-slate-100">{v.body}</pre>
+              <pre className="whitespace-pre-wrap break-words p-4 font-mono text-[13px] leading-[1.6] text-white">{v.body}</pre>
             </div>
           ))}
         </div>
@@ -361,35 +356,32 @@ export default function Post() {
         fills. You do not need a broker account or an LLM key.
       </P>
       <Terminal copy={DEMO_COMMANDS}>{DEMO_COMMANDS}</Terminal>
-      <p className="mt-3 text-sm leading-6 text-slate-600">
+      <p className="mt-3 text-[16px] leading-[1.5] text-quiet">
         Then open http://localhost:8790 and sign in with <code className="font-mono">demo</code>.
       </p>
       <P>
         Start with a strategy, follow a rule into an order card, and see where your confirmation fits. The
-        code is here: <A href={GITHUB}>github.com/dukesky/allpath-trading-agent</A>.
+        code is here: <A href={TRADING_REPO}>github.com/dukesky/allpath-trading-agent</A>.
       </P>
 
-      <div className="mt-8 rounded-2xl border border-[#eadfcf] bg-white/80 p-5 sm:p-6">
-        <p className="text-base font-medium leading-7 text-slate-900 sm:text-lg">
+      <div className="mt-8 rounded-2xl border border-rule bg-white/80 p-5 sm:p-6">
+        <p className="text-base font-medium leading-7 text-ink sm:text-lg">
           See how a strategy becomes a recommendation, and where you stay in control.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <a
-            className="inline-flex items-center rounded-full bg-slate-950 px-5 py-3 text-sm font-medium text-white transition hover:bg-primary"
+            className="site-btn"
             href={DEMO_GUIDE}
           >
             Run the demo
           </a>
-          <Link
-            className="inline-flex items-center rounded-full border border-slate-300 bg-white px-5 py-3 text-sm font-medium text-slate-800 transition hover:border-primary hover:text-primary"
-            href="/trading/journal"
-          >
+          <SiteLink className="site-btn-quiet" href={`${TRADING_URL}/journal`}>
             Read the live journal
-          </Link>
+          </SiteLink>
         </div>
       </div>
 
-      <p className="mt-8 text-sm leading-6 text-slate-600">
+      <p className="mt-8 text-[16px] leading-[1.5] text-quiet">
         This is a paper account, with simulated execution and after-close broker snapshots rather than an
         audited NAV. A few weeks of results do not establish how the system will perform in future markets.
         This post is not financial advice.

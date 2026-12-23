@@ -1,15 +1,17 @@
-import Image from "next/image";
-import Link from "next/link";
 import type { Metadata } from "next";
 import { getFirestoreDb } from "@/lib/firestore";
+import { pageMetadata } from "@/lib/pageMetadata";
+import { TRADING_URL } from "@/lib/siteLinks";
+import { Section } from "../../_site/SiteShell";
+import TradingShell, { RECORD_NOTE } from "../TradingShell";
 import EquityChart from "./EquityChart";
 
-export const metadata: Metadata = {
-  title: "Live journal — AllPath Trading Agent",
+export const metadata: Metadata = pageMetadata({
+  title: "Live journal | AllPath Trading Agent",
   description:
     "The daily journal of our hackathon project's live paper-trading account: every fill, the equity curve, and the agent's own end-of-day reflection. Updated after each US market close.",
-  alternates: { canonical: "https://trading.all-path.com/journal" }
-};
+  url: `${TRADING_URL}/journal`
+});
 
 // Rendered per-request (never at build time: the Docker build has no GCP
 // credentials, and the Firestore client's metadata probe hangs the static
@@ -89,76 +91,34 @@ function fillTime(iso: string | null | undefined): string {
 export default async function JournalPage() {
   const entries = await loadEntries();
   return (
-    <main
-      className="min-h-screen bg-[#f8f1e4] bg-cover bg-fixed bg-top text-slate-950"
-      style={{ backgroundImage: "url('/home-cream-bg.svg')" }}
-    >
-      <div className="mx-auto flex w-full max-w-5xl flex-col px-4 pb-16 pt-4 sm:px-6 lg:px-8">
-        <header className="sticky top-4 z-20 mb-6 flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white/88 px-4 py-3 shadow-sm backdrop-blur">
-          <div className="flex items-center gap-3">
-            <Link className="relative h-11 w-11 overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-sm" href="/trading">
-              <Image alt="AllPath logo" className="object-contain" fill sizes="44px" src="/allpath-logo-mark.png" />
-            </Link>
-            <div>
-              <h1 className="text-lg font-semibold leading-tight">Live journal</h1>
-              <p className="text-sm text-slate-600">
-                <Link className="hover:text-primary" href="/trading">Trading Agent</Link> · paper account
-              </p>
-            </div>
-          </div>
-          <nav className="flex items-center gap-4 text-sm font-medium text-slate-600">
-            <Link className="transition hover:text-primary" href="/trading">
-              About the agent
-            </Link>
-            <Link className="transition hover:text-primary" href="/trading/blog">
-              Blog
-            </Link>
-            <a
-              className="rounded-full bg-slate-950 px-4 py-2 text-white transition hover:bg-primary"
-              href="https://github.com/dukesky/allpath-trading-agent"
-            >
-              GitHub
-            </a>
-          </nav>
-        </header>
+    <TradingShell note={RECORD_NOTE}>
+      <section className="site-wrap pb-14 pt-4 lg:pb-20 lg:pt-10">
+        <p className="text-quiet">Hackathon project, live demo</p>
+        <h1 className="site-h1 mt-2 max-w-[13em]">The agent&apos;s own account, one day at a time.</h1>
+        <p className="site-lede mt-6">
+          This is the real day-by-day record of the paper-trading account our agent runs on: every fill at its actual
+          price, the equity as it moves, and the agent&apos;s own end-of-day reflection, unedited. It publishes itself
+          after each US market close.
+        </p>
+        <p className="mt-6 max-w-[42em] font-medium">
+          Paper trading, not real money. Nothing here is investment advice. It&apos;s a live demo of the software.
+        </p>
+      </section>
 
-        <section className="rounded-[2rem] border border-[#eadfcf] bg-white/70 px-6 py-8 backdrop-blur lg:px-10">
-          <p className="font-mono text-xs uppercase tracking-[0.24em] text-primary">Hackathon project · live demo</p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-tight">
-            The agent&apos;s own account, one day at a time.
-          </h2>
-          <p className="mt-4 max-w-3xl text-base leading-7 text-slate-700">
-            This is the real day-by-day record of the paper-trading account our agent runs on: every
-            fill at its actual price, the equity as it moves, and the agent&apos;s own end-of-day
-            reflection — unedited. It publishes itself after each US market close.
-          </p>
-          <p className="mt-4 inline-block rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-800">
-            Paper trading, not real money. Nothing here is investment advice — it&apos;s a live demo of
-            the software.
-          </p>
-        </section>
-
-        {entries.length > 1 && (
-          <section className="mt-6 rounded-[2rem] border border-[#eadfcf] bg-white/70 px-6 py-8 backdrop-blur lg:px-10">
-            <EquityChart entries={entries} />
-          </section>
-        )}
-
+      <Section tone="white">
+        {entries.length > 1 && <EquityChart entries={entries} />}
         {entries.length === 0 && (
-          <section className="mt-6 rounded-[2rem] border border-[#eadfcf] bg-white/70 px-6 py-10 text-center backdrop-blur">
-            <p className="text-slate-600">
-              No entries yet — the first journal entry lands after the next US market close.
-            </p>
-          </section>
+          <p className="text-quiet">No entries yet. The first journal entry lands after the next US market close.</p>
         )}
-
-        <section className="mt-6 space-y-6">
+        <div className={entries.length > 1 ? "mt-16" : undefined}>
           {entries.slice(0, DAY_CARDS).map((e) => (
-            <article key={e.date} className="rounded-[2rem] border border-[#eadfcf] bg-white/70 p-6 backdrop-blur lg:p-8">
-              <div className="flex flex-wrap items-baseline justify-between gap-3">
-                <h3 className="font-mono text-lg font-semibold tracking-tight">{e.date}</h3>
-                <p className="font-mono text-sm text-slate-700">
-                  equity {money(e.equity)}{" "}
+            <article key={e.date} className="grid gap-x-12 gap-y-4 border-t border-rule py-9 lg:grid-cols-[210px_minmax(0,1fr)]">
+              <div>
+                <h2 className="text-[26px] leading-tight">
+                  <time dateTime={e.date}>{e.date}</time>
+                </h2>
+                <p className="mt-1 text-[16px] tabular-nums text-quiet">
+                  Equity {money(e.equity)}{" "}
                   {typeof e.day_change_pct === "number" && (
                     <span className={e.day_change_pct >= 0 ? "text-emerald-700" : "text-red-700"}>
                       {e.day_change_pct >= 0 ? "+" : ""}
@@ -167,96 +127,90 @@ export default async function JournalPage() {
                   )}
                 </p>
               </div>
+              <div className="min-w-0">
+                {(e.trades?.length ?? 0) > 0 ? (
+                  <div aria-label={`Trades on ${e.date}`} className="overflow-x-auto" role="region" tabIndex={0}>
+                    <table className="w-full min-w-[560px] border-collapse text-[16px]">
+              <thead>
+                <tr className="border-b border-rule text-left text-quiet">
+                  <th className="py-2 pr-4 font-medium" scope="col">Side</th>
+                  <th className="py-2 pr-4 font-medium" scope="col">Ticker</th>
+                  <th className="py-2 pr-4 font-medium" scope="col">Size</th>
+                  <th className="py-2 pr-4 font-medium" scope="col">Filled at</th>
+                  <th className="py-2 font-medium" scope="col">Time</th>
+                </tr>
+              </thead>
+              <tbody>
+                {e.trades!.map((t, i) => {
+                  // A risk-gate rejection never reached the broker (no
+                  // order id, no fill). Without this branch it rendered
+                  // exactly like a live order waiting to fill ("fill
+                  // pending"), e.g. the cash-limited dip buys of
+                  // 2026-10-14..16.
+                  const rejected = t.status === "rejected";
+                  return (
+                  <tr
+                    key={i}
+                    className={`border-b border-rule/60 tabular-nums ${rejected ? "text-quiet" : ""}`}
+                  >
+                    <td className={`py-2 pr-4 font-semibold ${rejected ? "" : t.side === "buy" ? "text-emerald-700" : "text-red-700"}`}>
+                      {t.side ?? "—"}
+                    </td>
+                    <td className="py-2 pr-4">{t.ticker ?? "—"}</td>
+                    <td className="py-2 pr-4">
+                      {t.filled_qty && Number(t.filled_qty) > 0
+                        ? `${Number(t.filled_qty).toFixed(4).replace(/\.?0+$/, "")} sh`
+                        : t.notional
+                          ? money(t.notional)
+                          : t.qty
+                            ? `${t.qty} sh`
+                            : "—"}
+                    </td>
+                    <td className="py-2 pr-4">{money(t.filled_avg_price)}</td>
+                    <td className={`py-2 ${rejected ? "" : "text-quiet"}`}>
+                      {rejected ? "rejected, not placed" : fillTime(t.filled_at)}
+                    </td>
+                  </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+                  </div>
+                ) : (
+                  <p className="text-quiet">No trades this day. The price check ran, nothing triggered.</p>
+                )}
 
-              {(e.trades?.length ?? 0) > 0 ? (
-                <div className="mt-4 overflow-x-auto">
-                  <table className="w-full min-w-[560px] border-collapse text-sm">
-                    <thead>
-                      <tr className="border-b border-slate-200 text-left font-mono text-xs uppercase tracking-wider text-slate-500">
-                        <th className="py-2 pr-4">Side</th>
-                        <th className="py-2 pr-4">Ticker</th>
-                        <th className="py-2 pr-4">Size</th>
-                        <th className="py-2 pr-4">Filled at</th>
-                        <th className="py-2">Time</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {e.trades!.map((t, i) => {
-                        // A risk-gate rejection never reached the broker (no
-                        // order id, no fill). Without this branch it rendered
-                        // exactly like a live order waiting to fill ("fill
-                        // pending"), e.g. the cash-limited dip buys of
-                        // 2026-10-14..16.
-                        const rejected = t.status === "rejected";
-                        return (
-                        <tr
-                          key={i}
-                          className={`border-b border-slate-100 font-mono ${rejected ? "text-slate-400" : ""}`}
+                {e.reflection_summary && (
+                  <div className="mt-5 rounded-[14px] bg-mist p-5">
+                    <h3 className="text-[19px] leading-tight">The agent&apos;s end-of-day reflection</h3>
+                    <p className="mt-2 max-w-[44em] text-[16px] leading-[1.6]">{e.reflection_summary}</p>
+                    {e.reflection_body && (
+                      <details className="mt-1">
+                        <summary className="flex min-h-[44px] cursor-pointer items-center text-[16px] font-medium underline underline-offset-4 hover:text-primary">
+                          Read the full report
+                        </summary>
+                        <pre
+                          className="max-h-[32rem] overflow-y-auto whitespace-pre-wrap break-words pt-2 font-mono text-[14px] leading-[1.65]"
+                          tabIndex={0}
                         >
-                          <td className={`py-2 pr-4 font-semibold ${rejected ? "" : t.side === "buy" ? "text-emerald-700" : "text-red-700"}`}>
-                            {t.side ?? "—"}
-                          </td>
-                          <td className="py-2 pr-4">{t.ticker ?? "—"}</td>
-                          <td className="py-2 pr-4">
-                            {t.filled_qty && Number(t.filled_qty) > 0
-                              ? `${Number(t.filled_qty).toFixed(4).replace(/\.?0+$/, "")} sh`
-                              : t.notional
-                                ? money(t.notional)
-                                : t.qty
-                                  ? `${t.qty} sh`
-                                  : "—"}
-                          </td>
-                          <td className="py-2 pr-4">{money(t.filled_avg_price)}</td>
-                          <td className={`py-2 ${rejected ? "" : "text-slate-600"}`}>
-                            {rejected ? "rejected — not placed" : fillTime(t.filled_at)}
-                          </td>
-                        </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <p className="mt-4 text-sm text-slate-500">No trades this day — the sentinel watched, nothing triggered.</p>
-              )}
+                          {e.reflection_body}
+                        </pre>
+                      </details>
+                    )}
+                  </div>
+                )}
 
-              {e.reflection_summary && (
-                <div className="mt-5 rounded-2xl bg-[#101727] p-5 text-slate-100">
-                  <p className="font-mono text-xs uppercase tracking-[0.2em] text-slate-400">
-                    The agent&apos;s end-of-day reflection
+                {(e.pending_proposals ?? 0) > 0 && (
+                  <p className="mt-4 text-[16px] text-quiet">
+                    {e.pending_proposals} strategy revision{e.pending_proposals === 1 ? "" : "s"} proposed by the agent,
+                    awaiting human approval.
                   </p>
-                  <p className="mt-2 text-sm leading-7">{e.reflection_summary}</p>
-                  {e.reflection_body && (
-                    <details className="mt-3">
-                      <summary className="cursor-pointer font-mono text-xs text-slate-400 hover:text-slate-200">
-                        Read the full report
-                      </summary>
-                      <pre className="mt-3 max-h-[32rem] overflow-y-auto whitespace-pre-wrap break-words font-mono text-[12.5px] leading-6 text-slate-300">
-                        {e.reflection_body}
-                      </pre>
-                    </details>
-                  )}
-                </div>
-              )}
-
-              {(e.pending_proposals ?? 0) > 0 && (
-                <p className="mt-4 font-mono text-xs text-slate-500">
-                  {e.pending_proposals} strategy revision{e.pending_proposals === 1 ? "" : "s"} proposed by the
-                  agent, awaiting human approval.
-                </p>
-              )}
+                )}
+              </div>
             </article>
           ))}
-        </section>
-
-        <footer className="mt-10 rounded-2xl border border-slate-200 bg-white/88 px-5 py-4 text-sm text-slate-600 backdrop-blur">
-          Built in the open —{" "}
-          <a className="font-medium text-primary hover:underline" href="https://github.com/dukesky/allpath-trading-agent">
-            source on GitHub
-          </a>
-          . Paper account; past demo performance means nothing. Not investment advice.
-        </footer>
-      </div>
-    </main>
+        </div>
+      </Section>
+    </TradingShell>
   );
 }

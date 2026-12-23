@@ -28,8 +28,8 @@ type Props = {
   title: string;
 };
 
-const GRID = "#eadfcf";
-const AXIS_TEXT = "#64748b";
+const GRID = "#DCE3E9";
+const AXIS_TEXT = "#4A5A6A";
 
 function mmdd(date: string): string {
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

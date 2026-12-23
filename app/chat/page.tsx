@@ -1532,22 +1532,22 @@ export default function HomePage() {
               fill
               priority
               sizes="48px"
-              src="/allpath-logo-mark.png"
+              src="/allpath-mark.png"
             />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-semibold">AllPath</h1>
-              <span className="rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700">
-                Beta
+              <h1 className="text-xl font-semibold">Group Chat</h1>
+              <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
+                Archived
               </span>
             </div>
-            <p className="text-sm text-slate-600">Where many minds find one path.</p>
+            <p className="text-sm text-slate-600">An early AllPath project. No longer developed, still open to try.</p>
           </div>
         </Link>
         <div className="flex items-center gap-4 text-sm font-medium text-slate-600">
           <Link className="transition hover:text-primary" href="/about">
-            What is AllPath
+            About Group Chat
           </Link>
           <Link className="transition hover:text-primary" href="/contact">
             Contact

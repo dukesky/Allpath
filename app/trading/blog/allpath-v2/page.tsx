@@ -1,41 +1,37 @@
 import Image from "next/image";
 import type { Metadata } from "next";
+import { TRADING_DEMO_COMMAND, TRADING_REPO, TRADING_URL } from "@/lib/siteLinks";
 import { getTradingBlogPost } from "@/lib/tradingBlog";
-import { A, BlogPostShell, Code, Figure, H2, P, Terminal } from "../BlogChrome";
+import { SETS, type Screen } from "@/lib/tradingScreens";
+import { A, BlogPostShell, Code, Figure, H2, P, postMetadata, Terminal } from "../BlogChrome";
 
 const post = getTradingBlogPost("allpath-v2")!;
-const GITHUB = "https://github.com/dukesky/allpath-trading-agent";
-
-const DEMO = "uvx --from git+https://github.com/dukesky/allpath-trading-agent allpath-trade demo";
 
 const START = `git clone https://github.com/dukesky/allpath-trading-agent.git
 cd allpath-trading-agent
 uv run allpath-trade start`;
 
-export const metadata: Metadata = {
-  title: `${post.title} | AllPath Trading Agent`,
-  description: post.summary,
-  alternates: { canonical: `https://trading.all-path.com/blog/${post.slug}` },
-  openGraph: {
-    title: post.title,
-    description: post.summary,
-    type: "article",
-    publishedTime: post.date,
-    images: ["https://trading.all-path.com/trading/v2/desk-tour-poster.jpg"]
-  }
-};
+/* The screens this release shipped with, whatever the product pages show now. */
+const SCREENS = SETS.v2;
 
-function Shot({ src, alt, caption }: { src: string; alt: string; caption: string }) {
+export const metadata: Metadata = postMetadata(post, {
+  url: `${TRADING_URL}${SCREENS.tour.poster}`,
+  width: SCREENS.tour.width,
+  height: SCREENS.tour.height,
+  alt: "The Desk with sample data"
+});
+
+function Shot({ screen, alt, caption }: { screen: Screen; alt: string; caption: string }) {
   return (
     <Figure caption={caption}>
-      <a href={src}>
+      <a href={screen.src}>
         <Image
           alt={alt}
-          className="h-auto w-full rounded-xl"
-          height={1200}
-          sizes="(min-width: 640px) 664px, 100vw"
-          src={src}
-          width={1920}
+          className="h-auto w-full rounded-[10px]"
+          height={screen.height}
+          sizes="(min-width: 640px) 704px, 100vw"
+          src={screen.src}
+          width={screen.width}
         />
       </a>
     </Figure>
@@ -66,13 +62,13 @@ export default function Post() {
           aria-label="Screen recording of the Desk with sample data"
           className="h-auto w-full rounded-xl"
           controls
-          height={900}
+          height={SCREENS.tour.height}
           muted
           playsInline
-          poster="/trading/v2/desk-tour-poster.jpg"
+          poster={SCREENS.tour.poster}
           preload="none"
-          src="/trading/v2/desk-tour.mp4"
-          width={1600}
+          src={SCREENS.tour.video}
+          width={SCREENS.tour.width}
         />
       </Figure>
 
@@ -85,7 +81,7 @@ export default function Post() {
       <Shot
         alt="The Desk with sample data: account and holdings on the left, an NVDA chart with add and stop levels in the middle, a waiting order and the chat on the right."
         caption="The Desk. Sample data from the demo."
-        src="/trading/v2/desk.png"
+        screen={SCREENS.desk}
       />
       <P>
         An order card says what would be bought or sold, which rule fired if one did, and what the agent makes of
@@ -99,7 +95,7 @@ export default function Post() {
       <Shot
         alt="The Strategies page with sample data: each strategy with its weight against target, nearest price level and when a rule last fired."
         caption="Every strategy with its weight against target, the nearest level and the last time a rule fired. Sample data."
-        src="/trading/v2/strategies.png"
+        screen={SCREENS.strategies}
       />
 
       <H2>You can start without a broker</H2>
@@ -168,7 +164,7 @@ export default function Post() {
         The demo needs no account and no AI key. Install{" "}
         <A href="https://docs.astral.sh/uv/getting-started/installation/">uv</A>, then run:
       </P>
-      <Terminal>{DEMO}</Terminal>
+      <Terminal>{TRADING_DEMO_COMMAND}</Terminal>
       <P>It opens in your browser with a sample portfolio and an order waiting for your answer. It does not include the plan checks; those need your own setup:</P>
       <Terminal>{START}</Terminal>
       <P>
@@ -176,11 +172,11 @@ export default function Post() {
         plan checks, briefs and other changes to how it behaves are on for a new install set up with the
         practice account. On existing installs, and on any that use Alpaca keys, they are off until you turn
         them on. They are listed in{" "}
-        <A href={`${GITHUB}/blob/main/docs/advanced-setup.md#advisor-features`}>Advanced setup</A>.
+        <A href={`${TRADING_REPO}/blob/main/docs/advanced-setup.md#advisor-features`}>Advanced setup</A>.
       </P>
       <P>
         AllPath is free and open source under the MIT license. If something confuses you in the first ten minutes,{" "}
-        <A href={`${GITHUB}/issues`}>open an issue</A>. That is the feedback we can use most.
+        <A href={`${TRADING_REPO}/issues`}>open an issue</A>. That is the feedback we can use most.
       </P>
     </BlogPostShell>
   );

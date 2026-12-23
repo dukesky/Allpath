@@ -33,9 +33,9 @@ type Props = {
 const UP = "#047857";
 const DOWN = "#b91c1c";
 const FLAT = "#64748b";
-const LINE = "#101727";
-const GRID = "#eadfcf";
-const AXIS_TEXT = "#64748b";
+const LINE = "#0A1A2B";
+const GRID = "#DCE3E9";
+const AXIS_TEXT = "#4A5A6A";
 
 function shortMoney(n: number): string {
   return `$${Math.round(n / 1000)}k`;
@@ -109,7 +109,7 @@ function Plot({
   // "09-18" ran together).
   const labelled = new Set<number>([lastIndex]);
   for (let i = 0; i < lastIndex; i += labelEvery) {
-    if (lastIndex - i >= labelEvery * 0.6) labelled.add(i);
+    if (lastIndex - i >= labelEvery * 0.9) labelled.add(i);
   }
   const startY = y(start);
   const mono = "ui-monospace, SFMono-Regular, Menlo, monospace";
@@ -179,7 +179,7 @@ function Plot({
           stroke="#ffffff"
           strokeWidth={2}
         >
-          <title>{`${p.date} · ${fullMoney(p.equity)} · ${signedPct(p.dayChangePct)}`}</title>
+          <title>{`${p.date}: ${fullMoney(p.equity)}, ${signedPct(p.dayChangePct)}`}</title>
         </circle>
       ))}
 
@@ -253,12 +253,12 @@ export default function EquityChart({ entries, start = 100000 }: Props) {
     <figure className="m-0">
       <figcaption className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <div>
-          <h3 className="text-lg font-semibold tracking-tight">Equity trend</h3>
-          <p className="mt-1 text-sm text-slate-600">
+          <h2 className="text-[clamp(28px,2.7vw,40px)] leading-tight">Equity trend</h2>
+          <p className="mt-1 text-[16px] text-quiet">
             One point per published trading day, from {points[0].date} to {last.date}.
           </p>
         </div>
-        <p className="font-mono text-sm text-slate-700">
+        <p className="text-[17px] tabular-nums">
           {fullMoney(last.equity)}{" "}
           <span className={totalPct >= 0 ? "text-emerald-700" : "text-red-700"}>
             {signedPct(totalPct)} since {fullMoney(start)}
@@ -293,7 +293,7 @@ export default function EquityChart({ entries, start = 100000 }: Props) {
         w={380}
       />
 
-      <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-xs text-slate-600">
+      <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-[16px] tabular-nums text-quiet">
         <span className="flex items-center gap-2">
           <span aria-hidden className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: UP }} />
           {upDays} up {upDays === 1 ? "day" : "days"}
