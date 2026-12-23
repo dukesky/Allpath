@@ -233,3 +233,7 @@ Deployment artifacts:
 
 - Release notes are stored in `release_notes/`.
 - Naming format: `version.x.x.x_YYYY-MM-DD.md`
+
+## License
+
+The code is MIT licensed. See [LICENSE](LICENSE).
