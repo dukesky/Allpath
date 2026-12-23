@@ -35,7 +35,7 @@ describe("trading microsite host rewrite", () => {
   });
 
   it("leaves assets and the API alone on the subdomain", () => {
-    expect(rewriteTarget("trading.all-path.com", "/allpath-logo-mark.png")).toBeNull();
+    expect(rewriteTarget("trading.all-path.com", "/allpath-mark.png")).toBeNull();
     expect(rewriteTarget("trading.all-path.com", "/api/trading-log")).toBeNull();
   });
 
@@ -117,13 +117,13 @@ describe("personal site host rewrites", () => {
   });
 
   it("leaves assets and the API alone", () => {
-    expect(rewriteTarget("blog.all-path.com", "/allpath-logo-mark.png")).toBeNull();
+    expect(rewriteTarget("blog.all-path.com", "/allpath-mark.png")).toBeNull();
     expect(rewriteTarget("tianzhang.all-path.com", "/api/share/featured")).toBeNull();
   });
 
   it("keeps /tian and /blog working on the main host, untouched", () => {
     // Fallback addresses before DNS exists for the two subdomains.
-    for (const host of ["all-path.com", "www.all-path.com", "localhost"]) {
+    for (const host of ["all-path.com", "localhost"]) {
       for (const path of ["/tian", "/blog", "/blog/future-of-work-ai-flattens-companies"]) {
         expect(rewriteTarget(host, path)).toBeNull();
         expect(redirectTarget(host, path)).toBeNull();
@@ -134,5 +134,44 @@ describe("personal site host rewrites", () => {
   it("keeps the trading blog and the personal blog apart", () => {
     expect(rewriteTarget("trading.all-path.com", "/blog")).toBe("/trading/blog");
     expect(redirectTarget("trading.all-path.com", "/trading/blog")).toBeNull();
+  });
+});
+
+describe("www redirect", () => {
+  const visit = (path: string) =>
+    middleware(new NextRequest(`https://www.all-path.com${path}`, { headers: { host: "www.all-path.com" } }));
+
+  it("sends every page to the same path and query on all-path.com", () => {
+    for (const path of ["/", "/chat?share=abc", "/trading/blog/allpath-v2", "/sitemap.xml"]) {
+      const res = visit(path);
+      expect(res.status).toBe(308);
+      expect(res.headers.get("location")).toBe(`https://all-path.com${path}`);
+    }
+  });
+
+  it("cannot be turned into a redirect to another site", () => {
+    const location = visit("//evil.example/x").headers.get("location");
+    expect(new URL(location!).host).toBe("all-path.com");
+  });
+
+  it("leaves the API alone", () => {
+    expect(visit("/api/session").headers.get("location")).toBeNull();
+  });
+
+  it("does not redirect the other hosts", () => {
+    for (const host of ["all-path.com", "trading.all-path.com", "agent.all-path.com", "localhost"]) {
+      expect(redirectTarget(host, "/")).toBeNull();
+    }
+  });
+});
+
+describe("robots.txt and sitemap.xml", () => {
+  it("are served at their own path on every host", () => {
+    for (const sub of ["", "trading.", "agent.", "tianzhang.", "blog."]) {
+      for (const path of ["/robots.txt", "/sitemap.xml"]) {
+        expect(rewriteTarget(`${sub}all-path.com`, path)).toBeNull();
+        expect(redirectTarget(`${sub}all-path.com`, path)).toBeNull();
+      }
+    }
   });
 });

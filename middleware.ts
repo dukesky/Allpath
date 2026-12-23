@@ -18,7 +18,14 @@ import type { NextRequest } from "next/server";
  * hosts show clean URLs only (`cleanUrls`): `blog.all-path.com/blog/<slug>`
  * is redirected to `blog.all-path.com/<slug>`, so a post has one address per
  * host. Links between the two hosts are absolute (see `PersonalLink`).
+ *
+ * `www.all-path.com` is redirected to `all-path.com`, so each page has one
+ * address. The API is left out: a POST from a page already open on www has to
+ * keep working.
  */
+const WWW_HOST = "www.all-path.com";
+const PRIMARY_ORIGIN = "https://all-path.com";
+
 type MicrositeTree = {
   hosts: ReadonlySet<string>;
   basePath: string;
@@ -40,6 +47,12 @@ function isUnder(pathname: string, base: string): boolean {
 
 export function middleware(req: NextRequest) {
   const host = (req.headers.get("host") ?? "").split(":")[0].toLowerCase();
+  if (host === WWW_HOST && !isUnder(req.nextUrl.pathname, "/api")) {
+    const target = new URL(PRIMARY_ORIGIN);
+    target.pathname = req.nextUrl.pathname;
+    target.search = req.nextUrl.search;
+    return NextResponse.redirect(target, 308);
+  }
   const tree = MICROSITE_TREES.find((entry) => entry.hosts.has(host));
   if (!tree) return NextResponse.next();
 
