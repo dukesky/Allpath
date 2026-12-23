@@ -1,0 +1,135 @@
+/* The hero's line: it draws itself once, stops at the amber dot, and carries
+   on only after Approve. Everything is visible without JavaScript; the
+   animation is plain CSS. The path is an SVG stretched to the stage, with a
+   constant stroke width; it only ever moves right, so revealing it is a clip. */
+.stage {
+  position: relative;
+  padding: 104px theme("spacing.gutter") 0;
+}
+.lineWide {
+  display: none;
+}
+.lineNarrow {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 104px;
+  overflow: visible;
+}
+.stage path {
+  fill: none;
+  stroke: theme("colors.primary");
+  stroke-width: 11;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.before {
+  animation: draw 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.after {
+  clip-path: inset(-20% 100% -20% 0);
+}
+.approved .after {
+  clip-path: inset(-20% -5% -20% 0);
+  transition: clip-path 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.dot {
+  position: absolute;
+  z-index: 1;
+  left: 76%;
+  top: 84px;
+  width: 36px;
+  height: 36px;
+  margin: -18px;
+  border-radius: 50%;
+  background: theme("colors.wait");
+  transition: background 0.3s;
+  animation: pop 0.4s 1.05s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+.approved .dot {
+  background: theme("colors.primary");
+}
+.rejected .dot {
+  background: theme("colors.ink");
+}
+.card {
+  position: relative;
+  min-height: 228px;
+  border-radius: 20px;
+  background: #fff;
+  padding: 26px 24px 20px;
+  animation: arrive 0.5s 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+@keyframes draw {
+  from {
+    clip-path: inset(-20% 100% -20% 0);
+  }
+  to {
+    clip-path: inset(-20% 0 -20% 0);
+  }
+}
+@keyframes pop {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translate(-14px, -10px);
+  }
+}
+
+@media (min-width: 861px) {
+  .stage {
+    position: absolute;
+    inset: auto 0 0;
+    height: 460px;
+    padding: 0;
+    pointer-events: none;
+  }
+  .lineNarrow {
+    display: none;
+  }
+  .lineWide {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .stage path {
+    stroke-width: 14;
+  }
+  .dot {
+    left: calc(58% + 40px);
+    top: 110px;
+    width: 46px;
+    height: 46px;
+    margin: -23px;
+  }
+  .card {
+    position: absolute;
+    left: 58%;
+    top: 122px;
+    width: min(400px, calc(42% - theme("spacing.gutter")));
+    min-height: 238px;
+    border-radius: 22px;
+    padding: 34px 28px 22px;
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .before,
+  .dot,
+  .card {
+    animation: none;
+  }
+  .dot,
+  .approved .after {
+    transition: none;
+  }
+}
