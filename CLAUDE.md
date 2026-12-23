@@ -66,7 +66,7 @@ Browser (SPA in app/chat/page.tsx)
 | `app/chat/components/AuthControls.tsx` | Sign-in button, modal (Google + email), account menu |
 | `lib/share.ts` | Share record creation/retrieval, `getFeaturedShares()` |
 | `lib/featuredShares.ts` | Pure featured-share logic: summaries, excerpt, sort, expiry, TTL cache (vitest-covered) |
-| `app/FeaturedConversations.tsx` | Client component: landing-page featured conversations section |
+| `app/FeaturedConversations.tsx` | Client component: featured conversations section (not shown on any page now) |
 | `lib/userPreferences.ts` | localStorage prefs: globalApiKey, prompt presets |
 
 ## Trial System
@@ -94,10 +94,24 @@ ignores `expiresAt` for them).
   5 minutes; a failed fetch is logged, retried after 30s (last good list served meanwhile) and returns
   `200 { shares: [] }` with `no-store` if nothing is cached.
 - `app/FeaturedConversations.tsx` fetches it after mount (`cache: "no-cache"`, so browsers don't apply the SWR
-  directive meant for shared caches) and renders up to 3 cards linking to `/share/{id}` right
-  after the hero on `/`; renders nothing when the list is empty or the fetch fails. `/` must stay static (`○`).
+  directive meant for shared caches) and renders up to 3 cards linking to `/share/{id}`.
+  No page shows it at the moment. It renders nothing when the list is empty or the fetch fails. `/` must stay static (`○`).
 - Featuring/unfeaturing can take up to 5 minutes to show (per-instance cache). In `next dev` the memo also resets
   whenever a route compiles; restart the dev server to force a refresh.
+
+## Product Pages (home, /trading, /agent, /about, /contact, 404)
+
+- Frame: `app/_site/SiteShell.tsx` (fonts, header, footer, `Section`); `app/trading/TradingShell.tsx` adds the Trading
+  Agent nav. Home-page parts live in `app/_home/`. Group Chat, the game and the personal site have their own frames.
+- Tokens are in `tailwind.config.ts` (`mist`, `ink`, `quiet`, `rule`, `primary`, `wait`) and the `.site*` classes in
+  `app/globals.css`. Amber (`wait`) means only one thing: something is waiting for the reader's decision.
+- Pages must be readable without JavaScript: put `js-only` on controls that need it.
+- Addresses are in `lib/siteLinks.ts`. Link between pages with `app/_site/SiteLink.tsx` and the absolute address
+  (`/` on trading.all-path.com is not the home page).
+- **New Trading Agent screenshots**: add a set in `lib/tradingScreens.ts` and point `TRADING_SCREENS` at it. Posts keep
+  the set they were written about.
+- Title, canonical and share tags: `lib/pageMetadata.ts`. A new page also goes into `lib/sitePages.ts` (sitemap).
+- `www.all-path.com` is redirected to `all-path.com` in `middleware.ts` (except `/api`).
 
 ## Personal Site (Tian Zhang)
 
