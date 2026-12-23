@@ -236,4 +236,4 @@ Deployment artifacts:
 
 ## License
 
-The code is MIT licensed. See [LICENSE](LICENSE).
+The code is MIT licensed. See [LICENSE](LICENSE). The license does not cover the images in `public/`, including the chat avatars, some of which show characters that belong to others.
