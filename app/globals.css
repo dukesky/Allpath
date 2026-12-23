@@ -7,9 +7,57 @@
 }
 
 body {
-  @apply bg-fog text-ink;
+  @apply bg-mist text-ink;
   font-family: "Avenir Next", "Segoe UI", sans-serif;
 }
+
+/* ── Product pages (everything inside `SiteShell`) ───────────────────────── */
+@layer components {
+  .site {
+    @apply flex min-h-screen flex-col bg-mist font-text text-[17px] leading-[1.55] text-ink antialiased sm:text-[18px];
+  }
+  .site h1,
+  .site h2,
+  .site h3 {
+    @apply font-head font-semibold;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .site :focus-visible {
+    @apply rounded outline outline-[3px] outline-offset-[3px] outline-primary;
+  }
+  .site .on-ink :focus-visible {
+    outline-color: theme("colors.wait");
+  }
+
+  .site-wrap {
+    @apply mx-auto w-full max-w-site px-gutter;
+  }
+  .site-h1 {
+    font-size: clamp(42px, 5.4vw, 80px);
+    line-height: 0.98;
+  }
+  .site-h2 {
+    font-size: clamp(34px, 3.9vw, 56px);
+    line-height: 1.04;
+  }
+  .site-lede {
+    @apply max-w-[38em] text-quiet;
+    font-size: clamp(18px, 1.55vw, 21px);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .site-btn {
+    @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full bg-ink px-[26px] text-[17px] font-medium text-white transition-colors hover:bg-primary;
+  }
+  .site-btn-quiet {
+    @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-full px-[26px] text-[17px] font-medium text-ink shadow-[inset_0_0_0_1.5px_theme(colors.ink)] transition-colors hover:bg-ink hover:text-white;
+  }
+  .site-link {
+    @apply inline-flex min-h-[44px] items-center font-medium underline decoration-1 underline-offset-4 hover:text-primary;
+  }
+}
+
 
 /* ── Personal site (/tian and /blog) ─────────────────────────────────────────
    Same cream-and-ink family as the product pages, but set as an editorial
