@@ -1,6 +1,6 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-12-23T04:47:39.660Z",
+  "generatedAt": "2026-12-23T18:39:35.173Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
     {
@@ -120,6 +120,13 @@
       "label": "MagicPath: Juice 1",
       "price": "$$$",
       "created": 1797368414,
+      "variantCount": 1
+    },
+    {
+      "id": "scaledown/toolcall-fast",
+      "label": "ScaleDown: Toolcall Fast",
+      "price": "$",
+      "created": 1797356898,
       "variantCount": 1
     },
     {
