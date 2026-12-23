@@ -24,7 +24,7 @@ export default function CodeBlock({
           {children}
         </pre>
         {copy && (
-          <div className="mt-3 sm:mt-0">
+          <div className="mt-3 shrink-0 whitespace-nowrap sm:mt-0">
             <CopyButton label={copyLabel} text={copy} tone="dark" />
           </div>
         )}
