@@ -414,7 +414,61 @@ function crab(g: Ctx, s: number, o: Mood) {
   blush(g, -0.46 * s, 0.14 * s, 0.1 * s);
   blush(g, 0.46 * s, 0.14 * s, 0.1 * s);
 }
-const DRAW = { fish, puffer, octopus, jelly, turtle, angler, crab };
+/** The crab's competitor: the same pose, built from boxes. */
+function robot(g: Ctx, s: number, o: Mood) {
+  const steel = "#dfeceb";
+  const dark = "#5d7f8a";
+  const box = (x: number, y: number, w: number, h: number, r: number) => {
+    g.beginPath();
+    g.roundRect(x * s, y * s, w * s, h * s, r * s);
+    g.fill();
+  };
+  g.fillStyle = INKY;
+  box(-0.82, 0.38, 1.64, 0.32, 0.16);
+  g.fillStyle = "#8fb0b5";
+  for (let i = 0; i < 4; i++) oval(g, (-0.6 + i * 0.4) * s, 0.54 * s, 0.09 * s, 0.09 * s);
+  for (const m of [-1, 1]) {
+    const lift = 0.16 * Math.sin(o.t * 2.4 + m) + o.near * 0.35;
+    g.strokeStyle = dark;
+    g.lineWidth = 0.13 * s;
+    g.lineCap = "round";
+    g.lineJoin = "round";
+    g.beginPath();
+    g.moveTo(m * 0.7 * s, 0.02 * s);
+    g.lineTo(m * 1.08 * s, 0.1 * s);
+    g.lineTo(m * 1.16 * s, (-0.32 - lift) * s);
+    g.stroke();
+    g.save();
+    g.translate(m * 1.16 * s, (-0.42 - lift) * s);
+    g.fillStyle = "#ffc531";
+    box(-0.2, -0.08, 0.4, 0.14, 0.05);
+    box(-0.2, -0.34, 0.12, 0.3, 0.04);
+    box(0.08, -0.34, 0.12, 0.3, 0.04);
+    g.restore();
+  }
+  g.fillStyle = steel;
+  box(-0.78, -0.44, 1.56, 0.88, 0.2);
+  g.fillStyle = "rgba(255,255,255,.75)";
+  box(-0.64, -0.36, 0.7, 0.09, 0.04);
+  g.strokeStyle = dark;
+  g.lineWidth = 0.07 * s;
+  g.beginPath();
+  g.moveTo(0, -0.44 * s);
+  g.lineTo(0, -0.86 * s);
+  g.stroke();
+  g.fillStyle = Math.sin(o.t * 3) > 0 ? "#ff6b4a" : "#ffc531";
+  oval(g, 0, -0.92 * s, 0.1 * s, 0.1 * s);
+  g.fillStyle = INKY;
+  box(-0.56, -0.22, 1.12, 0.42, 0.16);
+  g.fillStyle = "#7ff0dd";
+  for (const m of [-1, 1]) {
+    const x = m * 0.26 + o.lx * 0.07;
+    const y = -0.01 + o.ly * 0.05;
+    if (o.blink) box(x - 0.1, y - 0.02, 0.2, 0.05, 0.02);
+    else box(x - 0.08, y - 0.12, 0.16, 0.24, 0.06);
+  }
+}
+const DRAW = { fish, puffer, octopus, jelly, turtle, angler, crab, robot };
 export type Creature = keyof typeof DRAW;
 export type Pose = {
   t: number;

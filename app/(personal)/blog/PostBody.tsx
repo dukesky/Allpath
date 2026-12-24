@@ -1,32 +1,25 @@
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
-import { parseInline, parseMarkdown, type MdBlock } from "@/lib/miniMarkdown";
+import { parseInline, type MdBlock } from "@/lib/miniMarkdown";
 
-/* Long-form typography for a post. One column, serif, about 68 characters a
-   line on desktop. Every post goes through here, so they all read the same. */
-
-const linkClass = "text-p-link underline decoration-p-link/40 underline-offset-[3px] hover:decoration-p-link";
+/* A post's text. Every post goes through here; the look is `.body` in blog.css. */
 
 function Inline({ text }: { text: string }): ReactNode {
   return parseInline(text).map((node, i) => {
     switch (node.type) {
       case "strong":
-        return <strong key={i} className="font-semibold text-p-ink">{node.text}</strong>;
+        return <strong key={i}>{node.text}</strong>;
       case "em":
         return <em key={i}>{node.text}</em>;
       case "code":
-        return (
-          <code key={i} className="rounded bg-p-raise px-1.5 py-0.5 font-mono text-[0.85em]">
-            {node.text}
-          </code>
-        );
+        return <code key={i}>{node.text}</code>;
       case "link":
         return node.href.startsWith("/") ? (
-          <Link key={i} className={linkClass} href={node.href}>
+          <Link key={i} href={node.href}>
             {node.text}
           </Link>
         ) : (
-          <a key={i} className={linkClass} href={node.href}>
+          <a key={i} href={node.href}>
             {node.text}
           </a>
         );
@@ -46,74 +39,67 @@ function Lines({ lines }: { lines: string[] }) {
   ));
 }
 
+function Items({ items }: { items: string[] }) {
+  return items.map((item, i) => (
+    <li key={i}>
+      <Inline text={item} />
+    </li>
+  ));
+}
+
 function Block({ block }: { block: MdBlock }) {
   switch (block.type) {
     case "h2":
+    case "h3": {
+      const Heading = block.type;
       return (
-        <h2
-          className="mt-14 scroll-mt-8 font-display text-[1.75rem] font-semibold leading-tight tracking-tight text-p-ink sm:text-[2rem]"
-          id={block.id}
-        >
+        <Heading id={block.id}>
           <Inline text={block.text} />
-        </h2>
+        </Heading>
       );
-    case "h3":
-      return (
-        <h3 className="mt-10 scroll-mt-8 font-display text-[1.35rem] font-semibold leading-snug text-p-ink" id={block.id}>
-          <Inline text={block.text} />
-        </h3>
-      );
+    }
     case "ul":
       return (
-        <ul className="mt-6 space-y-2 pl-1">
-          {block.items.map((item, i) => (
-            <li key={i} className="relative pl-6">
-              <span aria-hidden="true" className="absolute left-0 top-[0.72em] h-px w-3 bg-p-warm" />
-              <Inline text={item} />
-            </li>
-          ))}
+        <ul>
+          <Items items={block.items} />
         </ul>
       );
     case "ol":
       return (
-        <ol className="mt-6 list-decimal space-y-2 pl-6 marker:font-mono marker:text-[0.8em] marker:text-p-muted">
-          {block.items.map((item, i) => (
-            <li key={i} className="pl-1">
-              <Inline text={item} />
-            </li>
-          ))}
+        <ol>
+          <Items items={block.items} />
         </ol>
       );
     case "quote":
       return (
-        <blockquote className="mt-7 border-l-2 border-p-warm pl-5 italic text-p-ink">
+        <blockquote>
           <Lines lines={block.lines} />
         </blockquote>
       );
     case "code":
-      return (
-        <pre className="mt-7 overflow-x-auto rounded-xl bg-[#101727] p-5 font-mono text-[13px] leading-6 text-slate-100">
-          {block.text}
-        </pre>
-      );
+      return <pre>{block.text}</pre>;
     case "hr":
-      return <hr className="mx-auto mt-12 w-16 border-p-rule" />;
+      return <hr />;
     default:
       return (
-        <p className="mt-6">
+        <p>
           <Lines lines={block.lines} />
         </p>
       );
   }
 }
 
-export default function PostBody({ markdown }: { markdown: string }) {
-  const blocks = parseMarkdown(markdown);
+/** A post that opens with "**TL;DR**" and a list gets the two set apart as a summary. */
+const isSummary = ([first, second]: MdBlock[]) =>
+  first?.type === "p" && first.lines.join("") === "**TL;DR**" && second?.type === "ul";
+
+export default function PostBody({ blocks }: { blocks: MdBlock[] }) {
+  const lead = isSummary(blocks) ? 2 : 0;
+  const render = (block: MdBlock, i: number) => <Block key={i} block={block} />;
   return (
-    <div className="font-prose text-[18px] leading-[1.72] text-p-body sm:text-[19.5px] [&>*:first-child]:mt-0">
-      {blocks.map((block, i) => (
-        <Block key={i} block={block} />
-      ))}
+    <div className="body">
+      {lead > 0 && <div className="tldr">{blocks.slice(0, lead).map(render)}</div>}
+      {blocks.slice(lead).map(render)}
     </div>
   );
 }

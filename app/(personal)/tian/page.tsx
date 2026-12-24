@@ -1,25 +1,14 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
 import Image from "next/image";
 import { FLOATS } from "@/lib/ocean/floats";
 import { BOOT_SCRIPT } from "@/lib/ocean/visit";
 import { PERSONAL_SITE, formatPostDate, listPersonalBlogPosts, readingMinutes } from "@/lib/personalBlog";
 import PersonalLink from "../PersonalLink";
-import { ELSEWHERE } from "../PersonalChrome";
-import { BLOG, postLink } from "../links";
+import { bagel, mona } from "../fonts";
+import { BLOG, ELSEWHERE, postLink } from "../links";
 import Ocean from "./ocean/Ocean";
 import robot from "./snake-robot.jpg";
 import "./ocean.css";
-
-/* Both fonts are under the SIL Open Font License. */
-const bagel = localFont({ src: "./fonts/bagel-fat-one.woff2", variable: "--font-bagel", display: "swap" });
-const mona = localFont({
-  src: "./fonts/mona-sans.woff2",
-  variable: "--font-mona",
-  weight: "200 900",
-  display: "swap",
-  declarations: [{ prop: "font-stretch", value: "75% 125%" }]
-});
 
 const TITLE = "Tian Zhang, machine learning engineer";
 const DESCRIPTION =

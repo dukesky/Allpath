@@ -16,7 +16,7 @@ const FLOATS = [
 
 export default async function HomeOpenGraphImage() {
   // ImageResponse cannot read woff2, so this is the same font as ttf, letters only.
-  const bagel = await readFile(join(process.cwd(), "app/(personal)/tian/fonts/bagel-letters.ttf"));
+  const bagel = await readFile(join(process.cwd(), "app/(personal)/fonts/bagel-letters.ttf"));
   return new ImageResponse(
     (
       <div

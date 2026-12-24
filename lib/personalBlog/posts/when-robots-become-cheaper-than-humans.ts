@@ -8,9 +8,8 @@ const post: PersonalBlogPost = {
     "A thought experiment on embodied AI, ownership, and what stays scarce once a machine can do a whole job for less than a person.",
   date: "2026-12-23",
   tags: ["embodied AI", "economy", "future of work"],
+  scene: "prices",
   body: `
-*A thought experiment on embodied AI, ownership, and what stays scarce.*
-
 **TL;DR**
 
 - Once a robot can take over a complete piece of work for less than a person costs, that work stops being bought by the hour and starts being bought as a machine. The income moves from the worker to the owner.
