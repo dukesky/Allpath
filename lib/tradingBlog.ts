@@ -19,6 +19,8 @@ export type TradingBlogPost = {
   summary: string;
   /** Publication date, YYYY-MM-DD. */
   date: string;
+  /** Date of the last real rewrite, YYYY-MM-DD, if there was one. */
+  updated?: string;
   readingMinutes: number;
   tags: readonly string[];
   /** Short line shown in the amber box under the summary. */
@@ -28,10 +30,11 @@ export type TradingBlogPost = {
 export const TRADING_BLOG_POSTS: readonly TradingBlogPost[] = [
   {
     slug: "allpath-v2",
-    title: "AllPath V2: One Screen, No Broker Needed, and a Plan to Check Against",
+    title: "AllPath V2: What's New, and What Changed from V1",
     summary:
-      "The new version puts the chart, the waiting order and the chat on one page, starts without a broker account, and can check stock purchases against limits you set.",
+      "A new interface with everything for a decision on one screen, a start without a broker account, and purchases checked against your own plan.",
     date: "2026-12-22",
+    updated: "2026-12-23",
     readingMinutes: 4,
     tags: ["release", "v2"],
     note: "Simulated accounts only. Screenshots show sample data. Not financial advice."

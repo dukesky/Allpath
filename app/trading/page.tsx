@@ -132,6 +132,9 @@ export default function TradingPage() {
                 <a className="site-btn" href="#quick-start">
                   Try it in one command
                 </a>
+                <SiteLink className="site-link" href={`${TRADING_URL}/blog/allpath-v2`}>
+                  What&apos;s new in V2
+                </SiteLink>
                 <SiteLink className="site-link" href={`${TRADING_URL}/journal`}>
                   Read the live journal
                 </SiteLink>

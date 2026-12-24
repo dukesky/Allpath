@@ -24,6 +24,7 @@ export function postMetadata(
       ...base.openGraph,
       type: "article",
       publishedTime: post.date,
+      ...(post.updated && { modifiedTime: post.updated }),
       ...(image && { images: [image] })
     },
     twitter: { ...base.twitter, ...(image && { images: [image.url] }) }
@@ -37,7 +38,13 @@ export function BlogPostShell({ post, children }: { post: TradingBlogPost; child
       <article className="bg-white py-14 lg:py-20">
         <div className="mx-auto w-full max-w-[calc(44rem+2*clamp(20px,5.5vw,80px))] px-gutter">
           <p className="text-[16px] text-quiet">
-            <time dateTime={post.date}>{formatPostDate(post.date)}</time>, {post.readingMinutes} min read
+            <time dateTime={post.date}>{formatPostDate(post.date)}</time>
+            {post.updated && (
+              <>
+                {" "}(updated <time dateTime={post.updated}>{formatPostDate(post.updated)}</time>)
+              </>
+            )}
+            , {post.readingMinutes} min read
           </p>
           <h1 className="mt-3 text-[clamp(34px,4.2vw,56px)] leading-[1.04]">{post.title}</h1>
           <p className="site-lede mt-5">{post.summary}</p>

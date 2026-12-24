@@ -11,8 +11,20 @@ const START = `git clone https://github.com/dukesky/allpath-trading-agent.git
 cd allpath-trading-agent
 uv run allpath-trade start`;
 
-/* The screens this release shipped with, whatever the product pages show now. */
-const SCREENS = SETS.v2;
+/* The screens as of the December 23 update, whatever the product pages show later. */
+const SCREENS = SETS.v3;
+
+const CHANGES = [
+  ["Home page", "Account figures and a list of strategies", "The Desk: account, holdings, decisions and chat on one screen"],
+  ["Stock charts", "None", "Every stock, with the price levels from your rules"],
+  ["Getting started", "Broker paper-account keys needed for simulated orders", "Built-in practice account, no broker"],
+  ["Your own limits", "Built-in safety limits only", "Stock purchases are also checked against your written plan*"],
+  ["After you say no", "The nightly review could propose the same change again", "It waits at least 30 days, unless it has new facts*"],
+  ["How you did", "Account value over time", "Also total return, next to the S&P 500 and Nasdaq 100"],
+  ["Who decides", "Ask for a change in chat, then approve it", "A setting on each strategy"],
+  ["Its memory", "Read only", "Correct or delete its notes"],
+  ["History", "Nightly reports", "Also a timeline you can search"]
+] as const;
 
 export const metadata: Metadata = postMetadata(post, {
   url: `${TRADING_URL}${SCREENS.tour.poster}`,
@@ -42,24 +54,68 @@ export default function Post() {
   return (
     <BlogPostShell post={post}>
       <P>
-        You have a view on a stock. Turning that view into price levels, checking them every day, and
-        remembering in three months why you bought it is the tedious part. AllPath is built to take over that part.
+        AllPath is a stock assistant that runs on your own computer. You tell it what you think about a stock and it
+        drafts a plan: why to own it, where to buy more, where to get out. Once you approve the plan and switch it on,
+        it checks the price every hour while the market is open and comes to you when there is something to decide.
       </P>
       <P>
-        You tell it what you think. It looks up prices and news and drafts a plan: a reason to own the stock,
-        places to add, a place to get out. Once you approve the plan and switch it on, it checks those levels
-        every hour while the market is open, or as often as you set. When a check finds one has been
-        reached, it comes back to you with an order and its reasons.
-      </P>
-      <P>
-        The first version could already do this, but you had to go looking for things: your account on one page,
-        orders from rules on another, the chat on a third, and no price chart for a stock at all. To place
-        simulated orders, you first had to get Alpaca paper keys. V2 is mostly about those two problems.
+        V1 could already do that, but you had to go looking for things, and you needed keys from a broker to place
+        even simulated orders. V2 fixes both and adds a few things V1 did not have.
       </P>
 
-      <Figure caption="18 seconds of the new home page: a price falls through the add level, an order card appears, and the fill lands on the chart. Recorded from the demo, with sample data.">
+      <H2>How big is the change?</H2>
+      <P>
+        Nearly everything you see is new. The core underneath is the same: plain code still checks your rules, every
+        order still has to pass fixed safety limits, and it still trades simulated accounts only.
+      </P>
+      <Figure caption="V1 and V2 side by side. * On for a new install that starts with the practice account; otherwise you turn it on.">
+        <table className="w-full border-collapse text-[14px] leading-[1.45] sm:text-[16px]">
+          <caption className="sr-only">What changed from V1 to V2</caption>
+          <thead>
+            <tr className="border-b border-rule text-left text-[14px] text-quiet">
+              <td className="py-2 pr-3" />
+              <th className="w-[34%] py-2 pr-3" scope="col">V1</th>
+              <th className="w-[42%] py-2" scope="col">V2</th>
+            </tr>
+          </thead>
+          <tbody>
+            {CHANGES.map(([what, before, now]) => (
+              <tr key={what} className="border-b border-rule/60 align-top last:border-0">
+                <th className="py-3 pr-3 text-left font-semibold" scope="row">{what}</th>
+                <td className="py-3 pr-3 text-quiet">{before}</td>
+                <td className="py-3">{now}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Figure>
+
+      <Figure caption="V1: the old home page. Orders and the chat were on other pages. Sample data.">
+        <Image
+          alt="The V1 dashboard with sample data: three account figures and an equity chart, with positions and strategies further down."
+          className="aspect-[8/5] w-full rounded-[10px] object-cover object-top"
+          height={2360}
+          sizes="(min-width: 640px) 704px, 100vw"
+          src="/trading/dashboard-dark.png"
+          width={2560}
+        />
+      </Figure>
+      <Shot
+        alt={SCREENS.desk.alt}
+        caption="V2: the Desk. Sample data from the demo."
+        screen={SCREENS.desk}
+      />
+
+      <H2>One screen for the whole decision</H2>
+      <P>
+        The Desk shows your account and holdings in the middle, and what is waiting for you on the right. Pick a stock
+        to see its chart, with the levels from your plan drawn on it. An order card says what would be bought or sold,
+        which rule fired, and what the agent thinks. Press Approve or Reject, or open the chat beside it and ask.
+        After you approve, the card says what really happened: filled, partly filled, or not placed and why.
+      </P>
+      <Figure caption="A price falls through the buy level, an order card appears, and the fill lands on the chart. Recorded from the demo, with sample data.">
         <video
-          aria-label="Screen recording of the Desk with sample data"
+          aria-label={SCREENS.tour.label}
           className="h-auto w-full rounded-xl"
           controls
           height={SCREENS.tour.height}
@@ -72,81 +128,34 @@ export default function Post() {
         />
       </Figure>
 
-      <H2>Everything for one decision is on one screen</H2>
+      <H2>Start without a broker</H2>
       <P>
-        The home page is now called the Desk. Your account and holdings are on the left. The middle shows
-        the stock you picked, with the plan&apos;s own levels drawn on the chart: where it would add, where
-        it would stop, and where past orders filled. On the right are the things waiting for you, above the chat.
-      </P>
-      <Shot
-        alt="The Desk with sample data: account and holdings on the left, an NVDA chart with add and stop levels in the middle, a waiting order and the chat on the right."
-        caption="The Desk. Sample data from the demo."
-        screen={SCREENS.desk}
-      />
-      <P>
-        An order card says what would be bought or sold, which rule fired if one did, and what the agent makes of
-        it. You press Approve or Reject. If something is unclear, you ask in the chat next to it.
-      </P>
-      <P>
-        Your account can also be drawn against the S&amp;P 500 and the Nasdaq 100, or on the performance page
-        against other tickers you type, so you can see how much of a good month was just the market.
+        Connect an AI model, choose how much pretend money to begin with, and answer seven short questions, or skip
+        them. It suggests a short list and drafts a first strategy for you to approve. An Alpaca paper account still
+        works, but it is optional.
       </P>
 
-      <Shot
-        alt="The Strategies page with sample data: each strategy with its weight against target, nearest price level and when a rule last fired."
-        caption="Every strategy with its weight against target, the nearest level and the last time a rule fired. Sample data."
-        screen={SCREENS.strategies}
-      />
-
-      <H2>You can start without a broker</H2>
+      <H2>It holds you to your own plan</H2>
       <P>
-        A setup page now opens in your browser. You connect an AI model and choose how much pretend money to
-        begin with. Then, in the chat, it asks seven short questions: how long you are investing for,
-        what you hope for, how big a loss you could sit through, how much one stock may take of the account,
-        how much cash to keep, what you own or follow, and how involved you want to be. You can skip them.
-      </P>
-      <P>
-        It then suggests a short list, drafts a first strategy for the stock you pick, and writes your answers up
-        as a plan. Nothing is saved until you accept it, and a strategy does nothing until you switch it on.
-        An Alpaca paper account still works, but it is now optional. If you choose Alpaca, the plan checks and
-        briefs described below start switched off.
+        Your answers become a written plan: how much one stock may take, how much cash to keep, how big a loss you
+        could sit through. Once you accept it, each stock purchase waiting for your approval is checked against it,
+        and the card tells you if it breaks a limit. This is arithmetic, not an AI opinion. Sales and options are not
+        checked against these limits.
       </P>
 
-      <H2>Purchases are checked against your plan</H2>
+      <H2>It remembers, and you can correct it</H2>
       <P>
-        Most of us have limits we set on a calm day. Once you accept your plan, V2 holds each stock purchase
-        waiting for your approval against it: does it fit, is it close to a limit, or does it break one? The
-        answer appears on the card with the number behind it. The check is arithmetic, with no AI model
-        involved. Sales and options are not checked against these limits.
-      </P>
-      <P>
-        If you ask in chat for a trade that goes against your plan, it tells you which part and waits for
-        you to confirm in a second message. Then it makes the order card, and you approve or reject it as
-        usual. The separate safety limits, such as the largest single order, still apply.
-      </P>
-
-      <H2>It remembers what you said no to</H2>
-      <P>
-        Each night it checks the day against every plan and may propose a change to a strategy. In V2 that review
-        reads what you turned down, and why if you said. It will not propose the same change again for 30
-        days unless it can point to something new.
-      </P>
-      <P>
-        With Telegram connected, you get a short brief each weekday evening, one line if nothing happened. On
-        Fridays there is a look back at the week. If you have been away for a few days, it starts with what
-        you missed.
-      </P>
-      <P>
-        A new Timeline page keeps the record, newest first: rules that fired, orders, proposals and nightly
-        reviews.
+        The nightly review now reads what you turned down, and why if you said. With Telegram connected you also get a
+        short brief each weekday evening. If it has noted something wrong about you or a stock, you can fix or delete
+        that note on the Memory page.
       </P>
 
       <H2>What has not changed</H2>
       <P>
         It trades simulated accounts only. Orders go to the built-in practice account or to an Alpaca paper
         account, and the risk check refuses any other broker. By default every strategy asks before it places an
-        order. You can set one to <Code>notify</Code> (just tell me) or <Code>auto</Code> (place the
-        simulated order and send me a receipt); the agent cannot switch that on for itself.
+        order. You can set one to only alert you, or to run by itself and send you a receipt; the agent cannot switch
+        that on for itself.
       </P>
       <P>
         It does not predict prices. It can also be wrong, which is why its reasons are on the card and its memory

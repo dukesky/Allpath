@@ -1,5 +1,6 @@
 /**
- * Trading Agent screenshots, used by the home page and /trading (V3) and the V2 post (V2).
+ * Trading Agent screenshots, used by the home page, /trading and the V2 post (all V3).
+ * V2 is the interface of December 20 to 22, kept for old links to its files.
  *
  * To show a new version of the product: put the new files in a new folder
  * (`public/trading/v4/`, same file names), add an entry to `SETS`, and point
