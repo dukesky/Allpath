@@ -1,6 +1,6 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-12-24T04:33:49.487Z",
+  "generatedAt": "2026-12-24T18:18:10.191Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
     {
@@ -1530,18 +1530,11 @@
       "variantCount": 2
     },
     {
-      "id": "thinkingmachines/inkling-small",
-      "label": "Thinking Machines: Inkling Small",
-      "price": "$",
-      "created": 1785443117,
-      "variantCount": 2
-    },
-    {
       "id": "thinkingmachines/inkling-small:batch",
       "label": "Thinking Machines: Inkling Small (batch)",
       "price": "$",
       "created": 1785443117,
-      "variantCount": 2
+      "variantCount": 1
     },
     {
       "id": "qwen/qwen3.7-flash",
