@@ -1,8 +1,15 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-12-23T18:39:35.173Z",
+  "generatedAt": "2026-12-24T04:33:49.487Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
+    {
+      "id": "tencent/hy4.1-flash",
+      "label": "Tencent: Hy4.1 flash",
+      "price": "$",
+      "created": 1798084902,
+      "variantCount": 1
+    },
     {
       "id": "openai/gpt-6.2-cyber",
       "label": "OpenAI: GPT-6.2 Cyber",
