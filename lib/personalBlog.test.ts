@@ -106,10 +106,6 @@ describe("personal blog registry", () => {
 });
 
 describe("first post", () => {
-  it("is the only post for now", () => {
-    expect(PERSONAL_BLOG_POSTS.map((p) => p.slug)).toEqual(["future-of-work-ai-flattens-companies"]);
-  });
-
   const post = getPersonalBlogPost("future-of-work-ai-flattens-companies")!;
 
   it("keeps the published title and credits Medium", () => {
