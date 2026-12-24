@@ -122,10 +122,14 @@ serve the same pages and work without the subdomains. Links between home page, b
 `app/(personal)/PersonalLink.tsx`: the canonical absolute URL in the HTML, switched to the all-path.com path when
 the page is read on any other host. Links from product pages point at `https://tianzhang.all-path.com`.
 
-- Pages live in the route group `app/(personal)/` (shared layout + `PersonalChrome.tsx`); colours are the `p-*`
-  Tailwind tokens backed by CSS variables in `app/globals.css` (`.personal`, light and dark).
-- `app/(personal)/tian/HeroAnimation.tsx` is the hero animation (canvas, no library). It is self-contained so it can
-  be replaced; its header comment lists the behaviours a replacement must keep. Geometry: `lib/pathField.ts`.
+- Pages live in the route group `app/(personal)/`. The blog has the shared header and footer (`PersonalChrome.tsx`);
+  its colours are the `p-*` Tailwind tokens backed by CSS variables in `app/globals.css` (`.personal`, light and dark).
+- The home page (`app/(personal)/tian/`) is one scene: floats to pull up, then the site below the water. `page.tsx`
+  renders all the content as plain HTML and has to stay readable without JavaScript. `ocean/Ocean.tsx` starts
+  `ocean/engine.ts`, which runs the canvases and reorders the existing DOM by element id. The rules are in
+  `lib/ocean/` and tested: `floats.ts` (the floats and their copy), `ranking.ts` (the model), `layout.ts` (positions),
+  `visit.ts` (first screen or not). Styles are scoped to `.ocean` in `ocean.css`.
+- Import images from the home page's folder. A `/tian/x.jpg` in `public/` is redirected to `/x.jpg` on the personal host.
 - **Adding a blog post**: create `lib/personalBlog/posts/<slug>.ts` (metadata + Markdown body; copy the existing
   post), then import it into `PERSONAL_BLOG_POSTS` in `lib/personalBlog.ts`. Index, post page, prev/next, reading
   time, Open Graph image and the home page's Writing list follow. Markdown subset: `lib/miniMarkdown.ts`.

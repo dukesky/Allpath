@@ -14,6 +14,7 @@
  */
 import { countWords } from "./miniMarkdown";
 import futureOfWork from "./personalBlog/posts/future-of-work-ai-flattens-companies";
+import cheaperRobots from "./personalBlog/posts/when-robots-become-cheaper-than-humans";
 
 export { formatPostDate } from "./tradingBlog";
 
@@ -32,7 +33,7 @@ export type PersonalBlogPost = {
   body: string;
 };
 
-export const PERSONAL_BLOG_POSTS: readonly PersonalBlogPost[] = [futureOfWork];
+export const PERSONAL_BLOG_POSTS: readonly PersonalBlogPost[] = [cheaperRobots, futureOfWork];
 
 /** Public addresses. The URLs are the canonical ones (each site on its own
     host); the paths are the same pages on all-path.com, which keep working
