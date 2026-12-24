@@ -42,19 +42,19 @@ const PILLARS = [
   {
     title: "Agree on the plan once. Plain code watches the price.",
     body:
-      "A strategy is a short written plan: why you own it, where to add, where to get out. Its rules are checked every hour while the market is open (or as often as you set) by ordinary code, with no AI model and no model cost. The nearest level and the last time a rule fired are on one page.",
+      "A strategy is a short written plan: why you own it, where to add, where to get out. Its rules are checked every hour while the market is open (or as often as you set) by ordinary code, with no AI model and no model cost. One page shows, for every strategy, the nearest rule and whether something is waiting for you.",
     shot: "strategies"
   },
   {
     title: "Tell it what you think. It does the homework.",
     body:
-      "Ask why it proposed something, what your riskiest position is, or for a plan on a stock you have been thinking about. It works in the browser and in Telegram with the same memory, which you can open and read. Bring your own model: OpenRouter, OpenAI, Anthropic, or a free local one.",
+      "Ask why it proposed something, what your riskiest position is, or for a plan on a stock you have been thinking about. It works in the browser and in Telegram with the same memory, which you can open, read and correct. Bring your own model: OpenRouter, OpenAI, Anthropic, or a free local one.",
     shot: "chat"
   },
   {
     title: "After the close, it checks the day against each plan.",
     body:
-      "It reviews fills, prices and triggers, writes down what it learned, and proposes a change when a plan has drifted. You see the change line by line and decide whether it applies.",
+      "It reviews fills, prices and triggers, writes down what it learned, and proposes a change when a plan has drifted. You see what would change, from the old value to the new one, with the full change under Details, and decide whether it applies.",
     shot: "reviews"
   }
 ] as const;
@@ -63,7 +63,7 @@ const GUARANTEES = [
   ["Simulated accounts only", "Orders go to the built-in practice account or an Alpaca paper account. The risk gate refuses any other broker."],
   ["It asks, unless you say otherwise", "New strategies wait for your Approve. You can set one to auto; the agent cannot, and a 15% drawdown puts every auto strategy back to asking."],
   ["Risk gate in code", "Position caps and daily limits are deterministic Python the LLM cannot reach around. Every order goes through them, auto strategies included; selling to cut a loss is never blocked by a size cap."],
-  ["Strategy edits are diffs", "Chat drafts and reflection proposals land as side-by-side diffs. By default they apply only after you approve them."],
+  ["Strategy edits show what changes", "Chat drafts and reflection proposals arrive as a card that says what would change, with the file's side-by-side diff under Details. By default they apply only after you approve them."],
   ["Runs on your machine", "SQLite, local YAML, your own API keys. Nothing leaves your box but the calls you configured."],
   ["Honest state", "Draft strategies are labelled not monitored. Fills show submitted vs filled. A stale heartbeat shows as stale."]
 ] as const;
