@@ -122,8 +122,9 @@ serve the same pages and work without the subdomains. Links between home page, b
 `app/(personal)/PersonalLink.tsx`: the canonical absolute URL in the HTML, switched to the all-path.com path when
 the page is read on any other host. Links from product pages point at `https://tianzhang.all-path.com`.
 
-- Pages live in the route group `app/(personal)/`. The blog has the shared header and footer (`PersonalChrome.tsx`);
-  its colours are the `p-*` Tailwind tokens backed by CSS variables in `app/globals.css` (`.personal`, light and dark).
+- Pages live in the route group `app/(personal)/`; fonts and links are shared. The blog (`blog/`) uses the home page's
+  sky, sea and animals above a calm page for reading. Styles are scoped to `.shore` in `blog.css` (light and dark).
+  Each post has a cover drawn by `blog/scenes.ts`: name one in the post's `scene`, or leave it out for a school of fish.
 - The home page (`app/(personal)/tian/`) is one scene: floats to pull up, then the site below the water. `page.tsx`
   renders all the content as plain HTML and has to stay readable without JavaScript. `ocean/Ocean.tsx` starts
   `ocean/engine.ts`, which runs the canvases and reorders the existing DOM by element id. The rules are in

@@ -2,7 +2,6 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { countWords, parseInline, parseMarkdown, plainText, slugifyHeading } from "./miniMarkdown";
-import { buildFlowPaths, flowPoints, flowSvgPath, hashString, travellerAt } from "./pathField";
 import {
   PERSONAL_BLOG_POSTS,
   PERSONAL_SITE,
@@ -204,50 +203,5 @@ describe("mini markdown", () => {
   it("counts the words a reader reads, not the markup", () => {
     expect(countWords("## Two words\n\nA [linked phrase](https://example.com/very/long/path) and **bold**.")).toBe(7);
     expect(countWords("")).toBe(0);
-  });
-});
-
-describe("path field", () => {
-  it("is deterministic for a seed and differs between seeds", () => {
-    expect(buildFlowPaths(12, 7)).toEqual(buildFlowPaths(12, 7));
-    expect(buildFlowPaths(12, 7)).not.toEqual(buildFlowPaths(12, 8));
-    expect(hashString("a-post")).toBe(hashString("a-post"));
-    expect(hashString("a-post")).not.toBe(hashString("b-post"));
-  });
-
-  it("has exactly one accent path", () => {
-    for (const count of [1, 9, 14]) {
-      expect(buildFlowPaths(count, 3).filter((p) => p.accent).length).toBe(1);
-    }
-  });
-
-  it("starts every path at the same point and stays near the frame", () => {
-    for (const path of buildFlowPaths(14, 7)) {
-      const points = flowPoints(path, 42, 24);
-      expect(points).toHaveLength(25);
-      expect(points[0][1]).toBeCloseTo(0.86);
-      for (const [u, y] of points) {
-        expect(u).toBeGreaterThanOrEqual(0);
-        expect(u).toBeLessThanOrEqual(1);
-        expect(y).toBeGreaterThan(-0.1);
-        expect(y).toBeLessThan(1.1);
-      }
-    }
-  });
-
-  it("moves a traveller along its path and fades it at the ends", () => {
-    const [path] = buildFlowPaths(1, 5);
-    for (const t of [0, 3.5, 100, 9999]) {
-      const dot = travellerAt(path, t);
-      expect(dot.u).toBeGreaterThanOrEqual(0);
-      expect(dot.u).toBeLessThan(1);
-      expect(dot.alpha).toBeGreaterThanOrEqual(0);
-      expect(dot.alpha).toBeLessThanOrEqual(1);
-    }
-  });
-
-  it("writes SVG path data", () => {
-    const [path] = buildFlowPaths(1, 5);
-    expect(flowSvgPath(path, 1200, 300, 0, 4)).toMatch(/^M0\.0 258\.0( L[\d.]+ -?[\d.]+){4}$/);
   });
 });

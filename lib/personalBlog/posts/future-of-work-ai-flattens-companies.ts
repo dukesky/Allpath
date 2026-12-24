@@ -16,6 +16,7 @@ const post: PersonalBlogPost = {
     venue: "Medium",
     url: "https://medium.com/@0tianzhang0/future-of-work-ai-will-flatten-companies-and-expand-individual-scope-a26a92b2bd30"
   },
+  scene: "flatten",
   body: `
 For years, the conversation about the future of work has sounded like this: AI will automate tasks, people will become more productive, and companies will move faster.
 

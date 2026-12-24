@@ -1,0 +1,113 @@
+/* The blog: the home page's sky and sea at the top of every page, then a calm
+   page to read on. Scoped to .shore. Follows the reader's light/dark setting. */
+
+.shore {
+  color-scheme: light dark;
+  --sky-high: #f39aa6; --sky-low: #ffe3c4; --on-sky: #0b2a3a;
+  --page: #f4fcf9; --ink: #0b2a3a; --text: #24434f; --soft: #4d6b75;
+  --link: #0d6b78; --mark: #ff6b4a; --tint: #dcf1ec; --sand: #f0a78c; --on-sand: #0b2a3a;
+  --pad: clamp(20px, 5.5vw, 88px); --side: max(var(--pad), calc(50% - 620px));
+  --round: var(--font-bagel), var(--font-mona), sans-serif;
+  position: relative; min-height: 100vh; display: flex; flex-direction: column; overflow-x: clip;
+  font: 400 18px/1.6 var(--font-mona), system-ui, sans-serif; color: var(--text); background: var(--page);
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-color-scheme: dark) {
+  .shore {
+    --sky-high: #33254f; --sky-low: #d67f78; --on-sky: #fff6ee;
+    --page: #062231; --ink: #f4fcf9; --text: #cfe4e2; --soft: #9dbcbf;
+    --link: #ffc531; --tint: #0c3346; --sand: #b9705c; --on-sand: #fff6ee;
+  }
+}
+body:has(.shore) { background: #f0a78c; }
+html:has(.shore) { scroll-behavior: smooth; }
+.shore main { flex: 1; }
+.shore a { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.shore a:hover { text-decoration-thickness: 3px; }
+.shore :focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; border-radius: 6px; }
+.shore ::selection { background: #ffc531; color: #0b2a3a; }
+
+/* ---- sky ---- */
+.shore .top { position: absolute; z-index: 2; inset: 0 0 auto; padding: 22px var(--side); display: flex; justify-content: space-between; align-items: baseline; gap: 20px; }
+.shore .top a { color: var(--on-sky); text-decoration: none; font-weight: 600; font-size: 16px; padding: 4px 0; }
+.shore .top a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.shore .top .me { font: 400 24px/1 var(--round); }
+.shore .top nav { display: flex; gap: clamp(14px, 2.4vw, 28px); }
+.shore .hero { position: relative; background: linear-gradient(var(--sky-high), var(--sky-low) calc(100% - 200px)); color: var(--on-sky); }
+.shore .words { padding: clamp(104px, 13vw, 168px) var(--side) 12px; }
+.shore h1 { max-width: 13.5em; }
+.shore h1 { font: 400 clamp(38px, 6vw, 84px)/1.02 var(--round); letter-spacing: -.01em; text-wrap: balance; }
+.shore .hero p { font-size: clamp(19px, 1.9vw, 25px); line-height: 1.4; font-weight: 520; max-width: 36em; margin-top: 22px; text-wrap: pretty; }
+.shore .hero .when { font-size: 16px; margin-top: 18px; }
+.shore .hero .when a { color: inherit; }
+
+/* The canvas. Before it draws, and without JavaScript, this is a flat sea. */
+.shore .sea { display: block; width: 100%; height: clamp(230px, 30vw, 380px); background: linear-gradient(transparent 47%, #3eb8ac 47%, #1c868e 65%, #125a70); }
+
+/* ---- lists of posts ---- */
+.shore .posts { max-width: calc(1240px + 2 * var(--pad)); margin: 0 auto; padding: clamp(56px, 8vw, 112px) var(--pad); display: grid; gap: clamp(56px, 8vw, 112px); }
+.shore .posts li { position: relative; display: grid; grid-template-columns: 1.25fr 1fr; gap: 28px clamp(32px, 5vw, 72px); align-items: center; list-style: none; }
+.shore .posts li:nth-child(even) .card { order: 2; }
+.shore .posts li:nth-child(even) { grid-template-columns: 1fr 1.25fr; }
+.shore .card { border-radius: 28px; overflow: hidden; background: linear-gradient(var(--sky-high), var(--sky-low) 40%); }
+.shore .card .sea { height: clamp(230px, 27vw, 350px); }
+.shore .posts :is(h2, h3) { font: 750 clamp(25px, 2.8vw, 40px)/1.12 var(--font-mona), sans-serif; letter-spacing: -.02em; text-wrap: balance; }
+.shore .posts :is(h2, h3) a { color: var(--ink); text-decoration: none; }
+/* The whole row opens the post. */
+.shore .posts :is(h2, h3) a::after { content: ""; position: absolute; inset: 0; }
+.shore .posts li:hover :is(h2, h3) a { text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: var(--mark); }
+.shore .posts p { margin-top: 14px; max-width: 34em; text-wrap: pretty; }
+.shore .posts .when { font-size: 16px; color: var(--soft); }
+
+/* ---- reading ---- */
+.shore .read { padding: clamp(36px, 5vw, 68px) var(--side) 40px; display: grid; grid-template-columns: minmax(0, 40rem) minmax(0, 1fr); gap: 0 clamp(40px, 7vw, 104px); }
+.shore .body { grid-column: 1; grid-row: 1; font-size: clamp(18px, 1.45vw, 20px); line-height: 1.7; }
+.shore .body > * + * { margin-top: 1.25em; }
+.shore .body strong { color: var(--ink); font-weight: 700; }
+.shore .body h2 { margin-top: 2.1em; scroll-margin-top: 56px; font: 800 clamp(27px, 2.7vw, 37px)/1.12 var(--font-mona), sans-serif; font-stretch: 112%; letter-spacing: -.025em; color: var(--ink); text-wrap: balance; }
+.shore .body h2 + * { margin-top: .8em; }
+.shore .body h3 { margin-top: 1.8em; scroll-margin-top: 56px; font: 700 1.25em/1.25 var(--font-mona), sans-serif; color: var(--ink); }
+.shore .body :is(ul, ol) { padding-left: 1.5em; display: grid; gap: .55em; }
+.shore .body ol { list-style: decimal; }
+.shore .body ul li { position: relative; }
+.shore .body ul li::before { content: ""; position: absolute; left: -1.35em; top: .56em; width: .55em; height: .55em; border: 2px solid var(--mark); border-radius: 50%; }
+.shore .body blockquote { padding: 4px 0 4px 22px; border-left: 5px solid var(--mark); border-radius: 3px; color: var(--ink); font-weight: 520; }
+.shore .body code { background: var(--tint); border-radius: 5px; padding: .1em .35em; font: .88em ui-monospace, Menlo, monospace; }
+.shore .body pre { background: #0b2a3a; color: #f4fcf9; border-radius: 16px; padding: 20px; overflow-x: auto; font: 14px/1.6 ui-monospace, Menlo, monospace; }
+.shore .body hr { width: 110px; height: 12px; border: 0; margin: 2.6em 0; background: var(--mark); -webkit-mask: var(--ripple) 0 0 / 22px 12px; mask: var(--ripple) 0 0 / 22px 12px; --ripple: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='12'%3E%3Cpath d='M0 6q5.5-7 11 0t11 0' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E"); }
+.shore .body a { overflow-wrap: anywhere; }
+.shore .tldr { background: var(--tint); border-radius: 28px; padding: clamp(22px, 3vw, 34px); font-size: .95em; line-height: 1.55; }
+.shore .tldr ul { margin-top: 12px; }
+.shore .toc { grid-column: 2; grid-row: 1; position: sticky; top: 64px; align-self: start; font-size: 16px; line-height: 1.35; }
+.shore .toc p { font-weight: 700; color: var(--ink); }
+.shore .toc ol { margin-top: 12px; display: grid; gap: 10px; }
+.shore .toc a { color: var(--soft); text-decoration: none; }
+.shore .toc a:hover { color: var(--ink); text-decoration: underline; }
+
+.shore .progress { position: fixed; z-index: 5; left: 0; top: 0; width: 100%; height: 5px; opacity: 0; transition: opacity .3s; pointer-events: none; background: var(--tint); }
+.shore .progress[data-on] { opacity: 1; }
+.shore .progress::before { content: ""; position: absolute; inset: 0; background: #2fa39b; transform: scaleX(var(--done, 0)); transform-origin: 0 0; }
+.shore .progress canvas { position: absolute; top: -8px; left: 0; width: 44px; height: 30px; transform: translateX(calc(var(--done, 0) * (100vw - 48px))); }
+
+.shore .more { max-width: calc(1240px + 2 * var(--pad)); margin: 0 auto; padding: 48px var(--pad) 0; }
+.shore .more > h2 { font: 400 clamp(32px, 4vw, 54px)/1 var(--round); color: var(--ink); }
+.shore .more .posts { padding: 36px 0 44px; }
+
+/* ---- beach ---- */
+.shore .hero .wave { bottom: -1px; color: var(--page); }
+.shore .beach { position: relative; margin-top: 150px; background: var(--sand); color: var(--on-sand); padding: 18px var(--pad) 44px; }
+.shore .wave { position: absolute; left: 0; width: 100%; height: 56px; }
+.shore .beach .wave { bottom: calc(100% - 1px); color: var(--sand); }
+.shore .beach .in { max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px 60px; font-weight: 520; }
+.shore .beach p { max-width: 30em; }
+.shore .beach a { color: inherit; font-weight: 650; }
+.shore .beach .out { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+
+@media (max-width: 860px) {
+  .shore .posts li, .shore .posts li:nth-child(even) { grid-template-columns: 1fr; }
+  .shore .posts li:nth-child(even) .card { order: 0; }
+  .shore .read { grid-template-columns: minmax(0, 1fr); }
+  .shore .toc { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { html:has(.shore) { scroll-behavior: auto; } }
+@media (prefers-color-scheme: dark) { body:has(.shore) { background: #b9705c; } }

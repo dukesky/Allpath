@@ -31,6 +31,8 @@ export type PersonalBlogPost = {
   originallyPublished?: { venue: string; url: string };
   /** The essay, in the Markdown subset of `lib/miniMarkdown.ts`. No title line. */
   body: string;
+  /** Its own cover (see `app/(personal)/blog/scenes.ts`). Without one, a school of fish that differs per slug. */
+  scene?: "prices" | "flatten";
 };
 
 export const PERSONAL_BLOG_POSTS: readonly PersonalBlogPost[] = [cheaperRobots, futureOfWork];
