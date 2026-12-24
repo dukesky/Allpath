@@ -10,7 +10,7 @@ export const ELSEWHERE = [
   { label: "Medium", href: "https://medium.com/@0tianzhang0" }
 ] as const;
 
-/** Page width shared by header, footer and page sections. */
+/** Page width of the blog: header, footer and pages. */
 export const WRAP = "mx-auto w-full max-w-5xl px-5 sm:px-8";
 
 const navLink = "transition-colors hover:text-p-ink";
@@ -24,8 +24,8 @@ export function SiteHeader() {
         {PERSONAL_SITE.author}
       </PersonalLink>
       <nav aria-label="Site" className="flex items-center gap-5 text-sm text-p-muted sm:gap-7">
-        <PersonalLink className={navLink} {...homeSection("about")}>
-          About
+        <PersonalLink className={navLink} {...homeSection("work")}>
+          Work
         </PersonalLink>
         <PersonalLink className={navLink} {...homeSection("projects")}>
           Projects

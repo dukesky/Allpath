@@ -1,204 +1,333 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
+import Image from "next/image";
+import { FLOATS } from "@/lib/ocean/floats";
+import { BOOT_SCRIPT } from "@/lib/ocean/visit";
 import { PERSONAL_SITE, formatPostDate, listPersonalBlogPosts, readingMinutes } from "@/lib/personalBlog";
 import PersonalLink from "../PersonalLink";
+import { ELSEWHERE } from "../PersonalChrome";
 import { BLOG, postLink } from "../links";
-import { ELSEWHERE, Eyebrow, WRAP } from "../PersonalChrome";
-import { BUILD_INTRO_ID, INTRO_BLOCKS, introBootScript } from "@/lib/buildIntro";
-import BuildIntro, { RebuildLink } from "./BuildIntro";
-import HeroAnimation from "./HeroAnimation";
+import Ocean from "./ocean/Ocean";
+import robot from "./snake-robot.jpg";
+import "./ocean.css";
 
-/** The tagline is the three intro blocks, in order. */
-const TAGLINE = INTRO_BLOCKS.map((block) => block.label).join(" ");
+/* Both fonts are under the SIL Open Font License. */
+const bagel = localFont({ src: "./fonts/bagel-fat-one.woff2", variable: "--font-bagel", display: "swap" });
+const mona = localFont({
+  src: "./fonts/mona-sans.woff2",
+  variable: "--font-mona",
+  weight: "200 900",
+  display: "swap",
+  declarations: [{ prop: "font-stretch", value: "75% 125%" }]
+});
+
+const TITLE = "Tian Zhang, machine learning engineer";
 const DESCRIPTION =
-  "Tian Zhang builds AllPath, a multi-model AI chat, and the open-source AllPath Trading Agent, and writes about AI agents and the future of work.";
+  "Tian Zhang works on what search engines put first, and builds AI products: AllPath, a self-hosted trading agent, and more.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(PERSONAL_SITE.homeUrl),
-  title: "Tian Zhang — Build Something Interesting",
+  title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: PERSONAL_SITE.homeUrl },
   openGraph: {
     type: "profile",
     url: PERSONAL_SITE.homeUrl,
     siteName: PERSONAL_SITE.author,
-    title: "Tian Zhang — Build Something Interesting",
+    title: TITLE,
     description: DESCRIPTION
   },
-  twitter: { card: "summary", creator: "@BriceTian" }
+  twitter: { card: "summary_large_image", creator: "@BriceTian" }
 };
 
-type Project = {
-  name: string;
-  kind: string;
-  blurb: string;
-  links: ReadonlyArray<{ label: string; href: string }>;
-};
+type Link = { label: string; href: string };
 
-/* Only what is public and verifiable. Add to this list as projects ship. */
-const PROJECTS: readonly Project[] = [
+const JOBS = [
   {
-    name: "AllPath",
-    kind: "Product",
-    blurb: "Multi-model AI chat: put several AI models on the same question and compare how each one answers.",
-    links: [{ label: "all-path.com", href: "https://all-path.com" }]
+    when: "2025 to now",
+    where: "Snap",
+    what: "Machine learning engineer. My main focus is agentic search, where an AI agent does the searching. I also work on the search ranking and recommendation models that help people find friends, creators and Spotlight videos. A newer part of this is recursive self-improvement (RSI) for search: systems that help find their own weak spots and improve on them."
   },
   {
-    name: "AllPath Trading Agent",
-    kind: "Open source",
-    blurb: "A stock assistant you host yourself. The code is open.",
+    when: "2021 to 2025",
+    where: "Walmart Global Tech",
+    what: "Senior data scientist on product search. I trained and shipped ranking models, put a BERT cross-encoder into live traffic for rare queries, and distilled a 7B language model into one small enough to answer in real time. Two papers came out of it."
+  },
+  {
+    when: "2019 to 2021",
+    where: "JM Eagle",
+    what: "Data scientist. I built the system that prices sales quotes for a pipe manufacturer, from the first model to the deployed service, and the demand forecast behind it."
+  }
+];
+
+const BUILDS: { name: string; what: string; links: Link[] }[] = [
+  {
+    name: "PolarBear",
+    what: "A search engine a small shop can set up without writing code. It combines keyword and semantic search.",
+    links: [{ label: "Code", href: "https://github.com/dukesky/PolarBear" }]
+  },
+  {
+    name: "AllPath",
+    what: "Put several AI models in one chat, ask once, and compare how each one answers.",
+    links: [{ label: "Try it", href: "https://all-path.com" }]
+  },
+  {
+    name: "CareerPath",
+    what: "Rewrites your resume for a specific job without inventing anything, and tells you where you fall short.",
     links: [
-      { label: "trading.all-path.com", href: "https://trading.all-path.com" },
-      { label: "GitHub", href: "https://github.com/dukesky/allpath-trading-agent" }
+      { label: "Try it", href: "https://career-allpath.com" },
+      { label: "Code", href: "https://github.com/dukesky/careerpath" }
+    ]
+  },
+  {
+    name: "BonusPath",
+    what: "Tracks bank and credit card signup bonuses in the US, in Chinese and English.",
+    links: [{ label: "Try it", href: "https://bonus.all-path.com" }]
+  },
+  {
+    name: "Rate My Tennis",
+    what: "Give an AI assistant a video of your tennis. It gives back a coaching report drawn on your own frames.",
+    links: [
+      { label: "See a report", href: "https://dukesky.github.io/rate-my-tennis-skill/" },
+      { label: "Code", href: "https://github.com/dukesky/rate-my-tennis-skill" }
     ]
   },
   {
     name: "Bagholder Simulator",
-    kind: "Mini-game",
-    blurb: "A small browser game from the Trading Agent project.",
+    what: "Three minutes, $10,000, and a hidden stretch of real market history. Try to beat doing nothing.",
     links: [{ label: "Play", href: "https://trading.all-path.com/game" }]
-  },
-  {
-    name: "Paper on the Trading Agent",
-    kind: "Research",
-    blurb: "Accepted at the AI4F workshop at ICAIF 2026.",
-    links: [{ label: "arXiv:2610.26662", href: "https://arxiv.org/abs/2610.26662" }]
   }
 ];
 
-const arrowLink = "text-p-link underline-offset-4 hover:underline";
+const PAPERS = [
+  {
+    title: "AllPath: Layered Verification for a Deployed, Self-Revising LLM Trading Agent",
+    href: "https://arxiv.org/abs/2610.26662",
+    note: "AI4F workshop at ICAIF 2026. What happened when a trading agent was allowed to edit its own strategies."
+  },
+  {
+    title: "Should I Be Polite to My LLM Relevance Judge?",
+    href: "https://doi.org/10.1145/3773078.3841249",
+    note: "RecSys 2026. Tone mostly changes how strict an LLM judge is, not how well it judges."
+  },
+  {
+    title: "Large Scale Deployment of BERT Based Cross Encoder Model for Re-Ranking in Walmart Search Engine",
+    href: "https://doi.org/10.1145/3726302.3731965",
+    note: "SIGIR 2025."
+  },
+  {
+    title: "Knowledge Distillation for Enhancing Walmart E-commerce Search Relevance Using Large Language Models",
+    href: "https://arxiv.org/abs/2505.07105",
+    note: "WWW 2025."
+  }
+];
 
+const Links = ({ links }: { links: Link[] }) => (
+  <div className="links">
+    {links.map((link) => (
+      <a key={link.href} href={link.href}>
+        {link.label}
+      </a>
+    ))}
+  </div>
+);
+
+/**
+ * The whole page is here as plain HTML. `Ocean` then runs the scene on top of
+ * it and reorders what is already there; element ids are what it looks for.
+ */
 export default function PersonalHomePage() {
-  const posts = listPersonalBlogPosts().slice(0, 3);
-
+  const posts = listPersonalBlogPosts();
   return (
-    <>
-      {/* First-visit intro: a sheet over the page, hidden in the HTML. The
-          inline script reveals it before first paint when it should show. */}
-      <BuildIntro />
-      <script dangerouslySetInnerHTML={{ __html: introBootScript(BUILD_INTRO_ID) }} />
-    <main>
-      {/* Hero: the name, one line, the animation. On wide screens (lg and
-          up) the animation sits behind the text and fans out to the right;
-          on a phone it is its own band under the text. */}
-      <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 hidden lg:block">
-          <HeroAnimation />
-        </div>
-        <div className={`${WRAP} relative pb-6 pt-12 sm:pt-20 lg:min-h-[34rem] lg:pb-48`}>
-          <h1 className="font-display text-[3.4rem] font-semibold leading-[0.98] tracking-tight sm:text-8xl">
-            {PERSONAL_SITE.author}
-          </h1>
-          {/* One span per word: the intro's blocks land on them. */}
-          <p className="mt-7 font-display text-[1.55rem] leading-snug text-p-body sm:text-4xl">
-            {INTRO_BLOCKS.map((block, i) => (
-              <span key={block.id}>
-                {i > 0 && " "}
-                <span data-intro-word={block.id}>{block.label}</span>
-              </span>
-            ))}
+    <div className={`ocean ${bagel.variable} ${mona.variable}`} data-mode="open" suppressHydrationWarning>
+      <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
+      <header className="scene" id="scene">
+        <canvas className="sky" id="sky" aria-hidden="true" />
+        <h1 className="name" id="name">
+          {PERSONAL_SITE.author}
+        </h1>
+        <canvas className="water" id="water" aria-hidden="true" />
+        <div className="floats" id="floats" />
+        <div className="ask">
+          <h2>Pull up what interests you</h2>
+          <button className="go" id="go" type="button">
+            Open the site
+          </button>
+          <p id="say" aria-live="polite">
+            Each float is something I have worked on. Pull one up and watch what comes with it.
           </p>
         </div>
-        <div className="pointer-events-none h-52 lg:hidden">
-          <HeroAnimation />
-        </div>
-      </section>
-
-      <div className={WRAP}>
-        <section className="grid scroll-mt-8 gap-6 border-t border-p-rule py-14 md:grid-cols-[12rem_1fr]" id="about">
-          <Eyebrow>About</Eyebrow>
-          <div className="max-w-2xl space-y-5 font-prose text-[19px] leading-[1.7] text-p-body">
+        <div className="hello">
+          <div>
             <p>
-              I build{" "}
-              <a className={arrowLink} href="https://all-path.com">
-                AllPath
-              </a>
-              , a multi-model AI chat, and the{" "}
-              <a className={arrowLink} href="https://trading.all-path.com">
-                AllPath Trading Agent
-              </a>
-              , an open-source stock assistant you host yourself. A paper on the trading agent was accepted
-              at the AI4F workshop at ICAIF 2026.
+              I’m a machine learning engineer. I work on what search engines put first, and I build AI products of my
+              own.
             </p>
-            <p>
-              I also write about AI agents and the future of work: what changes when agents stop being tools
-              people pick up and become part of how a company is organized.
+            <p className="hint">
+              <span id="hint" aria-live="polite" />{" "}
+              <button className="back" id="back" type="button">
+                Back to the first screen
+              </button>
             </p>
           </div>
-        </section>
+          <nav aria-label="Sections">
+            <a href="#work">Work</a>
+            <a href="#projects">Projects</a>
+            <a href="#papers">Papers</a>
+            <a href="#writing">Writing</a>
+            <a href="#contact">Contact</a>
+          </nav>
+        </div>
+      </header>
 
-        <section className="grid scroll-mt-8 gap-6 border-t border-p-rule py-14 md:grid-cols-[12rem_1fr]" id="projects">
-          <Eyebrow>Projects</Eyebrow>
-          <ul className="divide-y divide-p-rule">
-            {PROJECTS.map((project) => (
-              <li key={project.name} className="grid gap-2 py-6 first:pt-0 last:pb-0 sm:grid-cols-[1fr_auto] sm:gap-8">
-                <div>
-                  <h3 className="font-display text-2xl font-semibold tracking-tight">
-                    {project.name}
-                    <span className="ml-3 align-middle font-mono text-[10px] font-normal uppercase tracking-[0.18em] text-p-muted">
-                      {project.kind}
-                    </span>
-                  </h3>
-                  <p className="mt-2 max-w-xl leading-7 text-p-body">{project.blurb}</p>
-                </div>
-                <div className="flex flex-wrap items-start gap-x-5 gap-y-1 text-[15px] sm:flex-col sm:items-end sm:pt-1.5">
-                  {project.links.map((link) => (
-                    <a key={link.href} className={arrowLink} href={link.href}>
-                      {link.label} <span aria-hidden="true">↗</span>
-                    </a>
-                  ))}
+      <main className="dive" id="dive">
+        <canvas className="swim" id="swim" aria-hidden="true" />
+        <section id="picks" aria-labelledby="picks-h">
+          <h2 id="picks-h">Start here</h2>
+          <ol className="top3" id="top3">
+            {FLOATS.map(({ id, title, text, link }, rank) => (
+              <li key={id} id={`pick-${id}`} hidden={rank > 2}>
+                <h3>{title}</h3>
+                <p>{text}</p>
+                <div className="links">
+                  {"post" in link ? (
+                    <PersonalLink {...postLink(link.post)}>{link.label}</PersonalLink>
+                  ) : (
+                    <a href={link.href}>{link.label}</a>
+                  )}
                 </div>
               </li>
             ))}
-          </ul>
+          </ol>
+          <p className="why" id="why" />
         </section>
 
-        <section className="grid scroll-mt-8 gap-6 border-t border-p-rule py-14 md:grid-cols-[12rem_1fr]" id="writing">
-          <Eyebrow>Writing</Eyebrow>
-          <div>
-            <ul className="divide-y divide-p-rule">
-              {posts.map((post) => (
-                <li key={post.slug} className="py-6 first:pt-0">
-                  <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-p-muted">
-                    <time dateTime={post.date}>{formatPostDate(post.date)}</time> · {readingMinutes(post)} min read
-                  </p>
-                  <h3 className="mt-2 font-display text-2xl font-semibold leading-tight tracking-tight">
-                    <PersonalLink className="transition-colors hover:text-p-link" {...postLink(post.slug)}>
-                      {post.title}
-                    </PersonalLink>
-                  </h3>
-                  <p className="mt-2 max-w-xl leading-7 text-p-body">{post.summary}</p>
+        <div className="groups" id="groups">
+          <section id="work" data-group="work">
+            <h2>Work</h2>
+            <ul className="jobs">
+              {JOBS.map((job) => (
+                <li key={job.where}>
+                  <p className="when">{job.when}</p>
+                  <div>
+                    <h3>{job.where}</h3>
+                    <p>{job.what}</p>
+                  </div>
                 </li>
               ))}
             </ul>
-            <p className="mt-4">
-              <PersonalLink
-                className="inline-block rounded-full bg-p-ink px-5 py-2.5 text-[15px] font-medium text-p-bg transition-opacity hover:opacity-85"
-                {...BLOG}
-              >
-                Read the blog →
-              </PersonalLink>
+          </section>
+
+          <section id="projects" data-group="project">
+            <h2>Projects</h2>
+            <div className="lead">
+              <h3>AllPath Trading Agent</h3>
+              <div>
+                <p>
+                  A stock assistant that runs on your own computer. It drafts strategies, watches your positions, and
+                  asks before it trades. Every night it reviews its own day. Open source, simulated accounts only.
+                </p>
+                <Links
+                  links={[
+                    { label: "Website", href: "https://trading.all-path.com" },
+                    { label: "Code", href: "https://github.com/dukesky/allpath-trading-agent" },
+                    { label: "Paper", href: "https://arxiv.org/abs/2610.26662" }
+                  ]}
+                />
+              </div>
+            </div>
+            <ul className="builds">
+              {BUILDS.map((build) => (
+                <li key={build.name}>
+                  <h3>{build.name}</h3>
+                  <p>{build.what}</p>
+                  <Links links={build.links} />
+                </li>
+              ))}
+            </ul>
+            <p className="also">
+              Tools I made for working with AI agents:{" "}
+              <a href="https://github.com/dukesky/allpath-relay">allpath-relay</a> hands tasks to the right agent, and{" "}
+              <a href="https://github.com/dukesky/goal-to-metrics-skill">goal-to-metrics</a> turns a vague goal into
+              something an agent can be scored on.
+            </p>
+          </section>
+
+          <section id="papers" data-group="paper">
+            <h2>Papers</h2>
+            <ul className="papers">
+              {PAPERS.map((paper) => (
+                <li key={paper.href}>
+                  <h3>
+                    <a href={paper.href}>{paper.title}</a>
+                  </h3>
+                  <p>{paper.note}</p>
+                </li>
+              ))}
+            </ul>
+            <p>
+              Earlier: two control-systems papers at ICIEA 2016, on{" "}
+              <a href="https://doi.org/10.1109/ICIEA.2016.7603913">swing control</a> and{" "}
+              <a href="https://doi.org/10.1109/ICIEA.2016.7603973">modelling</a> of a wind pendulum.
+            </p>
+          </section>
+
+          <section id="writing" data-group="essay">
+            <h2>Writing</h2>
+            <ul className="essays">
+              {posts.map((post) => (
+                <li key={post.slug}>
+                  <h3>
+                    <PersonalLink {...postLink(post.slug)}>{post.title}</PersonalLink>
+                  </h3>
+                  <p>{post.summary}</p>
+                  <p className="when">
+                    <time dateTime={post.date}>{formatPostDate(post.date)}</time>, {readingMinutes(post)} min read
+                  </p>
+                </li>
+              ))}
+            </ul>
+            <PersonalLink {...BLOG}>All posts</PersonalLink>
+          </section>
+        </div>
+      </main>
+
+      <div className="deepspace" aria-hidden="true" />
+      <footer className="floor" id="contact">
+        <canvas className="crawl" id="crawl" aria-hidden="true" />
+        <svg className="sandtop" viewBox="0 0 1200 56" preserveAspectRatio="none" aria-hidden="true">
+          <path fill="currentColor" d="M0 56V34C160 8 330 12 520 30s330 22 480 2 160-14 200-8v32z" />
+        </svg>
+        <div className="in">
+          <div>
+            <h2>It started with robots</h2>
+            <p>
+              Before search, I built machines. At Beihang University in Beijing our team made this one: a chain of
+              modules that crawls like a snake, then folds itself into something with four legs.
+            </p>
+            <p>
+              I came to Los Angeles for a master’s in electrical engineering at USC, found machine learning there, and
+              stayed with it.
             </p>
           </div>
-        </section>
-
-        <section className="grid scroll-mt-8 gap-6 border-t border-p-rule py-14 md:grid-cols-[12rem_1fr]" id="elsewhere">
-          <Eyebrow>Elsewhere</Eyebrow>
-          <ul className="flex flex-wrap gap-x-8 gap-y-3 font-display text-2xl">
-            {ELSEWHERE.map((item) => (
-              <li key={item.label}>
-                <a className="underline decoration-p-rule underline-offset-[6px] transition-colors hover:decoration-p-link" href={item.href} rel="me noopener">
-                  {item.label} <span aria-hidden="true" className="text-p-muted">↗</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <p className="mt-2 text-right">
-          <RebuildLink className="font-mono text-[11px] uppercase tracking-[0.18em] text-p-muted transition-colors hover:text-p-ink" />
-        </p>
-      </div>
-    </main>
-    </>
+          <Image
+            src={robot}
+            alt="The modular snake robot standing on rocks: black joints, orange wiring and two dome-shaped heads"
+            unoptimized
+          />
+        </div>
+        <div className="reach">
+          {ELSEWHERE.map((item) => (
+            <a key={item.label} href={item.href} rel="me noopener">
+              {item.label}
+            </a>
+          ))}
+          <button className="go again" id="again" type="button">
+            Pull up something else
+          </button>
+        </div>
+      </footer>
+      <Ocean />
+    </div>
   );
 }
