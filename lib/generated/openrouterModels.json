@@ -1,8 +1,15 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-12-25T07:07:00.763Z",
+  "generatedAt": "2026-12-25T15:08:18.988Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
+    {
+      "id": "moonshotai/kimi-k3.2-flash",
+      "label": "MoonshotAI: Kimi K3.2 Flash",
+      "price": "$",
+      "created": 1798207066,
+      "variantCount": 1
+    },
     {
       "id": "tencent/hy4.1-flash",
       "label": "Tencent: Hy4.1 flash",
