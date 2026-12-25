@@ -137,6 +137,12 @@ the page is read on any other host. Links from product pages point at `https://t
 - This blog is separate from the Trading Agent product blog (`lib/tradingBlog.ts`, `app/trading/blog/`).
 - Public repo: no email address or private details on these pages; bio facts only as confirmed by Tian.
 
+## Petting Page (/pet)
+
+`public/pet/` is a built static page (one HTML file plus one picture pack per animal, named by content hash), served at
+`/pet` by a rewrite in `next.config.ts`. It is `noindex` and not in the sitemap or the menus while it is on trial.
+Don't edit the built files by hand. When a pack changes, delete the old one.
+
 ## Env Vars (`.env.local`)
 
 ```
