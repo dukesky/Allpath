@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>摸摸猫</title>
+<meta name="description" content="摸一摸嘟嘟、Ollie 和 Toffee：两只猫一只狗，会享受，也会不耐烦。">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://all-path.com/pet">
+<link rel="icon" href="/icon.png">
+<style>
+:root{--wall:#efe1d2;--ink:#2b211b;--soft:#8b7460}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--wall);color:var(--ink);overscroll-behavior:none;
+ font-family:"Songti SC","Noto Serif SC","Source Han Serif SC",serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#stage{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:none;display:block}
+#hand,#shade{position:fixed;left:0;top:0;pointer-events:none;will-change:transform;opacity:0;transition:opacity .2s;transform-origin:60.3% 26.8%}
+#shade{filter:brightness(0) sepia(1) blur(7px);-webkit-mask-image:linear-gradient(#000 58%,#0000 80%);mask-image:linear-gradient(#000 58%,#0000 80%)}
+header{position:fixed;left:0;right:0;top:0;padding:max(18px,env(safe-area-inset-top)) 22px 0;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+h1{font-size:26px;font-weight:700;letter-spacing:.12em}
+button{pointer-events:auto;font:500 14px/1 -apple-system,"PingFang SC",sans-serif;color:var(--ink);background:none;border:0;padding:14px 4px;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#0003}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
+footer{position:fixed;left:0;right:0;bottom:max(20px,env(safe-area-inset-bottom));text-align:center;pointer-events:none}
+#say{font-size:clamp(18px,2.4vh,23px);min-height:1.6em;transition:opacity .25s}
+#wave{width:min(300px,70vw);height:34px;display:block;margin:2px auto 0}
+nav{display:flex;gap:18px}
+#who3{display:flex;gap:18px}#who3 button{font:400 20px/1 "Songti SC","Noto Serif SC",serif;color:#75604d;text-decoration:none;padding:12px 0}
+#who3 button[aria-pressed=true]{color:var(--ink);font-weight:700;border-bottom:2px solid var(--ink)}
+@media(max-width:420px){#who3{gap:14px}#who3 button{font-size:18px}nav{gap:12px}}
+#fix{margin-top:2px}
+#meow{position:fixed;left:0;top:0;font-size:22px;opacity:0;pointer-events:none;white-space:nowrap}
+#ask{position:fixed;left:0;right:0;bottom:0;height:236px;padding:6px 20px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center}
+#ask[hidden]{display:none}
+#ask .n{font:400 13px/1.4 -apple-system,"PingFang SC",sans-serif;color:#75604d}
+#ask h2{font-size:22px;line-height:1.45;margin:2px 0 12px;text-wrap:balance}
+#ask .o{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:640px}
+#ask .o button,#ask .go{text-decoration:none;font-size:16px;min-height:48px;padding:0 20px;border-radius:24px;background:#fffaf2;box-shadow:0 1px 0 #d9c3a5,0 0 0 1px #dcc7aa}
+#ask .o button:hover{background:#fff}
+#ask .o button[aria-pressed=true],#ask .go{background:var(--ink);color:#fff7ea;box-shadow:none}
+#ask .b{display:flex;gap:24px;margin-top:auto}
+#ask .t{font:400 14px/1.6 -apple-system,"PingFang SC",sans-serif;color:#66513f;max-width:34em;margin-bottom:12px}
+body.asking footer{visibility:hidden}
+@media(min-width:760px){#fix{position:fixed;right:22px;bottom:18px;margin:0}}
+@media(max-width:400px){#ask .o{gap:8px}#ask .o button{padding:0 15px}}
+#err{position:fixed;inset:0;display:none;place-items:center;padding:30px;text-align:center;font-size:18px}
+</style></head><body>
+<canvas id="stage" role="img" aria-label="猫"></canvas>
+<img id="shade" alt=""><img id="hand" alt="">
+<header><div id="who3" role="group" aria-label="选一只"></div><nav><button id="who">性格</button><button id="snd" aria-pressed="true">声音：开</button></nav></header>
+<footer><p id="say" aria-live="polite"></p><canvas id="wave" aria-hidden="true"></canvas><button id="fix">它不会这样</button></footer>
+<div id="meow" aria-hidden="true"></div>
+<section id="ask" aria-label="性格选择" hidden></section>
+<div id="err"></div>
+<script>
+let EMB;
+const RIGS={"dudu": {"lap": {"n": 14, "w": 412, "h": 352, "box": [0.18359375, 0.12760416666666666, 0.4755859375, 0.2721354166666667]}, "act": {"n": 38, "top": 31, "w": 600, "h": 884, "mw": 150, "mh": 221, "box": [0.107421875, 0.06510416666666667, 0.892578125, 0.8736979166666666]}, "hit": null, "sh": 0.4583333333333333, "furL": 0.0105, "furK": 1.35, "face": [0.418, 0.262], "tail": {"box": [0.636, 0.5733333333333334, 0.36, 0.3466666666666667], "root": [0.672, 0.796], "len": 0.17}, "bg": [0.96611, 0.89186, 0.82916, -0.07898, -0.09596, -0.11173, -0.08329, -0.10564, -0.11871, 0.03732, 0.05049, 0.06223, 0.06436, 0.13551, 0.11097, 0.05409, 0.0601, 0.06816, -0.08753, -0.19546, -0.10367, 0.07715, 0.12833, 0.06937], "clip": {"n": 56, "top": 43, "nl": 12, "w": 412, "h": 952, "mw": 103, "mh": 238, "box": [0.1748046875, 0.06315104166666667, 0.5615234375, 0.86328125]}, "st": ["bliss", "chin", "away", "cross", "earL", "earR", "ears"], "fw": 128, "fh": 192, "vb": [0.14, 0.98, 0.055, 0.925], "hc": [0.418, 0.2307], "mw": [0.6, 0.1467], "head": [0.418, 0.3333, 0, 0], "neck": [0.335, 0.43, 0.3, 0.42], "chest": [0.416, 0.5067, 0.19, 0.1467], "tl4": [0.66, 0.7267, 0.95, 0.8], "eye0": [0.348, 0.228, 0.03, 0.0173], "ear0": [0.304, 0.1707, 0.26, 0.0827], "eye1": [0.488, 0.2333, 0.03, 0.0173], "ear1": [0.544, 0.1733, 0.59, 0.0933]}, "ollie": {"lap": {"n": 14, "w": 468, "h": 388, "box": [0.18359375, 0.14908854166666666, 0.5400390625, 0.2975260416666667]}, "act": {"n": 28, "top": 27, "w": 348, "h": 740, "mw": 87, "mh": 185, "box": [0.5234375, 0.234375, 0.4765625, 0.669921875]}, "hit": {"n": 18, "w": 612, "h": 844, "mw": 153, "mh": 211, "box": [0.0, 0.0, 0.99609375, 0.9192708333333334]}, "sh": 0.5104166666666666, "furL": 0.0155, "furK": 0.7, "face": [0.452, 0.3], "bg": [0.94012, 0.85699, 0.79559, -0.00326, -0.00944, -0.02833, 0.00034, -0.0506, -0.13279, -0.01784, -0.01188, 0.00836, 0.15297, 0.49369, 0.98198, 0.03188, 0.03062, 0.02853, -0.49579, -1.11203, -1.94999, 0.31793, 0.64808, 1.08629], "clip": {"n": 56, "top": 43, "nl": 12, "w": 484, "h": 884, "mw": 121, "mh": 221, "box": [0.1767578125, 0.09505208333333333, 0.6572265625, 0.8020833333333334]}, "st": ["bliss", "chin", "away", "cross", "earL", "earR", "ears"], "fw": 128, "fh": 192, "vb": [0.09, 0.99, 0.085, 0.9], "hc": [0.452, 0.276], "mw": [0.66, 0.1733], "head": [0.452, 0.3933, 0, 0], "neck": [0.385, 0.48, 0.3, 0.42], "chest": [0.45, 0.5867, 0.26, 0.16], "tl4": [0.58, 0.6667, 0.96, 0.7867], "eye0": [0.384, 0.276, 0.032, 0.0173], "ear0": [0.324, 0.2, 0.272, 0.1173], "eye1": [0.52, 0.276, 0.032, 0.0173], "ear1": [0.584, 0.2, 0.636, 0.1173], "walk": {"n": 84, "turn": 62, "key": [0, 3, 6, 10, 14, 18, 19, 23, 28, 32, 38, 43, 49, 55, 61], "t": [0, 0.12, 0.24, 0.4, 0.56, 0.72, 0.9, 1.05, 1.24, 1.4, 1.66, 1.88, 2.14, 2.4, 2.66], "loop": 22, "w": 864, "h": 584, "box": [-0.7898173030809827, 0.11357421874999996, 1.7020507812499999, 0.7665364583333333], "step": 1.05125, "floor": 0.8678385416666666}}, "toffee": {"lap": {"n": 27, "w": 320, "h": 264, "box": [0.359375, 0.2955729166666667, 0.3125, 0.17317708333333334]}, "act": {"n": 34, "top": 33, "w": 432, "h": 948, "mw": 108, "mh": 237, "box": [0.1337890625, 0.0013020833333333333, 0.6826171875, 0.9986979166666666]}, "hit": null, "sh": 0.4791666666666667, "furL": 0.0145, "furK": 0.95, "face": [0.5, 0.2], "mouth": [0.514, 0.3], "tong": [0.514, 0.3, 0.068, 0.06], "tail": {"box": [0.65, 0.6213333333333333, 0.346, 0.28], "root": [0.692, 0.8373333333333334]}, "bg": [0.9689, 0.90794, 0.8611, -0.0318, -0.04458, -0.0566, -0.06428, -0.10169, -0.1407, 0.01127, 0.01991, 0.02601, 0.12962, 0.30768, 0.50819, 0.00506, 0.00723, 0.01331, -0.20923, -0.54762, -0.93838, 0.13477, 0.3305, 0.55961], "clip": {"n": 40, "top": 39, "nl": 0, "w": 404, "h": 804, "mw": 101, "mh": 201, "box": [0.392578125, 0.3763020833333333, 0.4384765625, 0.583984375]}, "st": ["bliss", "chin", "away", "pant", "lick", "lookL", "lookR", "lapB", "bark"], "fw": 128, "fh": 192, "vb": [0.12, 0.97, 0.02, 0.95], "hc": [0.494, 0.1593], "mw": [0.73, 0.1067], "head": [0.494, 0.3667, 0, 0], "neck": [0.355, 0.45, 0.33, 0.42], "chest": [0.48, 0.5333, 0.22, 0.16], "tl4": [0.69, 0.7067, 0.94, 0.7867], "eye0": [0.428, 0.1627, 0.03, 0.016], "ear0": [0.3, 0.1733, 0.31, 0.3533], "eye1": [0.566, 0.156, 0.03, 0.016], "ear1": [0.684, 0.1667, 0.68, 0.344]}};
+const PETS={dudu:{id:'dudu',name:'嘟嘟',look:'奶牛猫'},
+ollie:{id:'ollie',name:'Ollie',look:'灰白长毛猫',words:{'摸到尾巴根，尾巴翘起来了':'摸到屁股，尾巴尖动了动'}},
+toffee:{id:'toffee',name:'Toffee',look:'Golden Doodle',dog:true,mute:true,base:{bellyHold:1e9,tire:.04,seek:1,lean:1.8,upset:'ignore',away:3,hype:1.3,beg:'paw',likes:{head:1.2,chin:1.2,chest:1.1,back:1,rump:1,belly:1.4}},
+ words:{'尾巴在甩，{n}快烦了':'{n}有点累了','顺着后背往下摸':'试试牵它的爪子','不许摸肚子！':'{n}不想被摸肚子','毛摸逆了，要顺着往下摸':'卷毛揉一揉'},
+ opt:{fave:{rump:null,back:['身子侧面','喜欢被搂着摸'],chest:['胸口','胸口爱好者']}},voice:[['汪','呜～','哼哼'],['汪？','汪！','呜？']]}};
+const PET=PETS[location.hash.slice(1)]||PETS.dudu,RIG=RIGS[PET.id],DOG=!!PET.dog,HC=RIG.hc,MW=RIG.mw,ST=RIG.st;
+// What the cat does with nobody's answers: any question left unanswered keeps these numbers.
+const BASE={bellyHold:.6,likes:{head:1,chin:1.35,chest:.45,back:1,rump:1.25,belly:.8},fave:'',tire:1,upset:'',joy:1,away:8,forgive:1,lean:1,seek:0,gap:1.6,quiet:false,meow:0};
+const only=z=>({fave:z,likes:{head:.6,chin:.8,chest:.3,back:.6,rump:.75,belly:.5,[z]:2.7}});
+const QS=[
+ {k:'belly',short:'摸肚子',q:'摸它肚子，会怎样？',o:[['free','随便摸',{bellyHold:1e9},'肚子随便摸'],['wait','忍一会儿',{bellyHold:2.4},'肚子限时开放'],['now','马上翻脸',{bellyHold:.12},'肚子禁区']]},
+ {k:'fave',short:'最喜欢哪里',q:'它最喜欢被摸哪里？',o:[['head','头',only('head'),'摸头爱好者'],['chin','下巴',only('chin'),'下巴爱好者'],['back','后背',only('back'),'后背爱好者'],['rump','尾巴根',only('rump'),'尾巴根爱好者']]},
+ {k:'stamina',short:'能摸多久',q:'一次能摸多久？',o:[['endless','摸不够',{tire:.12},'怎么摸都不够'],['mood','看心情',{tire:1.6},'摸多久看心情'],['short','几下就烦',{tire:7},'摸几下就烦']]},
+ {k:'upset',short:'不高兴时',q:'不高兴的时候，它会？',o:[['tail','甩尾巴',{upset:'tail'},'生气就甩尾巴'],['hiss','哈气',{upset:'hiss'},'生气就哈气'],['ignore','扭头不理',{upset:'ignore'},'生气就扭头']]},
+ {k:'cling',short:'黏不黏人',q:'平时黏人吗？',o:[['clingy','黏人',{joy:1.5,away:3.5,forgive:2.5,lean:2.4,seek:1},'黏人'],['mood','看心情',{seek:0},'随性'],['aloof','高冷',{joy:.6,away:13,forgive:.45,lean:-.9,seek:-1},'高冷']]},
+ {k:'talk',short:'话多不多',q:'话多吗？',o:[['chatty','话痨',{gap:.9,meow:3.2},'话痨'],['some','偶尔',{meow:11},'偶尔喵一声'],['quiet','很安静',{quiet:true},'安静']]}];
+Object.assign(BASE,PET.base);if(PET.opt)for(const q of QS){const o=PET.opt[q.k];if(!o)continue;for(const id in o){const i=q.o.findIndex(a=>a[0]===id);if(!o[id])q.o.splice(i,1);else if(i<0)q.o.push([id,o[id][0],only(id),o[id][1]]);else{q.o[i][1]=o[id][0];q.o[i][3]=o[id][1]}}}
+if(DOG){const w=(k,q,short,o)=>Object.assign(QS.find(a=>a.k===k),{q,short,o});
+w('belly','摸它肚子，会怎样？','摸肚子',[['free','随便摸',{bellyHold:1e9},'肚子随便摸'],['wait','一会儿就跑',{bellyHold:2.4},'肚子限时开放'],['now','不给摸',{bellyHold:.12},'肚子禁区']]);
+w('stamina','精力有多旺盛？','精力',[['endless','停不下来',{hype:1.7},'永远停不下来'],['mood','一般活泼',{hype:1.3},'活泼'],['short','比较稳重',{hype:.75},'稳重']]);
+w('upset','你不摸了，它会？','停手之后',[['paw','用爪子扒你',{beg:'paw'},'不摸就扒拉你'],['bark','冲你汪汪',{beg:'bark'},'不摸就汪汪'],['wait','歪头等着',{beg:'wait'},'乖乖等你继续']]);
+w('cling','见到你有多热情？','热情',[['clingy','疯狂舔你',{joy:1.6,lap:1.6},'见面先舔一遍'],['mood','摇尾巴凑过来',{joy:1.2},'热情'],['aloof','有点害羞',{joy:.8,hype:.7},'有点害羞']]);
+w('talk','爱叫吗？','爱不爱叫',[['chatty','爱叫',{gap:.9,meow:6},'爱叫'],['some','偶尔',{},'偶尔汪一声'],['quiet','很安静',{quiet:true},'安静']])}
+const KEY='petpet:'+PET.id;let saved={traits:{},done:false};try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.traits)saved=s}catch(e){}
+const pick=k=>{const q=QS.find(q=>q.k===k);return q.o.find(o=>o[0]===saved.traits[k])};
+let TR=BASE;const applyTraits=()=>{TR=QS.reduce((a,q)=>Object.assign(a,(pick(q.k)||[])[2]),{...BASE})};applyTraits();
+const store=()=>{applyTraits();try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}};
+const $=s=>document.querySelector(s),AR=1024/1536,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t;
+const VS=`#version 300 es
+in vec2 p;out vec2 s;void main(){s=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0,1);}`;
+const FS3=`#version 300 es
+precision highp float;precision highp sampler2DArray;in vec2 s;out vec4 o;const int NS=${ST.length};
+uniform vec4 view,eye0,eye1,ear0,ear1,head,neck,chest,tl4,tbox,tong;uniform vec3 bg[8];uniform vec4 cbox,mbox,abox,hbox;uniform vec2 troot,face;
+uniform float lift,cf,cf2,cf3,lapf;uniform float t,amp,ang,breath,press,lid,earL,earR,sh,sway,hop,hips,tongue,furL,wag,wtip,tm,empty;uniform float w[NS],a[NS];uniform vec2 nudge,hand,jit,gaze;
+uniform sampler2D plate,reg,field,strand,tail;uniform sampler2DArray SA,FA,CA,CM,LA,AA,AM,HA,HM;const int LI=${DOG?ST.indexOf('lapB'):ST.indexOf('cross')},EI=${ST.indexOf('earL')};const float CN=${RIG.clip.n}.,HN=${RIG.hit?RIG.hit.n:1}.,AN=${RIG.act?RIG.act.n:1}.,LN=${RIG.lap?RIG.lap.n:1}.;float cM;
+const float AR=${AR.toFixed(5)};
+vec2 iso(vec2 p){return vec2(p.x*AR,p.y);}
+mat2 rot(float r){return mat2(cos(r),sin(r),-sin(r),cos(r));}
+vec2 earWarp(vec2 v,vec4 e,float r){vec2 q=iso(v-e.xy),x=iso(e.zw-e.xy);float L=length(x);x/=L;float al=dot(q,x)/L,pe=dot(q,vec2(-x.y,x.x))/L;
+ float k=smoothstep(-.1,.8,al)*(1.-smoothstep(1.3,1.9,al))*exp(-pe*pe*1.8);q=rot(r*k)*q;return e.xy+vec2(q.x/AR,q.y);}
+float lids(vec2 v,vec4 e,float k,out float E){vec2 d=(v-e.xy)/e.zw;E=1.-smoothstep(1.15,1.45,length(d));float ln=.10+.40*(1.-min(d.x*d.x,1.)),U=mix(-1.5,ln,k),D=mix(1.5,ln,k*k);
+ return max(1.-smoothstep(U-.12,U+.05,d.y),smoothstep(D-.05,D+.12,d.y));}
+vec2 H(vec2 p){vec2 r=vec2(0);for(int i=0;i<NS;i++)if(w[i]>.001)r+=w[i]*texture(FA,vec3(p,i)).rg;return r;}
+// the picture underneath: the photo, or the drawn film frame of the paw while it is up
+vec4 fr(sampler2DArray T,sampler2DArray Q,vec4 bx,float f,float n,vec2 q){vec2 z=(q-bx.xy)/bx.zw;if(f<.01||z.x<=0.||z.x>=1.||z.y<=0.||z.y>=1.)return vec4(0);float i=floor(f),k=smoothstep(.25,.75,f-i),j=min(i+1.,n-1.);
+ float e=smoothstep(0.,.02,min(min(z.x,1.-z.x),min(z.y,1.-z.y)));return vec4(mix(textureLod(T,vec3(z,i),0.).rgb,textureLod(T,vec3(z,j),0.).rgb,k),e*max(textureLod(Q,vec3(z,i),0.).r,textureLod(Q,vec3(z,j),0.).r));}
+vec4 ov(vec4 c,vec4 d){float a=max(c.a,d.a);return vec4(mix(c.rgb,d.rgb,a>0.?d.a/max(d.a+c.a*(1.-d.a),1e-4):0.),a);}
+vec4 clipAt(vec2 q){vec4 c=fr(AA,AM,abox,cf2,AN,q);if(cf>.01)c=ov(c,fr(CA,CM,cbox,cf,CN,q));if(cf3>.01)c=ov(c,fr(HA,HM,hbox,cf3,HN,q));return c;}
+vec3 P(vec2 q){vec4 c=clipAt(q);return mix(textureLod(plate,q,max(0.,log2(view.w/tm*1536.)-.25)).rgb,c.rgb,c.a);}
+vec3 S(vec2 q,int i){float k=smoothstep(sh-.07,sh-.012,q.y);vec4 l=clipAt(q);if(EI>=0&&cf3<.01)l.a*=max(smoothstep(neck.x,neck.y,q.y),smoothstep(.70,.74,q.x));vec3 p=P(q);vec3 r=k>=1.?p:mix(textureLod(SA,vec3(q.x,min(q.y/sh,.997),i),max(0.,log2(view.w/tm*1536.))).rgb,p,max(k,l.a));
+ if(i==LI&&mbox.z>0.){vec2 z=(q-mbox.xy)/mbox.zw;if(z.x>0.&&z.x<1.&&z.y>0.&&z.y<1.){float e=smoothstep(0.,.07,min(min(z.x,1.-z.x),min(z.y,1.-z.y))),n=floor(lapf);
+  r=mix(r,mix(textureLod(LA,vec3(z,n),0.).rgb,textureLod(LA,vec3(z,mod(n+1.,LN)),0.).rgb,smoothstep(.2,.8,lapf-n)),e);}}return r;}
+void main(){
+ vec2 u0=view.xy+s*view.zw,u=u0,cu=clamp(u,0.,1.);
+ float inn=smoothstep(0.,.09,u.x)*smoothstep(0.,.05,u.y)*smoothstep(1.,.955,u.x)*smoothstep(1.,.95,u.y);
+ // ---- fur. skin moves a little as one piece; on top of it every lock and every hair is combed by its own amount
+ vec4 D=texture(field,cu);float M=texture(reg,cu).g*inn,fu=smoothstep(.12,.6,M);vec2 st=texture(strand,cu).gr-.5;
+ vec2 fd=iso(u-face);float ff=1.-.8*exp(-dot(fd,fd)/.0032);if(tong.w>0.)ff*=smoothstep(.95,1.7,length((u-tong.xy-vec2(0.,.03))/tong.zw));vec2 cb=D.ba*ff;float cl=length(cb);
+ float own=.55+.95*st.g+.70*st.r;vec2 move=D.rg*(1.+.5*st.g)+cb*furL*own*fu;u-=vec2(move.x/AR,move.y)*inn;u+=jit*inn;
+ // ---- body: breathing, weight shifting from side to side, hips
+ float up=smoothstep(.90,.35,u.y);u.x-=(sway*up+hips*exp(-pow((u.y-.70)/.16,2.)))*inn;u.y+=hop*up*inn;
+ float br=exp(-pow((u.x-chest.x)/chest.z,2.)-pow((u.y-chest.y)/chest.w,2.))*inn;u.x-=(u.x-chest.x)*br*breath*.020;u.y+=br*breath*.0024;
+ vec2 vt=u;if(EI>=0)vt+=vec2(move.x/AR,move.y)*inn*smoothstep(.04,.14,abs(wag)+abs(wtip));
+ {float k=smoothstep(tl4.x,tl4.z,u.x)*smoothstep(tl4.y,tl4.w,u.y)*inn;u.y+=k*k*amp*sin(t-u.x*5.);u.x+=k*k*amp*.5*sin(t*.7+1.);}
+ float hw=(1.-smoothstep(neck.x,neck.y,u.y))*(1.-smoothstep(neck.z,neck.w,abs(u.x-head.x)));
+ vec2 r=rot(-ang*hw)*iso(u-head.xy);vec2 v=head.xy+vec2(r.x/AR,r.y)-nudge*hw;
+ v=earWarp(v,ear0,earL);v=earWarp(v,ear1,-earR);
+ vec2 b=v-H(v);for(int j=0;j<3;j++)b=mix(b,v-H(b),.75);b=v-H(b);vec2 all_=H(b);
+ float A=0.;for(int i=0;i<NS;i++)A+=a[i];
+ vec2 pb=b;if(tong.w>0.){vec2 d=(b-tong.xy)/tong.zw;pb.y-=max(0.,b.y-tong.y+tong.w*.6)*tongue*(1.-smoothstep(.6,1.25,length(d)));}
+ vec2 g0=(b-eye0.xy)/eye0.zw,g1=(b-eye1.xy)/eye1.zw,gb=pb-gaze*(exp(-dot(g0,g0)*2.2)+exp(-dot(g1,g1)*2.2));
+ vec3 c=max(0.,1.-A)*P(gb);
+ for(int i=0;i<NS;i++)if(a[i]>.002){vec2 oth=all_-w[i]*texture(FA,vec3(b,i)).rg,x=v-oth,q=x-(1.-w[i])*texture(FA,vec3(x,i)).ba;
+  for(int j=0;j<5;j++)q=mix(q,x-(1.-w[i])*texture(FA,vec3(q,i)).ba,.75);c+=a[i]*S(q,i);}
+ if(lid>.003){float E0,E1,k0=lids(b,eye0,lid,E0),k1=lids(b,eye1,lid,E1);float E=max(E0,E1),k=E0>E1?k0:k1;
+  vec3 open_=P(gb),shut=S(b,0);float oe=0.;if(EI>=0)for(int i=EI;i<EI+3;i++)oe+=a[i];float only=1.-clamp(A-a[0]-oe,0.,1.);c=mix(c,mix(open_,shut,k),E*only);}
+ // ---- a wagging tail: its own layer, bending more towards the tip, behind the hind leg
+ float ld=max(0.,log2(view.w/tm*float(textureSize(tail,0).y)/max(tbox.w,.01))-.3);
+ if(tbox.z>0.){vec2 q=(vt-tbox.xy)/tbox.zw;if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){float e=smoothstep(0.,.05,q.x)*smoothstep(1.,.95,q.x)*smoothstep(0.,.05,q.y)*smoothstep(1.,.95,q.y);
+  float qx=clamp(q.x,.004,.996)/3.;vec4 nt=vec4(textureLod(tail,vec2(qx,q.y),ld).rgb,textureLod(tail,vec2(1./3.+qx,q.y),ld).r);vec2 p=iso(vt-troot);float rr=length(p),th=wag*smoothstep(.0,.17,rr)+wtip*smoothstep(.07,.18,rr);p=rot(-th)*p;vec2 z=(troot+vec2(p.x/AR,p.y)-tbox.xy)/tbox.zw;
+  vec4 T=z.x>.004&&z.x<.996&&z.y>0.&&z.y<1.?textureLod(tail,vec2((2.+z.x)/3.,z.y),ld):vec4(0);vec3 k=nt.rgb;k*=1.-.13*textureLod(tail,vec2((2.+clamp(z.x,.03,.97))/3.,clamp(z.y-.055,0.,1.)),4.5).a*smoothstep(.62,.80,q.y)*(1.-nt.a);
+  k=mix(k*(1.-T.a)+T.rgb,nt.rgb,nt.a);k=mix(k,c,smoothstep(.35,.9,clipAt(vt).a));c=mix(c,k,e);}}
+ // ---- light on combed fur: hairs that lean towards the window shine, hairs that lean away go dark, and ruffled locks part
+ // where an ear or the tail has moved away there is only wall, and a wall has no fur to shine
+ {bool tb=tbox.z>0.&&all(greaterThan(u0,tbox.xy))&&all(lessThan(u0,tbox.xy+tbox.zw));bool ab=cf2>.01&&all(greaterThan(u0,abox.xy))&&all(lessThan(u0,abox.xy+abox.zw));if(tb||ab||(EI>=0&&u0.y<eye0.y)){vec2 z=u0;float y2=z.y*z.y;vec3 wl=bg[0]+bg[1]*z.x+bg[2]*z.y+bg[3]*z.x*z.x+bg[4]*y2+bg[5]*z.x*z.y+bg[6]*y2*z.y+bg[7]*y2*y2;float fw=smoothstep(.09,.24,distance(c,wl));fu*=fw;M*=fw;}}
+ float lean=dot(cb,vec2(-.45,-.9)),lum=dot(c,vec3(.3,.6,.1));
+ float dk=fu*(lean*.07+min(cl,1.)*(st.r*.20+st.g*.17));c*=dk<0.?pow(vec3(1.+dk),vec3(.75,1.05,1.35)):vec3(1.+dk*.8);c+=fu*max(lean,0.)*max(st.r+.1,0.)*.06*vec3(1.,.95,.86);c=max(c,0.);
+ if(inn<1.){float od=1.-inn;vec2 z=clamp(u0,vec2(-.15,0.),vec2(1.15,1.));float y2=z.y*z.y;c=mix(c,bg[0]+bg[1]*z.x+bg[2]*z.y+bg[3]*z.x*z.x+bg[4]*y2+bg[5]*z.x*z.y+bg[6]*y2*z.y+bg[7]*y2*y2,od);}
+ if(empty>.002){vec2 z=clamp(u0,vec2(-.15,0.),vec2(1.15,1.));float y2=z.y*z.y;c=mix(c,bg[0]+bg[1]*z.x+bg[2]*z.y+bg[3]*z.x*z.x+bg[4]*y2+bg[5]*z.x*z.y+bg[6]*y2*z.y+bg[7]*y2*y2,empty);}
+ vec2 hd=vec2((s.x-hand.x)*view.z*AR,(s.y-hand.y)*view.w);
+ float sd=exp(-dot(hd-vec2(.004,.010),hd-vec2(.004,.010))/.0011);c*=1.-sd*press*M*(1.-empty)*vec3(.08,.105,.13)*(1.+1.6*st.g);
+ c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/200.;o=vec4(c,1);}`;
+const cv=$('#stage'),gl=cv.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'});
+const fail=m=>{const e=$('#err');e.style.display='grid';e.textContent=m;$('#say').textContent=''};
+if(!gl)fail('这个浏览器打不开这个页面，请换新版 Safari 或 Chrome 试试。');else boot().catch(e=>{console.error(e);fail('它没加载出来，请刷新再试一次。')});
+
+async function boot(){
+const load=src=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>j(new Error('image'));i.src=src});
+$('#say').textContent=PET.name+'正在过来…';EMB=await(await fetch({"dudu": "/pet/pack/dudu-c2d65342.json", "ollie": "/pet/pack/ollie-493df03b.json", "toffee": "/pet/pack/toffee-6f6f674e.json"}[PET.id])).json();const im={};[im.plate,im.regions,im.hand,im.strand,im.tail,...im.st]=await Promise.all([PET.id+'_base.webp',PET.id+'_reg.png','hand.webp',PET.id+'_strand.webp',PET.id+'_tail.webp',...ST.map(k=>PET.id+'_'+k+'.webp')].map(n=>EMB[n]?load(EMB[n]):null));
+const FL=new Float32Array(await(async()=>{const r=await fetch(EMB[PET.id+'_flow.gz']);const b=new Int16Array(await new Response((await r.blob()).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());return Float32Array.from(b,x=>x/32000).buffer})());
+const rc=document.createElement('canvas');rc.width=336;rc.height=450;const r2=rc.getContext('2d',{willReadFrequently:true});r2.drawImage(im.regions,0,0);const RD=r2.getImageData(0,0,336,450).data;
+const regionAt=(x,y)=>{if(x<0||y<0||x>=1||y>=1)return 0;return Math.round(RD[((y*450|0)*336+(x*336|0))*4]/20)};
+const sh=(ty,s)=>{const o=gl.createShader(ty);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
+const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS3));gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(P));gl.useProgram(P);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const pl=gl.getAttribLocation(P,'p');gl.enableVertexAttribArray(pl);gl.vertexAttribPointer(pl,2,gl.FLOAT,false,0,0);
+const U=n=>gl.getUniformLocation(P,n),u={};['view','t','amp','ang','breath','press','nudge','hand','jit','gaze','lid','earL','earR','w','a','eye0','eye1','ear0','ear1','head','neck','chest','tl4','lift','cbox','mbox','abox','hbox','cf','cf2','cf3','lapf','sh','sway','hop','hips','tongue','furL','wag','wtip','tm','empty','tbox','tong','troot','face'].forEach(n=>u[n]=U(n));
+const par=()=>{gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)};
+const tex=(i,img,mip)=>{gl.activeTexture(gl.TEXTURE0+i);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);if(img)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB8,gl.RGB,gl.UNSIGNED_BYTE,img);par();gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)};
+const FW=RIG.fw,FH=RIG.fh;
+{const mip=(i,img)=>{tex(i,img);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)};
+ mip(0,im.plate);gl.uniform1i(U('plate'),0);tex(1,im.regions);gl.uniform1i(U('reg'),1);mip(4,im.strand);gl.uniform1i(U('strand'),4);
+ const arr=(i,fill,f)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D_ARRAY,gl.createTexture());fill();const Q=gl.TEXTURE_2D_ARRAY;gl.texParameteri(Q,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(Q,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(Q,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(Q,gl.TEXTURE_MIN_FILTER,f)};
+ const n=ST.length,iw=im.st[0].width,ih=im.st[0].height;arr(2,()=>{gl.texStorage3D(gl.TEXTURE_2D_ARRAY,6,gl.RGBA8,iw,ih,n);im.st.forEach((e,k)=>gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,k,iw,ih,1,gl.RGBA,gl.UNSIGNED_BYTE,e));gl.generateMipmap(gl.TEXTURE_2D_ARRAY)},gl.LINEAR_MIPMAP_LINEAR);gl.uniform1i(U('SA'),2);
+ arr(3,()=>gl.texImage3D(gl.TEXTURE_2D_ARRAY,0,gl.RGBA16F,FW,FH,n,0,gl.RGBA,gl.FLOAT,FL),gl.LINEAR);gl.uniform1i(U('FA'),3);
+ const pm=(i,img)=>{tex(i);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false)};
+ const lay=(i,L,R)=>{arr(i,()=>{gl.texStorage3D(gl.TEXTURE_2D_ARRAY,1,gl.RGBA8,R.w,R.h,L.length);L.forEach((e,k)=>gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,k,R.w,R.h,1,gl.RGBA,gl.UNSIGNED_BYTE,e))},gl.LINEAR)};
+ const C_=RIG.clip,all=await Promise.all([...Array(C_.n).keys()].map(i=>load(EMB[PET.id+'_clip'+String(i).padStart(2,'0')+'.webp'])));lay(5,all,C_);gl.uniform1i(U('CA'),5);gl.uniform4f(u.cbox,...C_.box);
+ {const r=await fetch(EMB[PET.id+'_clipmask.gz']),b=new Uint8Array(await new Response((await r.blob()).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);arr(7,()=>gl.texImage3D(gl.TEXTURE_2D_ARRAY,0,gl.R8,C_.mw,C_.mh,C_.n,0,gl.RED,gl.UNSIGNED_BYTE,b),gl.LINEAR);gl.uniform1i(U('CM'),7);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4)}
+ for(const[key,nm,bx,ua,um,ia,im_]of[['act','act',u.abox,'AA','AM',9,11],['hit','hit',u.hbox,'HA','HM',12,13]]){const C2=RIG[key];if(C2){const al2=await Promise.all([...Array(C2.n).keys()].map(i=>load(EMB[PET.id+'_'+nm+String(i).padStart(2,'0')+'.webp'])));lay(ia,al2,C2);gl.uniform4f(bx,...C2.box);const r=await fetch(EMB[PET.id+'_'+nm+'mask.gz']),b=new Uint8Array(await new Response((await r.blob()).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);arr(im_,()=>gl.texImage3D(gl.TEXTURE_2D_ARRAY,0,gl.R8,C2.mw,C2.mh,C2.n,0,gl.RED,gl.UNSIGNED_BYTE,b),gl.LINEAR);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4)}
+ else{const z=new Uint8Array(4);for(const i of[ia,im_])arr(i,()=>gl.texImage3D(gl.TEXTURE_2D_ARRAY,0,gl.RGBA8,1,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,z),gl.LINEAR)}gl.uniform1i(U(ua),ia);gl.uniform1i(U(um),im_)}
+ if(RIG.lap){const L_=RIG.lap,ll=await Promise.all([...Array(L_.n).keys()].map(i=>load(EMB[PET.id+'_lap'+String(i).padStart(2,'0')+'.webp'])));lay(8,ll,L_);gl.uniform4f(u.mbox,...L_.box)}else lay(8,[all[0]],C_);gl.uniform1i(U('LA'),8);
+ if(im.tail){pm(6,im.tail);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.uniform4f(u.tbox,...RIG.tail.box);gl.uniform2f(u.troot,...RIG.tail.root)}else{tex(6,im.regions)}gl.uniform1i(U('tail'),6);
+ gl.uniform3fv(U('bg[0]'),RIG.bg);gl.uniform1f(u.sh,RIG.sh);gl.uniform1f(u.furL,RIG.furL);gl.uniform2f(u.face,...RIG.face);if(RIG.tong)gl.uniform4f(u.tong,...RIG.tong);
+ for(const n of['eye0','eye1','ear0','ear1','head','neck','chest','tl4'])gl.uniform4f(u[n],...RIG[n])}
+// soft-body grid: rg = skin offset, ba = which way the fur was combed
+const GX=72,GY=108,N=GX*GY,F=new Float32Array(N*4),V=new Float32Array(N*4),RN=Float32Array.from({length:N},()=>Math.random()),FURK=RIG.furK;
+gl.activeTexture(gl.TEXTURE10);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,GX,GY,0,gl.RGBA,gl.FLOAT,F);par();gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.uniform1i(U('field'),10);
+
+let Q_=2,slow=0,view=[0,0,1,1],goal=null,cw=1,chh=1,asking=false;
+function size(ev){const dpr=Math.min(devicePixelRatio||1,Q_);cw=innerWidth;chh=innerHeight;cv.width=cw*dpr;cv.height=chh*dpr;gl.viewport(0,0,cv.width,cv.height);
+ // keep the whole cat and tail in frame: x .16–1.0, y .13–.92 of the picture
+ const [X0,X1,Y0,Y1]=RIG.vb,top=64,bot=asking?244:cw<760?136:96;const sc=Math.min(cw/((X1-X0)*AR),(chh-top-bot)/(Y1-Y0)); // px per picture height
+ const w=cw/(sc*AR),h=chh/sc,cx=(X0+X1)/2,cy=(Y0+Y1)/2;goal=[cx-w/2,cy-h*((top+(chh-top-bot)/2)/chh),w,h];if(ev!=='glide')view=goal.slice();
+ hs=clamp(sc*.15,84,190);handEl.style.width=shadeEl.style.width=hs+'px'}
+let hs=200;const handEl=$('#hand'),shadeEl=$('#shade');handEl.src=shadeEl.src=im.hand.src;addEventListener('resize',size);size();
+
+// ---------- sound, all synthesised ----------
+let ac,master,purrG,rubG,rubF,soundOn=true;
+function audio(){if(ac){if(ac.state!=='running')ac.resume();return}
+ const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();master=ac.createGain();master.gain.value=soundOn?1:0;master.connect(ac.destination);
+ const sr=ac.sampleRate,nb=(sec,f)=>{const b=ac.createBuffer(1,sr*sec|0,sr),d=b.getChannelData(0);f(d);return b};
+ // purr: ~25 glottal pulses a second, each a short thump of low noise; in-breath a little higher and quieter
+ const L=3.2,pb=nb(L,d=>{let ph=0,y=0,y2=0,j=1;for(let i=0;i<d.length;i++){const s=i/sr,inn=s<1.45,e=inn?Math.sin(Math.PI*clamp(s/1.45,0,1)):Math.sin(Math.PI*clamp((s-1.5)/1.7,0,1));ph+=(inn?27:23.5)*j/sr;if(ph>=1){ph-=1;j=.95+Math.random()*.1}
+  const env=Math.exp(-ph*5.5)*(1-Math.exp(-ph*60)),n=(Math.random()*2-1);y+=(n-y)*(inn?.075:.055);y2+=(y-y2)*.25;d[i]=(y2*4.2+Math.sin(ph*Math.PI*2*3)*.20+Math.sin(ph*Math.PI*2*5)*.10)*env*Math.pow(Math.max(0,e),.6)*(inn?.75:1)}});
+ const p=ac.createBufferSource();p.buffer=pb;p.loop=true;purrG=ac.createGain();purrG.gain.value=0;p.connect(purrG).connect(master);p.start();
+ const r=ac.createBufferSource();r.buffer=nb(2,d=>{for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1});r.loop=true;rubF=ac.createBiquadFilter();rubF.type='bandpass';rubF.frequency.value=1500;rubF.Q.value=.6;rubG=ac.createGain();rubG.gain.value=0;r.connect(rubF).connect(rubG).connect(master);r.start();audio.noise=r.buffer}
+function hissSound(){if(!ac||PET.mute)return;const n=ac.currentTime,s=ac.createBufferSource();s.buffer=audio.noise;const f=ac.createBiquadFilter(),g=ac.createGain(),k=ac.createBiquadFilter();f.type='highpass';f.frequency.value=1800;k.type='peaking';k.frequency.value=4200;k.gain.value=9;k.Q.value=.8;g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(.26,n+.05);g.gain.setValueAtTime(.24,n+.45);g.gain.exponentialRampToValueAtTime(.001,n+.95);s.connect(f).connect(k).connect(g).connect(master);s.start(n);s.stop(n+1)}
+function woof(i){if(!ac)return;const n=ac.currentTime,d=.17,o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter(),f2=ac.createBiquadFilter(),s=ac.createBufferSource(),sg=ac.createGain(),b=i>1?.94:1;
+ o.type='sawtooth';o2.type='square';for(const[q,k]of[[o,1],[o2,.502]]){q.frequency.setValueAtTime(300*b*k,n);q.frequency.linearRampToValueAtTime(470*b*k,n+.035);q.frequency.exponentialRampToValueAtTime(190*b*k,n+d)}
+ f.type='bandpass';f.Q.value=1.1;f.frequency.setValueAtTime(620,n);f.frequency.linearRampToValueAtTime(1050,n+.05);f.frequency.exponentialRampToValueAtTime(480,n+d);f2.type='lowpass';f2.frequency.value=2600;g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.42,n+.018);g.gain.exponentialRampToValueAtTime(.001,n+d);
+ s.buffer=audio.noise;sg.gain.setValueAtTime(.10,n);sg.gain.exponentialRampToValueAtTime(.001,n+.09);o.connect(f);o2.connect(f);s.connect(sg).connect(f);f.connect(f2).connect(g).connect(master);for(const q of[o,o2,s]){q.start(n);q.stop(n+d+.03)}}
+function slurp(){if(!ac)return;const n=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=audio.noise;f.type='bandpass';f.Q.value=2.6;f.frequency.setValueAtTime(700+Math.random()*250,n);f.frequency.exponentialRampToValueAtTime(2100,n+.08);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(.07,n+.02);g.gain.exponentialRampToValueAtTime(.001,n+.10);s.connect(f).connect(g).connect(master);s.start(n,Math.random());s.stop(n+.12)}
+function thump(v=.3){if(!ac)return;const n=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(130,n);o.frequency.exponentialRampToValueAtTime(48,n+.12);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+.16);o.connect(g).connect(master);o.start(n);o.stop(n+.18)}
+$('#snd').onclick=()=>{soundOn=!soundOn;audio();if(master)master.gain.value=soundOn?1:0;$('#snd').textContent='声音：'+(soundOn?'开':'关');$('#snd').setAttribute('aria-pressed',soundOn)};
+
+// ---------- the cat ----------
+const NAME=['','head','chin','chest','belly','back','rump','tail','pawR','pawL','hind','eye'];
+const cat={joy:0,stim:0,offence:0,away:0,tail:0,wrongWay:0,warned:0,want:'',wantP:0,wantTill:0,rest:1};
+// every expression has its own spring, so they melt into one another and can turn round at any moment
+const W={},ch=k=>W[k]||(W[k]={x:0,v:0});for(const k of ST)ch(k);ch('lift');ch('act');const CH=[...ST,'lift','act'],pose={k:'rest',p:0,v:0},tl={p:0,v:0};
+const U0={w:U('w[0]'),a:U('a[0]')};const m={hx:0,hy:0,on:0,cx:0,cy:1,eye:0,eyeY:0,look:0,lookV:0,lp:0,lps:0,lapf:0,lx:0,ly:0,lk:0,wl:.5,wp:0,tg:0,gx:0,gy:0,lid:0,blink:-1,eL:0,eR:0,grx:0,gry:0,ang:0,angV:0,nx:0,ny:0,amp:.006,press:0,purr:0,spdT:1.4};
+const ask=(k,p,hold)=>{cat.want=k;cat.wantP=p;cat.wantTill=T+hold};
+let T=0,sayT=-9,sayMsg='';
+const say=(s,force)=>{if(!force&&cat.stim>.68&&/还行|别停|抬起了下巴|仰起了头|点上了|咕噜|舒服/.test(s))return;s=((PET.words||{})[s]||s).replaceAll('{n}',PET.name);if(s===sayMsg||(!force&&(T-sayT<TR.gap||TR.quiet)))return;sayMsg=s;sayT=T;const e=$('#say');e.style.opacity=0;setTimeout(()=>{e.textContent=s;e.style.opacity=1},140)};
+let meows=0;const meow=a=>{meows++;const e=$('#meow');e.textContent=a[Math.random()*a.length|0];const x=(MW[0]-view[0])/view[2]*cw,y=(MW[1]-view[1])/view[3]*chh;e.animate([{opacity:0,transform:`translate(${x}px,${y+8}px)`},{opacity:1,transform:`translate(${x+3}px,${y}px)`,offset:.2},{opacity:1,transform:`translate(${x+5}px,${y-4}px)`,offset:.7},{opacity:0,transform:`translate(${x+8}px,${y-14}px)`}],1500)};
+const buzz=p=>{try{navigator.vibrate&&soundOn&&navigator.vibrate(p)}catch(e){}};
+let ptr={x:-1,y:-1,down:false,touch:false,seen:false,lx:0,ly:0,vx:0,vy:0,blocked:0};
+function offend(n){cat.offence+=n;cat.why=cat.why||'upset';cat.joy*=.35;if(cat.offence>=3.2)leave('{n}生气了，不想理你')}
+function leave(msg){if(T<cat.away)return;cat.away=T+TR.away;cat.style=TR.upset||'ignore';cat.offence=0;cat.stim=.15;cat.joy=0;cat.tail=T+1.2;if(!DOG){cat.hs=T;cat.hsS=0;cat.away=Math.max(cat.away,T+6);kick=.8;ptr.blocked=T+.7}say(msg,true)}
+// one way to be cross, whichever way this cat shows it
+function cross(msg){const s=TR.upset||'hiss';if(s==='hiss')return hiss(msg);offend(1.1);if(T<cat.away)return;ptr.blocked=T+.7;kick=s==='tail'?.5:.25;buzz(30);if(s==='tail'){ask('hiss',.3,1.6);cat.tail=T+1.8;thump(.35)}else ask('dodge',1,2.2);say(msg,true)}
+
+function hiss(msg){ask('hiss',.3,1.9);cat.hs=T;cat.hsS=0;say(msg,true);cat.tail=T+1.6;ptr.blocked=T+.7;kick=1;offend(1.1)}
+let kick=0,zone='',zoneT=0;
+function touch(dt){if(cat.wk){ptr.z='';return null}
+ const x=view[0]+ptr.x/cw*view[2],y=view[1]+ptr.y/chh*view[3];
+ const hot=ptr.down&&T>ptr.blocked;let z=hot?NAME[regionAt(x,y)]||'':'';
+ // a hand passing over the eye is just stroking the face: it blinks. Only a hand that stays there makes it turn away
+ cat.eyeT=z==='eye'&&Math.hypot(ptr.vx,ptr.vy)<.10?(cat.eyeT||0)+dt:0;if(z==='eye'&&cat.eyeT<.55){z='head';cat.squint=T+.16}
+ if(hot&&!z&&zone&&T-(cat.offT||0)<.12)z=zone;else if(z)cat.offT=T;
+ if(z!==zone){zone=z;zoneT=0}else zoneT+=dt;
+ const sx=ptr.vx,sy=ptr.vy,sp=Math.hypot(sx,sy); // picture-heights per second
+ if(T<cat.away){if(z&&zoneT>.25)say({ignore:'{n}装作没感觉到',tail:'{n}还在甩尾巴',hiss:'{n}还在生气'}[cat.style]);return z}
+ if(!z)return z;
+ const nice=clamp(sp/.35,.12,1)*(sp>1.9?-.6:1); // slow strokes are best; frantic rubbing is not
+ const good=(k)=>{cat.joy=clamp(cat.joy+dt*k*TR.joy*nice*.22,0,1);cat.stim+=dt*.026*TR.tire*(sp>1.9?3:1)};
+ if(DOG){const wag=()=>{cat.wag=T+.6};
+  if(z==='eye'){ask('dodge',1,.45);if(zoneT>.15)say('{n}眨眨眼，躲开了')}
+  else if(z==='head'){cat.why='fave';good(TR.likes.head);wag();ask('happy',.55+.45*cat.joy,.55);say(sp>1.9?'揉得好用力，{n}晃了晃':cat.joy>.5?'{n}眯着眼，不想你停':'{n}把头凑过来了')}
+  else if(z==='chin'){cat.why='fave';good(TR.likes.chin);wag();ask('chin',.7+.25*cat.joy,.3);say('挠到点上了')}
+  else if(z==='chest'){cat.why='fave';good(TR.likes.chest);wag();ask('happy',.4+.5*cat.joy,.3);say(cat.joy>.4?'胸口的卷毛，{n}最得意':'{n}挺起胸口给你摸')}
+  else if(z==='pawR'||z==='pawL'){cat.why='upset';if(zoneT<.05)buzz(20);ask('paw',1,.7);wag();cat.joy=clamp(cat.joy+dt*.08,0,1);say('握手！{n}把爪子给你了')}
+  else if(z==='belly'){cat.why='belly';if(TR.bellyHold>1e6){good(TR.likes.belly);wag();ask('happy',.5+.5*cat.joy,.6);say(cat.joy>.4?'肚子摸得{n}直扭':'{n}喜欢被摸肚子')}else if(zoneT<TR.bellyHold){ask('hiss',.15+.3*zoneT/TR.bellyHold,.5);say('{n}看着你的手')}else cross('不许摸肚子！')}
+  else{if(z==='back')cat.why='fave';good(TR.likes.back);wag();ask('happy',.35+.6*cat.joy,.6);say(cat.joy>.5?'{n}高兴得扭来扭去':'卷毛真软')}
+  if(cat.joy>.3&&T<cat.wag&&T-(cat.beat||0)>.36-.1*cat.joy){cat.beat=T;thump(.05+.09*cat.joy)}
+ }
+ switch(DOG?'':z){
+ case'eye':ask('dodge',1,.45);if(zoneT>.15)say('别戳眼睛，{n}躲开了');cat.stim+=dt*.05;break;
+ case'head':cat.why='fave';good(TR.likes.head);ask('happy',.62+.38*cat.joy+clamp(sp,0,1)*.12,.55);if(sp>1.9)say('太快了，慢一点');else say(cat.joy>.55?'{n}闭上眼，呼噜呼噜':'{n}把头顶过来了');break;
+ case'chin':cat.why='fave';good(TR.likes.chin);ask('chin',.72+.2*cat.joy+clamp(ptr.vx,-1,1)*.16,.6);say(cat.joy>.4?'就是这里，别停':'{n}抬起了下巴');break;
+ case'chest':cat.why='fave';good(TR.likes.chest);ask('chin',.16+.2*cat.joy-clamp(ptr.vy,-1,1)*.10,.5);say('胸口的毛最软，{n}觉得还行');break;
+ case'back':case'rump':{cat.why='fave';
+  if(sy<-.10&&sp>.13){cat.wrongWay+=dt}else cat.wrongWay=Math.max(0,cat.wrongWay-dt*1.1);
+  if(cat.wrongWay>.9){cat.wrongWay=0;ask('hiss',.34,1);cat.grump=T+1;cat.stim+=.08;say('毛摸逆了，要顺着往下摸',true)}
+  else if(sy>-.10&&T>(cat.grump||0)){good(TR.likes[z]);ask('happy',.40+.6*cat.joy+clamp(ptr.vy,0,1)*.15,.6);if(z==='rump'){if(zoneT>.25)cat.tail=T+.5;say(cat.joy>.3?'摸到尾巴根，尾巴翘起来了':'{n}喜欢这里')}else say(cat.joy>.5?'顺着毛，舒服':'顺着后背慢慢摸')}break}
+ case'belly':cat.why='belly';if(TR.bellyHold>1e6){good(TR.likes.belly);ask('happy',.4+.6*cat.joy,.6);say(cat.joy>.4?'肚子也给你摸，呼噜呼噜':'{n}摊开肚子让你摸')}
+  else if(zoneT<TR.bellyHold){ask('hiss',.15+.3*zoneT/TR.bellyHold,.5);say(zoneT>1.2?'{n}快忍不住了':'{n}盯着你的手')}else cross('不许摸肚子！');break;
+ case'tail':if(T>cat.tail){cat.why='upset';cat.tail=T+1.5;ask('hiss',.30,1.4);thump(.35);buzz(30);say('尾巴甩开了，别碰',true);offend(.6)}break;
+ case'pawR':case'pawL':{const k='hiss';if(cat.want!==k||T>cat.wantTill){cat.why='upset';offend(.6);buzz(20);say('{n}不太想被碰爪子',true)}ask(k,.3,1.1);ptr.blocked=T+.45;break}
+ case'hind':ask('hiss',.22,.7);say('{n}看了你一眼');break}
+ if(cat.stim>.6)cat.why='stamina';
+ if(cat.stim>.78&&T-cat.warned>5){cat.warned=T;cat.tail=T+1;ask('hiss',.30,1.2);cat.grump=T+1.2;say('尾巴在甩，{n}快烦了',true)}
+ if(cat.stim>=1&&PET.id==='ollie'&&T-(cat.swatT??-9)>1.6&&(cat.swats=T-(cat.swatT??-99)<14?(cat.swats||0)+1:1)<3){cat.swatT=T;cat.swatN=0;cat.stim=.90;cat.joy*=.3;cat.grump=T+1.4;cat.tail=T+2;cat.why='stamina';say(cat.swats>1?'{n}又给了你一巴掌！':'摸够了还摸？{n}伸手打你',true)} else if(cat.stim>=1&&T-(cat.swatT??-9)>1.6){cat.swats=0;leave('摸够了，{n}要静一静');cat.why='stamina'}
+ return z}
+function step(dt){
+ // smooth pointer velocity (picture heights / s)
+ const px=ptr.x/cw*view[2]*AR,py=ptr.y/chh*view[3],k=1-Math.exp(-dt*30);
+ ptr.vx+=(clamp((px-ptr.lx)/dt,-5,5)-ptr.vx)*k;ptr.vy+=(clamp((py-ptr.ly)/dt,-5,5)-ptr.vy)*k;ptr.lx=px;ptr.ly=py;
+ const z=touch(dt),good=['head','chin','chest','back','rump'].includes(z),sp=Math.hypot(ptr.vx,ptr.vy),gone=T<cat.away;
+ if(!z){cat.stim=Math.max(0,cat.stim-dt*.05);cat.joy=Math.max(0,cat.joy-dt*.07);cat.offence=Math.max(0,cat.offence-dt*.09*TR.forgive)}
+ if(!z&&T-sayT>5&&!asking){if(!gone)say(cat.joy>.35?'{n}还在回味':['按住{n}，慢慢摸','试试下巴','顺着后背往下摸'][Math.floor(T/9)%3])}
+ {const X=(view[0]+ptr.x/cw*view[2]-HC[0])*AR,Y=view[1]+ptr.y/chh*view[3]-HC[1],near=!z&&!gone&&ptr.seen&&!ptr.down&&!ptr.touch&&Math.hypot(X,Y)<.24;
+ cat.alone=z||gone||asking?0:(cat.alone||0)+dt;cat.rub=0;
+ if(TR.seek>0&&!DOG&&!gone&&!asking){ // rubs against a hand held near it, and asks by itself when left alone
+  if(near||(cat.alone>5&&cat.alone%18<2.2)){ask('happy',.55,.4);cat.rub=.07*Math.sin(T*3.4);if(cat.alone>.4){cat.why='cling';say(near?'{n}主动过来蹭你的手':'{n}蹭过来，想让你摸')}}}
+ if(TR.meow&&!DOG&&!asking&&!gone&&(cat.nextMeow=cat.nextMeow??T+TR.meow*.6)<T){cat.nextMeow=T+TR.meow*(.7+Math.random()*.7);meow((PET.voice||[['喵～','咪','嗯喵～'],['喵？','喵喵','喵～']])[z?0:1])}}
+ // ---- what each expression should be doing right now; every one eases there by itself
+ const g={lift:0,act:0};for(const k of ST)g[k]=0;let lid=0,ears=0,want='',p=0,ata=0,atx=0,aty=0,hop=0;
+ if(gone){if(cat.style==='ignore')want='dodge',p=1;else{want='hiss';p=.3;if(T>cat.tail+.8)cat.tail=T+.9}}
+ else if(cat.want&&T<cat.wantTill){want=cat.want;p=clamp(cat.wantP,0,1)}
+ else if(!DOG&&cat.joy>.15&&!z&&T-(cat.lastZ||0)<3.6){want='happy';p=clamp(cat.joy*1.5,0,.95)*(1-(T-cat.lastZ)/3.6)}
+ if(z)cat.lastZ=T;
+ if(want==='happy'){lid=clamp((p-.10)/.24,0,1);cat.bl=lid>(cat.bl?.35:.6);g.bliss=cat.bl?1:0;ears=.12*p}
+ else if(want==='chin'){if(p>.45){g.chin=1;lid=1}else lid=.55*p}
+ else if(want==='dodge'){if(p>.6){g.away=1;lid=1}else{lid=.35;cat.shy=T+.2}}
+ else if(want==='hiss'){if(DOG){if(p>.6)g.away=1;else{lid=.3;cat.shy=T+.2}}else{lid=.30;g.ears=1}}
+ else if(want==='paw')g.lift=DOG?.93:.42;
+ if(want!=='happy')cat.bl=false;
+ if(T<(cat.squint||0))lid=Math.max(lid,.85);
+ // the first touch is answered at once: the near ear flicks and the head tips into the hand
+ if(z&&!cat.pz&&!gone){const l=view[0]+ptr.x/cw*view[2]<HC[0];cat.earSide=l;cat.ear0=T;m.angV+=(l?1:-1)*(DOG?.75:.45);if(z!=='tail')m.tapT=T}cat.pz=z;{const q=T-(m.tapT??-9);if(q<.5)aty-=(DOG?.006:.0035)*Math.sin(q/.5*Math.PI)}
+ // ---- a hand on an ear: that ear folds flat out of the way. Keep at it and both go down, the head shakes, and it minds
+ {let er=0;if(ptr.down&&T>ptr.blocked&&!gone){const x=view[0]+ptr.x/cw*view[2],y=view[1]+ptr.y/chh*view[3];for(const[sd,e]of[[-1,RIG.ear0],[1,RIG.ear1]]){const ax=(e[2]-e[0])*AR,ay=e[3]-e[1],qx=(x-e[0])*AR,qy=y-e[1],L=ax*ax+ay*ay,k=clamp((qx*ax+qy*ay)/L,.22,1.15),d=Math.hypot(qx-ax*k,qy-ay*k);if(d<(cat.er===sd?.040:.030))er=sd}}
+  if(er){cat.erT=(cat.er===er?cat.erT||0:0)+dt;cat.erOff=T+.22}else if(T>(cat.erOff||0)){if(cat.er&&!DOG){cat.earSide=cat.er<0;cat.ear0=T+.1}cat.erT=0}
+  if(er||T>(cat.erOff||0))cat.er=er;const E=cat.er;
+  if(E&&DOG){if(cat.erT>.25&&T>(cat.shakeN||0)){cat.shakeN=T+2.6;cat.shake=T;say('{n}甩了甩耳朵',true)}}
+  else if(E){for(const k of ST)g[k]=0;const no=cat.erT>.75;if(no)g.ears=1;else g[E<0?'earL':'earR']=1;lid=no?.42:.16;ata+=-E*.045;atx+=-E*.007;aty+=.004;
+   if(cat.erT>.12)say(no?'{n}不喜欢被摸耳朵':'{n}把耳朵耷下来，不让摸');
+   if(no&&T>(cat.erN||0)){cat.erN=T+1.5;cat.shake=T;cat.tail=T+1.3;cat.why='upset';buzz(20);offend(PET.id==='dudu'?.6:.3)}}
+  const sh=T-(cat.shake??-9);if(sh>=0&&sh<.62)ata+=(DOG?.34:.20)*Math.sin(sh*(DOG?25:29))*Math.sin(sh/.62*Math.PI)}
+ const rnd=(a,b)=>a+Math.random()*(b-a),free=!want&&!z&&!gone;
+ // ---- attention: eyes jump, the head follows a moment later. Always going, so it never freezes between two movements
+ const hX=(view[0]+ptr.x/cw*view[2]-HC[0])*AR,hY=view[1]+ptr.y/chh*view[3]-HC[1],seen=ptr.seen&&(ptr.down||!ptr.touch);
+ if(T>(cat.nextSac||0)){cat.nextSac=T+(DOG?rnd(.5,1.5):rnd(.9,3));cat.sac=Math.random()<.3?0:rnd(-1,1);cat.sacY=rnd(-.5,.5)}
+ const lt=seen&&Math.hypot(hX,hY)<.5?clamp(hX*3.5,-1,1):free?cat.sac||0:0,ly=seen?clamp(hY*2,-1,1):cat.sacY||0;
+ m.eye+=(lt-m.eye)*(1-Math.exp(-dt*16));m.eyeY+=(ly-m.eyeY)*(1-Math.exp(-dt*16));
+ m.lookV+=((lt-m.look)*30-m.lookV*9)*dt;m.look+=m.lookV*dt;
+ let act=cat.act||'';if(act!=='groom'&&m.lkf>0){m.lkf+=dt*RIG.clip.nl*4;if(m.lkf>=RIG.clip.nl)m.lkf=0}const start=(a,d)=>{act=cat.act=a;cat.did=a;cat.act0=T;cat.actEnd=T+d;cat.side=Math.random()<.5?-1:1;cat.beatN=0},stop=(gap)=>{act=cat.act='';cat.nextAct=T+gap};
+ if(!DOG){ // ---- cats: wash, blink slowly, look about
+  if(!free&&act)stop(rnd(1.5,3));
+  if(free&&!act&&T>(cat.nextAct??=T+2.2)){const a=cat.did==='groom'?(Math.random()<.45?'slow':'groom'):'groom';start(a,a==='groom'?rnd(4.2,7.5):1.5)}
+  if(act&&T>cat.actEnd)stop(rnd(1.2,4));
+  const at=T-(cat.act0||0);
+  if(act==='groom'){ // the drawn film plays up to the mouth, then the tongue goes in little runs, not like a clock
+   const end=cat.actEnd-T,up=W.lift.x;g.lift=end>.25?1:0;const run=Math.sin(at*1.05+cat.act0)>-.72,L=RIG.clip.nl,on=up>.97&&end>.75&&run;
+   if(on||m.lkf>0){const o=m.lkf||0;m.lkf=o+dt*L*(1.55+.25*Math.sin(at*1.3));if(m.lkf>=L)m.lkf=on?m.lkf-L:0}
+   const s=.5-.5*Math.cos((m.lkf||0)/L*2*Math.PI);g.lift=end>.25||m.lkf>0?1:0;aty+=.0026*s;ata+=.008*s}
+  else if(act==='slow')lid=Math.max(lid,Math.sin(clamp(at/1.5,0,1)*Math.PI)**.7);
+ }else{ // ---- Toffee: a puppy. Follows the hand, licks it, cannot sit still, asks for more
+  const M=RIG.mouth,mx=(view[0]+ptr.x/cw*view[2]-M[0])*AR,my=view[1]+ptr.y/chh*view[3]-M[1],md=Math.hypot(mx,my),hy=TR.hype;
+  const lapOK=!gone&&seen&&want!=='dodge'&&want!=='hiss'&&z!=='pawR'&&z!=='pawL'&&(md<.23||z==='head'||z==='chin'||z==='chest');
+  if(lapOK&&T>(cat.lapTill||0)&&T>(cat.lapNext??=T)){cat.lapTill=T+rnd(1.3,2.6)*hy;m.lp=Math.PI*1.05;cat.lapNext=cat.lapTill+(md<.23?rnd(.2,.6):rnd(1.1,2.2))/hy}
+  // somebody is here: up on its toes, a bark, tail going like mad
+  if(seen&&!gone){if(T-(cat.seenT??-9)>2.2){cat.greet=T;cat.greetB=0;say('{n}看到你，高兴坏了！',true)}cat.seenT=T}
+  const gr=T-(cat.greet??-9),greet=gr<1.5*Math.min(1.3,hy);
+  if(greet&&gr<.05&&RIG.act&&T>(cat.joyN||0)){cat.joyT=T+2.3;cat.joyN=T+7}
+  if(z&&cat.joy>.55&&zoneT>.8&&T>(cat.joyN||0)&&RIG.act){cat.joyT=T+2.2;cat.joyN=T+rnd(9,15);say('{n}高兴得站起来了！',true);woof(1)}
+  if(greet){hop=.017*Math.abs(Math.sin(gr*9.2));aty-=.007*Math.abs(Math.sin(gr*9.2));if(!cat.greetB&&gr>.25){cat.greetB=1;cat.lastBark=T;woof(1);meow([['汪！']][0])}}
+  if(!lapOK)cat.lapTill=Math.min(cat.lapTill||0,T+.12);
+  // one lick is a film loop that starts and ends with the tongue hanging out, so it can be joined and left without a jump
+  const N=RIG.lap.n,hurry=!lapOK&&(gone||want==='dodge'||want==='hiss'),mid_=m.lapf>.2,lap=!hurry&&(T<cat.lapTill||mid_);
+  if(!lap)m.lapf=0;
+  if(lap){for(const q of ST)g[q]=0;g.lapB=1;lid=0;const rd=W.lapB.x>.62;if(rd||mid_){const o=m.lapf||0;m.lapf=o+dt*N*(2.5+.35*Math.sin(T*1.7));if(m.lapf>=N)m.lapf=T<cat.lapTill?m.lapf-N:0;if(o<N*.36&&m.lapf>=N*.36){cat.lk=T;slurp();if(z)buzz(8)}}
+   const s=Math.sin((m.lapf||0)/N*2*Math.PI);m.lx+=(clamp(mx*.42,-.04,.04)-m.lx)*(1-Math.exp(-dt*7));m.ly+=(clamp(my*.42,-.012,.022)-m.ly)*(1-Math.exp(-dt*7));atx+=m.lx;aty+=m.ly+.0035*s;ata+=m.lx*2.4;cat.why='cling';say('{n}在舔你的手！')}
+  else if(seen&&!z&&!gone){ // hand in the air: watch it, stretch towards it
+   const s=cat.turn||0;cat.turn=hX<(s<0?-.09:-.15)?-1:hX>(s>0?.09:.15)?1:0;if(cat.turn<0)g.lookL=1;if(cat.turn>0)g.lookR=1;atx+=clamp(hX*.15,-.034,.034)*hy;aty+=clamp(hY*.08,-.018,.018)+.0035*Math.sin(T*8.5);ata+=clamp(hX*.16,-.05,.05);say('{n}盯着你的手，想舔')}
+  else cat.turn=0;
+  // being stroked: it pushes back up into the hand and wriggles instead of sitting there
+  if(z&&!gone&&!lap){aty-=.0045+.0045*Math.sin(T*7.5);ata+=.028*Math.sin(T*5.2);atx+=clamp(hX*.06,-.012,.012)}
+  if(!lap){m.lx*=Math.exp(-dt*7);m.ly*=Math.exp(-dt*7)}
+  const idle=free&&!lap&&!cat.turn;
+  if(!idle&&act&&act!=='joy')stop(.3);
+  if(idle&&!act&&T>(cat.nextAct??=T+.4)){
+   const since=T-(cat.lastZ??-99);
+   if(since>.22&&since<4&&!cat.begged){cat.begged=1;start({paw:'beg',bark:'bark',wait:'perk'}[TR.beg],TR.beg==='paw'?2.5:1.15);say({paw:'{n}扒拉你：别停呀',bark:'汪！{n}还要摸',wait:'{n}歪着头等你继续'}[TR.beg],true)}
+   else{const L=['lookL','lookR','perk','tap','hop','lick','bark','wiggle','hop','beg','tap','wiggle','beg','shake','joy','joy'];let a;do a=L[Math.random()*L.length|0];while(a===cat.did||(a==='bark'&&T-(cat.lastBark||0)<7/hy)||(a==='joy'&&(!RIG.act||T<(cat.joyN||0))));
+    start(a,{lookL:rnd(.5,1),lookR:rnd(.5,1),perk:1.1,tap:1.05,hop:1.15,lick:.5,bark:1.1,beg:2.2,wiggle:1.4,shake:.7,joy:2.6}[a]);if(a==='joy'){cat.joyT=T+2.2;cat.joyN=T+8;say('{n}站起来给你看爪子！')}if(a==='bark')say('汪！{n}想跟你玩');if(a==='hop'||a==='tap')say('{n}坐不住了');if(a==='shake')cat.shake=T;if(a==='beg')say('{n}伸爪子：快来摸我');if(a==='wiggle')say('{n}屁股都扭起来了')}}
+  if(z)cat.begged=0;
+  if(act&&T>cat.actEnd)stop(rnd(.02,.35)/hy);
+  const at=T-(cat.act0||0);
+  if(act==='lookL'||act==='lookR'){g[act]=1;aty+=.004*Math.sin(at*7)}
+  else if(act==='perk'){g.pant=1;ata+=.19*cat.side*Math.min(1,(cat.actEnd-T)*4)}
+  else if(act==='tap')g.lift=.17*(.5-.5*Math.cos(Math.min(at,1.2)*10.5));
+  else if(act==='hop'){hop=.015*Math.abs(Math.sin(at*8.2));aty-=.006*Math.abs(Math.sin(at*8.2))}
+  else if(act==='lick')g.lick=1;
+  else if(act==='wiggle'){g.pant=1;ata+=.075*Math.sin(at*10);atx+=.007*Math.sin(at*10+.6);hop=.006*Math.abs(Math.sin(at*10))}
+  else if(act==='beg')g.lift=cat.actEnd-T<.3?0:at<.55?.92:.95-.05*Math.cos((at-.55)*11);
+  else if(act==='bark'){const q=at<.55?at-.06:at-.56,on=q>0&&q<.27;g.bark=on?1:0;aty+=on?-.010:.003;hop=on?.007:0;if(on&&cat.beatN<(at<.55?1:2)){cat.beatN++;cat.lastBark=T;woof(cat.beatN);meow([['汪！'],['汪汪！']][cat.beatN-1]||['汪！'])}}
+  // the tail says how happy it is, and the hips go with it
+  const lv=gone?.12:greet?1.35:z||lap?1.1:seen?.85:clamp(.5+.12*Math.sin(T*.7)+(act==='hop'||act==='joy'||act==='beg'||act==='wiggle'?.35:0),0,1)*(act==='wiggle'?1.25:1);m.wl+=(lv*hy-m.wl)*(1-Math.exp(-dt*5));m.wp+=dt*Math.PI*2*(1.5+1.9*Math.min(1.7,m.wl));cat.wag=T+.2;
+  m.tg+=dt*2*Math.PI*(z||lap?4.6:3.6)}
+ // ---- the second film. Dudu: fed up, turns his back and stays that way; pester him and he peeks over his shoulder. Ollie: sweeps the big tail round behind him
+ if(RIG.act){const A=W.act;
+  if(PET.id==='dudu'){const sulk=gone&&T-(cat.hs??-9)>1.9&&T<cat.away-1.4;if(sulk)g.act=1;if(sulk||A.x>.02){for(const k of ST)g[k]=0;g.lift=0;lid=0}
+   const on=g.act&&A.x>.985,L=RIG.act.n-1-RIG.act.top;if(on&&z&&T>(cat.peekN||0)){cat.peek=T+1.5;cat.peekN=T+4;cat.away=Math.max(cat.away,T+3.4);say('{n}回头瞪了你一眼',true)}else if(on&&T>(cat.peekN??=T+5)){cat.peek=T+1.2;cat.peekN=T+6}
+   m.pk=(m.pk||0)+((on&&T<(cat.peek||0)?L:0)-(m.pk||0))*(1-Math.exp(-dt*7));if(on&&z&&T>(cat.peek||0))say('{n}背对着你，不想理你',true)}
+  else if(DOG){ // up on the hind legs, both paws patting the air at you
+   const big=cat.joyT&&T<cat.joyT;if(big&&W.lift.x<.03)g.act=A.r>.96||cat.pat?(cat.pat=1,.90+.10*Math.cos((T-(cat.patT??=T))*9)):1;else{cat.pat=0;cat.patT=undefined}
+   if(big||A.x>.015){for(const k of ST)g[k]=0;g.lift=0;lid=0;cat.lapTill=0;m.lapf=0;if(A.x>.8){hop=.007*Math.abs(Math.sin(T*6.25));ata+=.035*Math.sin(T*6.25)}}}
+  else{if(z==='tail'){if(!cat.swp)say('{n}把大尾巴甩到后面去了',true);cat.swp=T+2.2}else if(T<cat.tail)cat.swp=Math.max(cat.swp||0,T+.6);
+   if(free&&act!=='groom'&&T>(cat.swpN??=T+7)){cat.swp=T+rnd(1.6,3);cat.swpN=T+rnd(9,16)}const on=T<(cat.swp||0)&&T-(cat.swatT??-9)>1.8;if(!on)cat.swp=0;
+   const wk_=cat.wk;if(wk_)g.act=1;else if(on)g.act=A.r>.97||cat.swA?(cat.swA=1,.88+.12*Math.cos(T*(tl.p>.2?7:3.1))):1;else cat.swA=0}}
+ // ---- a hiss, whole: ears go down, the mouth opens, he leans into it shaking, and only then shuts it again
+ {const hs=T-(cat.hs??-9),N=(RIG.lap||{}).n-1;if(!DOG&&gone&&z&&zoneT>.45&&hs>3.8&&!(RIG.act&&PET.id==='dudu')){cat.hs=T;cat.hsS=0;ptr.blocked=T+.5;say('{n}冲你哈气：别碰我',true)}
+  if(!DOG&&hs<2.05){for(const k of ST)g[k]=0;g.lift=0;lid=0;g[hs<.16||hs>1.72?'ears':'cross']=1;
+   const o=hs<.20?0:hs<.38?((hs-.20)/.18)**1.4:hs<1.28?1-.10*Math.abs(Math.sin(hs*31))*Math.abs(Math.sin(hs*11)):hs<1.66?1-((hs-1.28)/.38)**.8:0;m.hf=clamp(o,0,1)*(N-.001);
+   aty+=.009*o;ata+=o*(.007*Math.sin(T*58)+.02*(cat.er||1));atx+=o*.0012*Math.sin(T*63);if(hs>.12&&!cat.hsZ){cat.hsZ=1;const o='50% '+((HC[1]-view[1])/view[3]*100).toFixed(0)+'%',S=(v,x,y)=>({transform:`translate(${x}px,${y}px) scale(${v})`});$('#stage').animate([{...S(1,0,0),transformOrigin:o},{...S(.992,0,-2),transformOrigin:o,offset:.07},{...S(1.075,0,5),transformOrigin:o,offset:.20},{...S(1.07,-2,4),transformOrigin:o,offset:.30},{...S(1.078,2,5),transformOrigin:o,offset:.40},{...S(1.07,-2,4),transformOrigin:o,offset:.50},{...S(1.072,1,5),transformOrigin:o,offset:.62},{...S(1,0,0),transformOrigin:o}],{duration:1700,easing:'ease-out'})}if(hs>.2&&!cat.hsS){cat.hsS=1;hissSound();buzz([40,30,90])}}else{m.hf=0;cat.hsZ=0}}
+  // ---- Ollie has had enough: after the hiss he gets up, walks out of the picture, and comes back from the other side when he feels like it (or is called)
+ {const R=RIG.walk,WK=window.WK;if(R&&WK){
+  if(!cat.wk&&gone&&WK.ok&&T-(cat.hs??-9)>1.75&&T-(cat.hs??-9)<3&&cat.hs!==cat.wkH){cat.wkH=cat.hs;cat.wk={ph:'tail',t:0,x:0,f:0};say('{n}不想理你了',true)}
+  if(cat.wk&&(cat.away===0||PET.id!=='ollie'))cat.wk=null;const w=cat.wk;if(w){cat.away=T+1;cat.stim=0;cat.offence=0;for(const k of ST)g[k]=0;g.lift=0;lid=0;ata=atx=aty=0;w.t+=dt;
+   const KY=R.key,KT=R.t,LAST=R.turn-1,G0=KY[KT.length-6],UP=KT.map((t,i)=>[t,KY[i]]),TE=KT[KT.length-1],DN=UP.map(([t,f])=>[(TE-t)*.86,f]).reverse(),TD=TE*.86,at=(K,t)=>{for(let i=1;i<K.length;i++)if(t<=K[i][0]){const[a,p]=K[i-1],[b,q]=K[i];return p+(q-p)*(t-a)/(b-a)}return K[K.length-1][1]};
+   const Z=.73,X0=.10,V=R.step*Z,vv=V/.95,gof=view[0]+view[2]+.36,gin=X0+.84-view[0],pl=f=>{const k=clamp((f-G0)/(LAST-G0),0,1),q=k*k*(3-2*k);w.s=1-(1-Z)*q;w.x=X0*q},ph=p=>{w.ph=p;w.t=0};
+   if(w.ph==='tail'){if(W.act.x>.985&&(WK.ready(0)&&WK.ready(4)||w.t>2.5))ph('up')}
+   if(w.ph==='up'){w.f=at(UP,w.t);pl(w.f);if(w.t>=TE){ph('out');w.d=0;say('{n}走开了',true)}}
+   else if(w.ph==='out'){w.d+=vv*dt*clamp(w.t/.25,.45,1);w.x=X0+w.d;w.f=R.turn+w.d/V%1*R.loop;w.s=Z;if(w.x>gof){ph('off');w.wait=rnd(4,7)}}
+   else if(w.ph==='off'){w.f=-1;if(w.t>.5)say('点一下，叫{n}回来');if(ptr.down&&w.t>.4&&!w.call){w.call=1;w.wait=Math.min(w.wait,w.t+.9);say('{n}听见了，在想要不要理你',true)}if(w.t>w.wait){ph('in');w.k=Math.ceil(gin/V)*V;w.d=w.k-gin;ptr.blocked=T+1;say(w.call?'好吧，{n}回来了':'{n}自己溜达回来了',true)}}
+   else if(w.ph==='in'){w.d+=vv*dt;const l=w.k-w.d;w.s=Z;if(l<=0){ph('down');w.td=TD;w.f=LAST;pl(LAST)}else{w.x=X0-l;w.f=R.turn+w.d/V%1*R.loop}}
+   else if(w.ph==='down'){w.f=at(DN,w.t);pl(w.f);if(w.t>=TD+.2){cat.wk=null;cat.away=0;cat.hs=-9;cat.swp=0;cat.joy=.12;cat.stim=0;cat.swats=0;cat.tail=T+.6;cat.lastZ=T-9;say('{n}又坐下了',true)}}
+   }m.emp=(m.emp||0)+((w&&w.ph!=='tail'&&!(w.ph==='down'&&w.t>w.td)?1:0)-(m.emp||0))*(1-Math.exp(-dt*45));}}
+ const sw=T-(cat.swatT??-9),swat=!DOG&&sw<(RIG.hit?1.75:1.25);
+ if(RIG.hit){ // the paw comes at the screen: wind up, slap, slide, back, slap again, down. [time, film frame]
+  const K=[[0,0],[.09,0],[.27,6],[.36,5.6],[.45,15],[.60,17],[.80,6],[.88,5.6],[.96,15],[1.16,17],[1.42,6],[1.72,0]];let v=0;if(swat)for(let i=1;i<K.length;i++)if(sw<=K[i][0]){const[a,p]=K[i-1],[b,q]=K[i],x=(sw-a)/(b-a),e=q===15?x*x:x*x*(3-2*x);v=p+(q-p)*e;break}m.hp=v;
+  if(swat){for(const k of ST)g[k]=0;g.lift=0;lid=0;const b=sw>.95?2:sw>.44?1:0;if(sw<.3)ptr.blocked=0;
+   if(b>(cat.swatN||0)){cat.swatN=b;thump(.9);buzz([45,15,60]);kick=1;ptr.blocked=T+.9;if(b===2&&cat.swats>=2)hissSound();
+    $('#stage').animate([{transform:'none'},{transform:'translate(-5px,7px) scale(1.014)'},{transform:'translate(4px,-4px) scale(1.006)'},{transform:'translate(-2px,2px)'},{transform:'none'}],{duration:260,easing:'ease-out'})}}
+ }else if(swat){for(const k of ST)g[k]=0;g.ears=1;lid=0;g.lift=sw<.27?.74:sw<.37?.36:sw<.54?.74:sw<.64?.34:sw<.80?.60:0;
+  const hit=sw>.27&&sw<.40||sw>.53&&sw<.66,b=sw>.53?2:sw>.27?1:0;aty+=hit?.010:-.005;atx+=hit?.006:-.004;ata+=hit?-.05:.03;
+  if(b>(cat.swatN||0)){cat.swatN=b;thump(.5);buzz([25,20,45]);kick=1;ptr.blocked=T+.8;if(b===2&&cat.swats>=2)hissSound()}}
+ if(!DOG&&!swat&&W.lift.x>.46){for(const k of ST)g[k]=0}
+ if(DOG){if(W.lookR.x>.18)g.lookL=0;if(W.lookL.x>.18&&!(g.lookL))g.lookR=0;if(W.lookL.x>.18)g.lookR=0}
+ cat.hop=(cat.hop||0)+(hop-(cat.hop||0))*(1-Math.exp(-dt*30));
+ // springs. A new target also gives a push, so a movement is under way in the first frames instead of creeping off
+ const SPD=DOG?{bliss:11,chin:11,away:14,lift:8,lick:13,pant:11,lookL:11,lookR:11,lapB:13,bark:24}:{bliss:11,chin:11,away:14,cross:18,lift:5,earL:17,earR:17,ears:15};
+ {const c=W.lift,q=swat?9:act==='tap'?9:DOG?2.4:z||want||gone?2.6:1.15;c.r=(c.r??c.x)+clamp(g.lift-(c.r??c.x),-q*dt,q*dt)}
+ {const c=W.act,q=cat.swA||swat?4:PET.id==='dudu'?(gone?.80:.62):DOG?(cat.pat?5:g.act?1.7:1.25):cat.wk?2.6:1.5;c.r=(c.r??c.x)+clamp(g.act-(c.r??c.x),-q*dt,q*dt)}
+ for(const k of CH){const c=W[k],up=g[k]>c.x;let w0=SPD[k]*(up||DOG||z||want?1:.8);const G=k==='lift'||k==='act'?c.r:g[k];if(k==='act')w0=12;if(k==='lift')w0=swat?34:act==='tap'?30:DOG?13:15;
+  if(c.g===undefined)c.g=g[k];if(k!=='lift'&&k!=='act'&&Math.abs(g[k]-c.g)>.3)c.v+=(g[k]-c.g)*w0*(DOG?.3:.55);c.g=g[k];
+  const n=Math.max(1,Math.ceil(dt/.008)),h=dt/n;for(let i=0;i<n;i++){c.v+=(w0*w0*(G-c.x)-(k==='lift'||k==='act'?2:1.86)*w0*c.v)*h;c.x+=c.v*h}if(c.x<0||c.x>1){c.x=clamp(c.x,0,1);c.v=0}if(c.x<.0008&&!g[k])c.x=c.v=0}
+ if(m.blink<0&&T>(cat.nextBlink??=T+1.5)){m.blink=0;cat.nextBlink=T+2.4+Math.random()*4.2;if(Math.random()<.18)cat.nextBlink=T+.34}
+ let bl=0;if(m.blink>=0){m.blink+=dt/.24;bl=m.blink>=1?0:Math.sin(Math.PI*m.blink)**.8;if(m.blink>=1)m.blink=-1}
+ m.lid+=(lid-m.lid)*(1-Math.exp(-dt*(lid>m.lid?17:8)));m.lidOut=Math.max(m.lid,bl);
+ if(T>(cat.nextEar??=T+2)){cat.nextEar=T+1.6+Math.random()*4.5;cat.earSide=Math.random()<.5;cat.ear0=T}
+ const tw=x=>x<0||x>.42?0:Math.sin(x/.42*Math.PI*2)*(1-x/.42),q=tw(T-(cat.ear0??-9))*(DOG?.06:.20),eb=ears*(DOG?.05:-.16),flop=DOG?clamp(m.angV*.05,-.07,.07):0;
+ m.eL+=(eb+flop+(cat.earSide?q:0)-m.eL)*(1-Math.exp(-dt*22));m.eR+=(eb-flop+(cat.earSide?0:q)-m.eR)*(1-Math.exp(-dt*22));
+ {let bk='rest',bp=0;for(const k of CH)if(W[k].x>bp){bk=k;bp=W[k].x}pose.k=bk;pose.p=bp}
+ {const up=T<cat.tail&&!(gone&&cat.style==='ignore')?1:0,w=up?6.5:3.6;tl.v+=(w*w*(up-tl.p)-2*w*tl.v)*dt;tl.p=clamp(tl.p+tl.v*dt,0,1)}
+ // Dudu's tail is its own piece: lashes when cross, whips up out of a hand that touches it, now and then swishes for no reason
+ if(!DOG&&RIG.tail){const on=z==='tail'||T<(cat.tailUp||0);if(z==='tail')cat.tailUp=T+.9;if(T>(cat.swN??=T+3)){cat.sw=T;cat.swN=T+rnd(4.5,10)}const s=T-(cat.sw??-9),sw=s<2.6?Math.sin(s/2.6*Math.PI)**2:0,fast=want==='hiss'||cat.stim>.7?13:10;
+  m.tph=(m.tph||0)+dt*(tl.p>.15||on?fast:3.4);const L=Math.max(tl.p,on?1:0);m.tL=(m.tL||0)+(L-(m.tL||0))*(1-Math.exp(-dt*9));m.tU=(m.tU||0)+((on?1:0)-(m.tU||0))*(1-Math.exp(-dt*12));
+  const k=m.tL,i=1-k;m.wag=-(.34*m.tU+k*(.16+.22*Math.sin(m.tph))+i*sw*(.13-.13*Math.cos(m.tph)));m.wtip=-(k*.36*Math.sin(m.tph-1.25)+i*(.10*Math.sin(T*.8)+sw*.30*Math.sin(m.tph-1.2)));const st=1-clamp(W.act.x*9,0,1);m.wag*=st;m.wtip*=st}
+ const go=(n,on,r)=>m[n]+=((on?1:0)-m[n])*(1-Math.exp(-dt*r));go('press',!!z,24);
+ const hissing=want==='hiss',turned=g.away>0;const mad=hissing||cat.stim>.7;
+ m.amp+=((DOG||RIG.tail?0:tl.p>.3?.030:mad?.022:.0075+cat.joy*.007)-m.amp)*(1-Math.exp(-dt*4));m.spdT+=((mad||tl.p>.3?6:1.6)-m.spdT)*(1-Math.exp(-dt*3));
+ // head follows and leans into the hand
+ let ta=0,tx=0,ty=0;const hx=(view[0]+ptr.x/cw*view[2]-HC[0])*AR,hy=view[1]+ptr.y/chh*view[3]-HC[1];
+ if(!gone){if(z==='head'){ta=clamp(hx*.95,-.13,.13)+clamp(ptr.vx*.05,-.05,.05);tx=clamp(hx*.10,-.012,.012);ty=-.006}else if(z==='chin'){ta=clamp(hx*.8,-.08,.08);ty=.004}else if(good){ta=clamp(hx*.10,-.03,.05)}else if(ptr.seen&&!z&&!ptr.touch)ta=clamp(hx*.10*TR.lean,-.045*Math.max(1,TR.lean),.06*Math.max(1,TR.lean))+(cat.rub||0);if(hissing){ta*=.3;tx=-.006}if(turned)ta*=.2}
+ ta+=ata;tx+=atx;ty+=aty;m.angV+=((ta-m.ang)*130-m.angV*17)*dt;m.ang+=m.angV*dt;m.nx+=(tx-m.nx)*(1-Math.exp(-dt*12));m.ny+=(ty-m.ny)*(1-Math.exp(-dt*12));
+ m.purr+=((gone||hissing?0:clamp((cat.joy-.10)*1.5,0,1)*(z?1:.55))-m.purr)*(1-Math.exp(-dt*(mad?9:1.8)));
+ // skin and fur
+ // ---- fur under the fingers. The skin gives a little; the hair is combed the way the hand goes, in finger-wide furrows,
+ // stays combed for a moment behind the hand, then springs up again lock by lock
+ const cx=(view[0]+ptr.x/cw*view[2]),cy=(view[1]+ptr.y/chh*view[3]),on=z&&T>ptr.blocked?1:0,face=z==='head'||z==='chin'?.6:z==='eye'?.2:1;
+ if(on){m.gx+=ptr.vx*dt;m.gy+=ptr.vy*dt;const L=Math.hypot(m.gx,m.gy),mx=.0105;if(L>mx){m.gx*=mx/L;m.gy*=mx/L}const e=Math.exp(-dt*3);m.gx*=e;m.gy*=e}else m.gx=m.gy=0;
+ {const sp=Math.hypot(ptr.vx,ptr.vy),k=1-Math.exp(-dt*22);if(sp>.03){m.cx+=(ptr.vx/sp-m.cx)*k;m.cy+=(ptr.vy/sp-m.cy)*k}}
+ const drive=on*clamp(sp/.22,0,1),h=Math.min(dt,.05)/2,brz=T*1.7;
+ // sweep the whole path since the last frame, so a fast hand leaves no gaps
+ const ox=on&&m.on?m.hx:cx,oy=on&&m.on?m.hy:cy,sx=(cx-ox)*AR,sy=cy-oy,sl=sx*sx+sy*sy;m.hx=cx;m.hy=cy;m.on=on;
+ for(let j=0,i=0;j<GY;j++)for(let q=0;q<GX;q++,i++){const px=((q+.5)/GX-ox)*AR,py=(j+.5)/GY-oy,a=i*4,b=i*4;let x=F[a],y=F[a+1],c=F[a+2],d=F[a+3],vx=V[b],vy=V[b+1],vc=V[b+2],vd=V[b+3];
+  let gs=0,gc=0;if(on){const tt=sl>1e-9?clamp((px*sx+py*sy)/sl,0,1):1,dx=px-sx*tt,dy=py-sy*tt,r2=dx*dx+dy*dy;if(r2<.02){gs=Math.exp(-r2/.0060)*face;const ac=dx*-m.cy+dy*m.cx;gc=Math.exp(-r2/.0026)*(.62+.38*Math.cos(ac*250))*drive}}
+  if(!gs&&!gc&&Math.abs(x)+Math.abs(y)+Math.abs(c)+Math.abs(d)+Math.abs(vx)+Math.abs(vy)+Math.abs(vc)+Math.abs(vd)<2e-4){F[a]=F[a+1]=F[a+2]=F[a+3]=V[b]=V[b+1]=V[b+2]=V[b+3]=0;continue}
+  const Kk=on?420:150,Cc=on?36:13,lk=.75+.5*RN[i],Kc=10*lk*FURK,Dc=3.9*lk;
+  for(let s=0;s<2;s++){vx+=((m.gx*gs-x)*Kk-vx*Cc)*h;vy+=((m.gy*gs-y)*Kk-vy*Cc)*h;x+=vx*h;y+=vy*h;
+   if(gc>.02){const e=1-Math.exp(-h*34*gc);c+=(m.cx*1.05-c)*e;d+=(m.cy*1.05-d)*e;vc*=1-e;vd*=1-e}
+   const hold=1-Math.min(1,gc*3);vc+=(-c*Kc-vc*Dc)*h*hold;vd+=(-d*Kc-vd*Dc)*h*hold;c+=vc*h*hold;d+=vd*h*hold}
+  F[a]=x;F[a+1]=y;F[a+2]=c;F[a+3]=d;V[b]=vx;V[b+1]=vy;V[b+2]=vc;V[b+3]=vd}
+ // sound follows the hand
+ if(ac){const n=ac.currentTime;purrG.gain.setTargetAtTime(DOG?0:m.purr*.85,n,.12);rubG.gain.setTargetAtTime(z?clamp(sp*.05,0,.05):0,n,.04);rubF.frequency.setTargetAtTime(900+clamp(sp,0,2)*900,n,.05)}
+ if(m.purr>.3&&z&&T-(cat.bz||0)>.32){cat.bz=T;buzz([12,28,12,28,12])}
+}
+let phase=0,hx=0,hy=0,hr=0,hb=-62,hold='';
+// where the arm comes from, so the hand never covers the face it is petting
+const ARM={eye:-100,head:-112,chin:-34,chest:-58,belly:-62,back:-104,rump:-104,tail:-46,pawR:-52,pawL:-52,hind:-52};
+function draw(dt){
+ if(goal)for(let i=0;i<4;i++)view[i]+=(goal[i]-view[i])*(1-Math.exp(-dt*7));
+ phase+=dt*m.spdT;const wv=new Float32Array(ST.length),av=new Float32Array(ST.length);let sum=0;
+ ST.forEach((k,i)=>{const x=W[k].x;wv[i]=x;const t=clamp((x-.22)/.56,0,1);av[i]=t*t*(3-2*t);sum+=av[i]});if(sum>1)for(let i=0;i<av.length;i++)av[i]/=sum;
+ // slow drifting that never quite repeats: weight from one side to the other, head never nailed in place
+ const n1=Math.sin(T*.83)*.5+Math.sin(T*.37+1)*.35+Math.sin(T*1.41+2)*.15,n2=Math.sin(T*.61+4)*.55+Math.sin(T*1.13+1)*.3+Math.sin(T*.29)*.3,K=DOG?1.6:1;
+ const shy=T<(cat.shy||0)?1:0;cat.shyK=(cat.shyK||0)+(shy-(cat.shyK||0))*(1-Math.exp(-dt*8));const hx0=view[0]+ptr.x/cw*view[2]-HC[0],far=T>=cat.away?1:0;
+ m.grx=m.eye*.0044*far;m.gry=m.eyeY*.0018*far;
+ gl.uniform4f(u.view,...view);gl.uniform1f(u.t,phase);gl.uniform1f(u.tm,gl.drawingBufferHeight);gl.uniform1f(u.amp,m.amp);gl.uniform1f(u.breath,Math.sin(T*(1.9-cat.joy*.4))+(DOG?.55*Math.sin(m.tg):0));gl.uniform1f(u.press,m.press);
+ gl.uniform1fv(U0.w,wv);gl.uniform1fv(U0.a,av);const hd_=DOG?1:1-clamp((W.lift.x-.38)/.12,0,1);gl.uniform1f(u.lift,W.lift.x);gl.uniform1f(u.cf,W.lift.x*RIG.clip.top+(DOG?0:m.lkf||0));gl.uniform1f(u.cf3,RIG.hit?m.hp||0:0);gl.uniform1f(u.cf2,RIG.act?W.act.x*RIG.act.top+(m.pk||0):0);gl.uniform1f(u.lapf,DOG?(m.lapf||0)%RIG.lap.n:m.hf||0);gl.uniform1f(u.lid,clamp(m.lidOut*hd_*((m.hp||0)>.3?0:1)*(PET.id==='ollie'?1:1-clamp(W.act.x*12,0,1)),0,1));gl.uniform1f(u.earL,m.eL);gl.uniform1f(u.earR,m.eR);
+ gl.uniform1f(u.ang,m.ang+.014*K*n1+(DOG?.045:.034)*m.look-.05*cat.shyK*(hx0<0?-1:1));gl.uniform2f(u.gaze,m.grx,m.gry);
+ gl.uniform2f(u.nudge,m.nx+.0022*K*n1+.0075*m.look,m.ny+.0016*n2+.0012*Math.sin(T*1.9));gl.uniform2f(u.hand,ptr.x/cw,ptr.y/chh);
+ gl.uniform1f(u.sway,.0030*K*n2+.0022*m.look);gl.uniform1f(u.hips,DOG?.0052*m.wl*Math.sin(m.wp-.5):0);gl.uniform1f(u.hop,cat.hop||0);gl.uniform1f(u.tongue,DOG?(.10+.10*Math.sin(m.tg))*(1-clamp(W.act.x*12,0,1)):0);gl.uniform1f(u.wag,DOG?-.22+(.08+.28*Math.min(m.wl,1.2))*Math.sin(m.wp):m.wag||0);gl.uniform1f(u.wtip,DOG?.10*m.wl*Math.sin(m.wp-.9):m.wtip||0);
+
+ gl.uniform1f(u.empty,m.emp||0);if(window.WK)WK.draw();
+ const J=DOG?0:m.purr*.0004;gl.uniform2f(u.jit,Math.sin(T*151)*J*.5,Math.sin(T*163)*J*.5);
+ gl.activeTexture(gl.TEXTURE10);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,GX,GY,gl.RGBA,gl.FLOAT,F);gl.drawArrays(gl.TRIANGLES,0,3);
+ // hand (mouse only: on a phone your own finger is the hand)
+ kick*=Math.exp(-dt*5);hx=ptr.x;hy=ptr.y;hr+=(clamp(ptr.vx*5,-11,11)-hr)*(1-Math.exp(-dt*9));
+ const over=NAME[regionAt(view[0]+ptr.x/cw*view[2],view[1]+ptr.y/chh*view[3])];if(over)hold=over;hb+=((ARM[hold]||-62)-hb)*(1-Math.exp(-dt*6));
+ const lift=1-m.press;const vis=ptr.seen&&!ptr.touch;handEl.style.opacity=vis?1:0;shadeEl.style.opacity=vis?.30-lift*.14:0;
+ const X=hx-hs*.603+kick*70+lift*5,Y=hy-hs*.4412+kick*60-lift*4+Math.sin(T*70)*kick*5,tr=`rotate(${hb+hr}deg) scale(${1+lift*.04})`;
+ handEl.style.transform=`translate(${X}px,${Y}px) ${tr}`;shadeEl.style.transform=`translate(${X+4+lift*10}px,${Y+7+lift*15}px) ${tr}`;
+}
+const wc=$('#wave'),wx=wc.getContext('2d');
+function wave(){const d=Math.min(devicePixelRatio||1,2),w=wc.clientWidth,h=wc.clientHeight;if(wc.width!==w*d){wc.width=w*d;wc.height=h*d}wx.setTransform(d,0,0,d,0,0);wx.clearRect(0,0,w,h);wx.beginPath();
+ for(let i=0;i<=w;i+=1.5){const e=Math.sin(Math.PI*i/w);const y=h/2+Math.sin(i*.55+T*26)*e*e*m.purr*12*(.55+.45*Math.sin(T*2-i*.02));i?wx.lineTo(i,y):wx.moveTo(i,y)}wx.strokeStyle='#8b7460';wx.lineWidth=1.6;wx.stroke()}
+let prev=performance.now();function frame(n){const raw=n-prev;if(raw>21&&raw<120&&document.visibilityState==='visible'){if(++slow>45&&Q_>1.25){Q_-=.375;slow=0;size()}}else slow=Math.max(0,slow-.5);const dt=clamp((n-prev)/1000,.001,.05);prev=n;T+=dt;step(dt);draw(dt);wave();requestAnimationFrame(frame)}
+const place=(e,jump)=>{ptr.x=e.clientX;ptr.y=e.clientY;ptr.touch=e.pointerType==='touch';if(jump||!ptr.seen){hx=ptr.x;hy=ptr.y;ptr.lx=ptr.x/cw*view[2]*AR;ptr.ly=ptr.y/chh*view[3];ptr.vx=ptr.vy=0}ptr.seen=true};
+let active=null;
+cv.addEventListener('pointerdown',e=>{if(active!==null)return;active=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch(_){}place(e,e.pointerType==='touch');ptr.down=true;audio()});
+cv.addEventListener('pointermove',e=>{if(active===null||e.pointerId===active)place(e)});
+const up=e=>{if(e.pointerId!==active)return;active=null;ptr.down=false;audio()};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('pointerleave',()=>{if(!ptr.down)ptr.seen=false});cv.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
+const ui=$('#ask'),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e},link=(x,f)=>{const b=el('button','',x);b.onclick=f;return b};
+for(const id in PETS){const b=el('button','',PETS[id].name);b.setAttribute('aria-pressed',id===PET.id);b.onclick=()=>{if(id!==PET.id){location.hash=id;location.reload()}};$('#who3').append(b)}document.title='摸摸'+PET.name;cv.setAttribute('aria-label',PET.name+'，一只'+PET.look+'，正坐着等你摸');
+const panel=(...kids)=>{ui.replaceChildren(...kids);ui.hidden=false;const was=asking;asking=true;document.body.classList.add('asking');if(!was)size('glide')};
+const shut=msg=>{ui.hidden=true;asking=false;document.body.classList.remove('asking');size('glide');cat.stim=0;cat.offence=0;cat.away=0;cat.want='';sayMsg='';say(msg||'按住{n}，慢慢摸',true)};
+const row=(...b)=>{const d=el('div','b');d.append(...b);return d};
+const options=(q,then)=>{const d=el('div','o');for(const o of q.o){const b=el('button','',o[1]);b.setAttribute('aria-pressed',saved.traits[q.k]===o[0]);b.onclick=()=>{saved.traits[q.k]=o[0];store();then()};d.append(b)}return d};
+function quiz(i){if(i>=QS.length){saved.done=true;store();return card()}const q=QS[i],b=[];if(i)b.push(link('上一题',()=>quiz(i-1)));b.push(link('跳过',()=>{delete saved.traits[q.k];store();quiz(i+1)}));if(!i)b.push(link('直接开始摸',()=>{saved.done=true;store();shut()}));
+ panel(el('p','n',`${i+1} / ${QS.length}`),el('h2','',q.q),options(q,()=>quiz(i+1)),row(...b))}
+function cardText(){const L=k=>(pick(k)||[])[3],main=[(L('cling')||'')+PET.look,L('fave'),L('belly')].filter(Boolean),rest=[L('stamina'),L('upset'),L('talk')].filter(Boolean);
+ return Object.keys(saved.traits).length?[main.join('，'),rest.join('，')]:['原装'+PET.look,'按'+PET.name+'本来的脾气来']}
+function card(){const[a,b]=cardText();const go=el('button','go','开始摸');go.onclick=()=>shut();panel(el('p','n',PET.name+'的性格卡'),el('h2','',a),el('p','t',b),go,row(link('重新选',()=>quiz(0)),link('恢复原装',()=>{saved.traits={};store();card()})))}
+function fix(k){const q=QS.find(q=>q.k===k);if(!q)return which();panel(el('p','n','它其实是这样的'),el('h2','',q.q),options(q,()=>shut('记住了，再摸摸看')),row(link('是别的不对',which),link('算了',()=>shut())))}
+function which(){const d=el('div','o');for(const q of QS)d.append(link(q.short,()=>fix(q.k)));panel(el('p','n','改一项就行'),el('h2','','哪里不像它？'),d,row(link('算了',()=>shut())))}
+$('#who').onclick=()=>card();$('#fix').onclick=()=>fix(cat.why);
+$('#say').textContent='按住'+PET.name+'，慢慢摸';if(!saved.done)quiz(0);size();
+window.__dudu={W,cat,ptr,m,pet:PET.id,say:()=>sayMsg,meows:()=>meows,set:t=>{saved.traits=t;applyTraits();Object.assign(cat,{act:'',nextAct:undefined,lapTill:0,joy:0,stim:0,offence:0,away:0,want:'',wantTill:0,why:'',alone:0,nextMeow:undefined})},shut,fix,TR:()=>TR,tick:dt=>{T+=dt;step(dt);draw(dt)},pose,tl,cat,m,ptr,F,view:()=>view,audio:()=>ac&&ac.state,zone:()=>zone};
+requestAnimationFrame(frame);
+// Ollie on foot: see-through drawings on a sheet of their own above the scene
+if(RIG.walk){const R=RIG.walk,c=document.createElement('canvas'),x=c.getContext('2d');c.id='walk';c.style='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:none';cv.after(c);const B=[],F={};let lastI=0,busy={};
+ const need=i=>{if(F[i]||busy[i]||!B[i])return;busy[i]=1;createImageBitmap(B[i]).then(b=>{delete busy[i];F[i]=b},()=>{delete busy[i]})};
+ // only a handful of drawings are unpacked at a time, the next few always ahead of where he is
+ const ahead=(i,ph)=>{const k=new Set;for(let j=0;j<14;j++){let q=ph==='down'?i-j:i+j;if(ph==='out'||ph==='in')q=R.turn+(((q-R.turn)%R.loop)+R.loop)%R.loop;if(ph==='in'&&j>5)q=R.turn-1-(j-6);if(ph==='off')q=R.turn+j;if(q>=0&&q<R.n){k.add(q);need(q)}}for(const f in F)if(!k.has(+f)&&+f!==lastI){F[f].close();delete F[f]}};
+ window.WK={ok:false,F,warm(){for(let j=0;j<14;j++)need(j)},ready:i=>!!F[i],draw(){const w=cat.wk;if(!w){if(c.style.display!=='none'){c.style.display='none';c.width=c.height=1;for(const f in F){F[f].close();delete F[f]}}return}
+  if(w.ph==='tail'){ahead(0,'up');return}if(w.f<0){ahead(0,'off');c.style.display='none';return}
+  if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height}c.style.display='block';const X=c.width/view[2],Y=c.height/view[3],i=Math.min(R.n-1,Math.floor(w.f+(w.ph==='out'||w.ph==='in'?0:.5))),s=w.s,b=R.box,ax=.45,ay=R.floor;ahead(i,w.ph);
+  if(F[i])lastI=i;const f=F[lastI];if(!f)return;
+  x.clearRect(0,0,c.width,c.height);x.drawImage(f,((ax+(b[0]-ax)*s+w.x)-view[0])*X,((ay-(1-s)*.16+(b[1]-ay)*s)-view[1])*Y,b[2]*s*X,b[3]*s*Y)}};
+ setTimeout(async()=>{for(let i=0;i<R.n;i++){const q=PET.id+'_walk'+String(i).padStart(2,'0')+'.webp';B[i]=await(await fetch(EMB[q])).blob();delete EMB[q]}WK.ok=true},900)}}
+</script></body></html>
