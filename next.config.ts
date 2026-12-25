@@ -16,7 +16,7 @@ const nextConfig: NextConfig = {
         source: "/trading/game/art/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=86400" }]
       },
-      // The petting page: one picture pack per animal, named by its content.
+      // The petting pages (/mypets, /pets): one picture pack per animal, named by its content.
       {
         source: "/pet/pack/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }]
@@ -27,6 +27,8 @@ const nextConfig: NextConfig = {
   // browsers and shared conversations still hold the old addresses.
   async redirects() {
     return [
+      // The petting page moved when a second one, with ordinary cats, came along.
+      { source: "/pet", destination: "/mypets", permanent: false },
       {
         source: "/avatars/:name([^/]+)\\.(png|jpg|jpeg)",
         destination: "/avatars/:name.webp",
@@ -38,7 +40,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/trading/game", destination: "/trading/game/index.html" },
       { source: "/trading/game/", destination: "/trading/game/index.html" },
-      { source: "/pet", destination: "/pet/index.html" }
+      { source: "/mypets", destination: "/mypets/index.html" },
+      { source: "/pets", destination: "/pets/index.html" }
     ];
   }
 };
