@@ -292,7 +292,7 @@ function touch(dt){if(cat.wk){ptr.z='';return null}
  if(T<cat.away){if(z&&zoneT>.25)say({ignore:'{n}装作没感觉到',tail:'{n}还在甩尾巴',hiss:'{n}还在生气'}[cat.style]);return z}
  if(!z)return z;
  const nice=clamp(sp/.35,.12,1)*(sp>1.9?-.6:1); // slow strokes are best; frantic rubbing is not
- const good=(k)=>{cat.joy=clamp(cat.joy+dt*k*TR.joy*nice*.22,0,1);cat.stim+=dt*.026*TR.tire*(sp>1.9?3:1)};
+ const good=(k)=>{cat.joy=clamp(cat.joy+dt*k*TR.joy*nice*.22,0,1);cat.stim+=dt*.013*TR.tire*(sp>1.9?2:1)};
  if(DOG){const wag=()=>{cat.wag=T+.6};
   if(z==='eye'){ask('dodge',1,.45);if(zoneT>.15)say('{n}眨眨眼，躲开了')}
   else if(z==='head'){cat.why='fave';good(TR.likes.head);wag();ask('happy',.55+.45*cat.joy,.55);say(sp>1.9?'揉得好用力，{n}晃了晃':cat.joy>.5?'{n}眯着眼，不想你停':'{n}把头凑过来了')}
