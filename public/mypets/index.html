@@ -25,7 +25,7 @@ nav{display:flex;gap:18px}
 #who3{display:flex;gap:18px}#who3 button{font:400 20px/1 "Songti SC","Noto Serif SC",serif;color:#75604d;text-decoration:none;padding:12px 0}
 #who3 button[aria-pressed=true]{color:var(--ink);font-weight:700;border-bottom:2px solid var(--ink)}
 @media(max-width:420px){#who3{gap:14px}#who3 button{font-size:18px}nav{gap:12px}}
-#fix{margin-top:2px}#lie{position:fixed;right:14px;top:62px;text-decoration:none;font:500 16px/1 -apple-system,'PingFang SC',sans-serif;min-height:44px;padding:0 18px;border-radius:22px;background:#fffaf2;color:var(--ink);box-shadow:0 1px 0 #d9c3a5,0 0 0 1px #dcc7aa}#lie[hidden],.asking #lie{display:none}#lie:disabled{opacity:.45}
+#fix{margin-top:2px}#pose{position:fixed;right:14px;top:62px;display:flex;padding:3px;border-radius:24px;background:#fffaf2;box-shadow:0 1px 0 #d9c3a5,0 0 0 1px #dcc7aa}#pose button{text-decoration:none;font:500 15px/1 -apple-system,'PingFang SC',sans-serif;min-height:44px;padding:0 13px;border-radius:21px;background:none;color:var(--ink);white-space:nowrap}#pose button[aria-pressed=true]{background:#ecd9bd}#pose[hidden],.asking #pose{display:none}
 #meow{position:fixed;left:0;top:0;font-size:22px;opacity:0;pointer-events:none;white-space:nowrap}
 #ask{position:fixed;left:0;right:0;bottom:0;height:236px;padding:6px 20px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;text-align:center}
 #ask[hidden]{display:none}
@@ -45,7 +45,7 @@ body.asking footer{visibility:hidden}
 <canvas id="stage" role="img" aria-label="猫"></canvas>
 <img id="shade" alt=""><img id="hand" alt="">
 <header><div id="who3" role="group" aria-label="选一只"></div><nav><button id="who">性格</button><button id="snd" aria-pressed="true">声音：开</button></nav></header>
-<footer><p id="say" aria-live="polite"></p><canvas id="wave" aria-hidden="true"></canvas><button id="lie" hidden></button><button id="fix">它不会这样</button></footer>
+<footer><p id="say" aria-live="polite"></p><canvas id="wave" aria-hidden="true"></canvas><div id="pose" role="group" aria-label="姿势" hidden></div><button id="fix">它不会这样</button></footer>
 <div id="meow" aria-hidden="true"></div>
 <section id="ask" aria-label="性格选择" hidden></section>
 <div id="err"></div>
@@ -84,7 +84,7 @@ const VS=`#version 300 es
 in vec2 p;out vec2 s;void main(){s=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0,1);}`;
 const FS3=`#version 300 es
 precision highp float;precision highp sampler2DArray;in vec2 s;out vec4 o;const int NS=${ST.length};
-uniform vec4 view2;uniform vec3 bg2[8];uniform float mixb;uniform vec4 view,eye0,eye1,ear0,ear1,head,neck,chest,tl4,tbox,tong;uniform vec3 bg[8];uniform vec4 cbox,mbox,abox,hbox;uniform vec2 troot,face;
+uniform vec4 view2;uniform vec3 bg2[8];uniform float mixb;uniform vec4 view,eye0,eye1,ear0,ear1,head,neck,chest,tl4,tbox,tong;uniform vec3 bg[8];uniform vec4 cbox,mbox,abox,hbox;uniform vec2 troot,face;uniform float notail;
 uniform float lift,cf,cf2,cf3,lapf;uniform float t,amp,ang,breath,press,lid,earL,earR,sh,sway,hop,hips,tongue,furL,wag,wtip,tm,empty;uniform float w[NS],a[NS];uniform vec2 nudge,hand,jit,gaze;
 uniform sampler2D plate,reg,field,strand,tail;uniform sampler2DArray SA,FA,CA,CM,LA,AA,AM,HA,HM;const int LI=${DOG?ST.indexOf('lapB'):ST.indexOf('cross')},EI=${ST.indexOf('earL')};const float CN=${RIG.clip.n}.,HN=${RIG.hit?RIG.hit.n:1}.,AN=${RIG.act?RIG.act.n:1}.,LN=${RIG.lap?RIG.lap.n:1}.;float cM;
 const float AR=${AR.toFixed(5)};
@@ -132,7 +132,7 @@ void main(){
  float ld=max(0.,log2(view.w/tm*float(textureSize(tail,0).y)/max(tbox.w,.01))-.3);
  if(tbox.z>0.){vec2 q=(vt-tbox.xy)/tbox.zw;if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){float e=smoothstep(0.,.05,q.x)*smoothstep(1.,.95,q.x)*smoothstep(0.,.05,q.y)*smoothstep(1.,.95,q.y);
   float qx=clamp(q.x,.004,.996)/3.;vec4 nt=vec4(textureLod(tail,vec2(qx,q.y),ld).rgb,textureLod(tail,vec2(1./3.+qx,q.y),ld).r);vec2 p=iso(vt-troot);float rr=length(p),th=wag*smoothstep(.0,.17,rr)+wtip*smoothstep(.07,.18,rr);p=rot(-th)*p;vec2 z=(troot+vec2(p.x/AR,p.y)-tbox.xy)/tbox.zw;
-  vec4 T=z.x>.004&&z.x<.996&&z.y>0.&&z.y<1.?textureLod(tail,vec2((2.+z.x)/3.,z.y),ld):vec4(0);vec3 k=nt.rgb;k*=1.-.13*textureLod(tail,vec2((2.+clamp(z.x,.03,.97))/3.,clamp(z.y-.055,0.,1.)),4.5).a*smoothstep(.62,.80,q.y)*(1.-nt.a);
+  vec4 T=z.x>.004&&z.x<.996&&z.y>0.&&z.y<1.?textureLod(tail,vec2((2.+z.x)/3.,z.y),ld)*(1.-notail):vec4(0);vec3 k=nt.rgb;k*=1.-.13*textureLod(tail,vec2((2.+clamp(z.x,.03,.97))/3.,clamp(z.y-.055,0.,1.)),4.5).a*smoothstep(.62,.80,q.y)*(1.-nt.a);
   k=mix(k*(1.-T.a)+T.rgb,nt.rgb,nt.a);k=mix(k,c,smoothstep(.35,.9,clipAt(vt).a));c=mix(c,k,e);}}
  // ---- light on combed fur: hairs that lean towards the window shine, hairs that lean away go dark, and ruffled locks part
  // where an ear or the tail has moved away there is only wall, and a wall has no fur to shine
@@ -160,7 +160,7 @@ const regionAt=(x,y)=>{if(x<0||y<0||x>=1||y>=1)return 0;return Math.round(RD[((y
 const sh=(ty,s)=>{const o=gl.createShader(ty);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
 const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS3));gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(P));gl.useProgram(P);
 gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const pl=gl.getAttribLocation(P,'p');gl.enableVertexAttribArray(pl);gl.vertexAttribPointer(pl,2,gl.FLOAT,false,0,0);
-const U=n=>gl.getUniformLocation(P,n),u={};['view','t','amp','ang','breath','press','nudge','hand','jit','gaze','lid','earL','earR','w','a','eye0','eye1','ear0','ear1','head','neck','chest','tl4','lift','cbox','mbox','abox','hbox','cf','cf2','cf3','lapf','sh','sway','hop','hips','tongue','furL','wag','wtip','tm','empty','tbox','tong','troot','face','view2','mixb'].forEach(n=>u[n]=U(n));
+const U=n=>gl.getUniformLocation(P,n),u={};['view','t','amp','ang','breath','press','nudge','hand','jit','gaze','lid','earL','earR','w','a','eye0','eye1','ear0','ear1','head','neck','chest','tl4','lift','cbox','mbox','abox','hbox','cf','cf2','cf3','lapf','sh','sway','hop','hips','tongue','furL','wag','wtip','tm','empty','tbox','tong','troot','face','view2','mixb','notail'].forEach(n=>u[n]=U(n));
 const par=()=>{gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)};
 const tex=(i,img,mip)=>{gl.activeTexture(gl.TEXTURE0+i);const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);if(img)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB8,gl.RGB,gl.UNSIGNED_BYTE,img);par();gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)};
 const FW=RIG.fw,FH=RIG.fh,A2=gl.TEXTURE_2D_ARRAY,D2=gl.TEXTURE_2D;
@@ -188,7 +188,7 @@ let Q_=2,slow=0,view=[0,0,1,1],goal=null,cw=1,chh=1,asking=false;
 const viewFor=R=>{const [X0,X1,Y0,Y1]=R.vb,top=64,bot=asking?244:cw<760?136:96,sc=Math.min(cw/((X1-X0)*AR),(chh-top-bot)/(Y1-Y0)),w=cw/(sc*AR),h=chh/sc,cx=(X0+X1)/2,cy=(Y0+Y1)/2;return [cx-w/2,cy-h*((top+(chh-top-bot)/2)/chh),w,h]}; // px per picture height
 function size(ev){const dpr=Math.min(devicePixelRatio||1,Q_);cw=innerWidth;chh=innerHeight;cv.width=cw*dpr;cv.height=chh*dpr;gl.viewport(0,0,cv.width,cv.height);
  // keep the whole cat and tail in frame: x .16–1.0, y .13–.92 of the picture
- goal=viewFor(RIG);if(ev!=='glide')view=goal.slice();const sc=chh/goal[3];
+ goal=viewFor(RIG);if(window.FM&&FM.on)goal=view;else if(ev!=='glide')view=goal.slice();const sc=chh/goal[3];
  hs=clamp(sc*.15,84,190);handEl.style.width=shadeEl.style.width=hs+'px'}
 let hs=200;const handEl=$('#hand'),shadeEl=$('#shade');handEl.src=shadeEl.src=im.hand.src;addEventListener('resize',size);size();
 
@@ -230,7 +230,7 @@ function cross(msg){const s=TR.upset||'hiss';if(s==='hiss')return hiss(msg);offe
 
 function hiss(msg){ask('hiss',.3,1.9);cat.hs=T;cat.hsS=0;say(msg,true);cat.tail=T+1.6;ptr.blocked=T+.7;kick=1;offend(1.1)}
 let kick=0,zone='',zoneT=0;
-function touch(dt){if(cat.wk){ptr.z='';return null}const lying=RIG.clip.none&&!RIG.back&&PET.id==='dudu';ptr.z_='';
+function touch(dt){if(window.FM&&FM.on)return FM.touch(dt);if(cat.wk){ptr.z='';return null}const lying=RIG.clip.none&&!RIG.back&&PET.id==='dudu';ptr.z_='';
  const x=view[0]+ptr.x/cw*view[2],y=view[1]+ptr.y/chh*view[3];
  const hot=ptr.down&&T>ptr.blocked;let z=hot?NAME[regionAt(x,y)]||'':'';
  // a hand passing over the eye is just stroking the face: it blinks. Only a hand that stays there makes it turn away
@@ -277,10 +277,10 @@ function step(dt){
  ptr.vx+=(clamp((px-ptr.lx)/dt,-5,5)-ptr.vx)*k;ptr.vy+=(clamp((py-ptr.ly)/dt,-5,5)-ptr.vy)*k;ptr.lx=px;ptr.ly=py;
  const z=touch(dt),good=['head','chin','chest','back','rump'].includes(z),sp=Math.hypot(ptr.vx,ptr.vy),gone=T<cat.away;
  if(!z){cat.stim=Math.max(0,cat.stim-dt*.05);cat.joy=Math.max(0,cat.joy-dt*.07);cat.offence=Math.max(0,cat.offence-dt*.09*TR.forgive)}
- if(!z&&T-sayT>5&&!asking&&!RIG.back&&!cat.wk){if(!gone)say(cat.joy>.35?'{n}还在回味':['按住{n}，慢慢摸','试试下巴','顺着后背往下摸'][Math.floor(T/9)%3])}
+ if(!z&&T-sayT>5&&!asking&&!RIG.back&&!cat.wk&&!(window.FM&&FM.busy)){if(!gone)say(cat.joy>.35?'{n}还在回味':['按住{n}，慢慢摸','试试下巴','顺着后背往下摸'][Math.floor(T/9)%3])}
  {const X=(view[0]+ptr.x/cw*view[2]-HC[0])*AR,Y=view[1]+ptr.y/chh*view[3]-HC[1],near=!z&&!gone&&ptr.seen&&!ptr.down&&!ptr.touch&&Math.hypot(X,Y)<.24;
  cat.alone=z||gone||asking?0:(cat.alone||0)+dt;cat.rub=0;
- if(TR.seek>0&&!DOG&&!gone&&!asking){ // rubs against a hand held near it, and asks by itself when left alone
+ if(TR.seek>0&&!DOG&&!gone&&!asking&&!(window.FM&&FM.busy)){ // rubs against a hand held near it, and asks by itself when left alone
   if(near||(cat.alone>5&&cat.alone%18<2.2)){ask('happy',.55,.4);cat.rub=.07*Math.sin(T*3.4);if(cat.alone>.4){cat.why='cling';say(near?'{n}主动过来蹭你的手':'{n}蹭过来，想让你摸')}}}
  if(TR.meow&&!DOG&&!asking&&!gone&&(cat.nextMeow=cat.nextMeow??T+TR.meow*.6)<T){cat.nextMeow=T+TR.meow*(.7+Math.random()*.7);meow((PET.voice||[['喵～','咪','嗯喵～'],['喵？','喵喵','喵～']])[z?0:1])}}
  // ---- what each expression should be doing right now; every one eases there by itself
@@ -299,7 +299,7 @@ function step(dt){
  // the first touch is answered at once: the near ear flicks and the head tips into the hand
  if(z&&!cat.pz&&!gone){const l=view[0]+ptr.x/cw*view[2]<HC[0];cat.earSide=l;cat.ear0=T;m.angV+=(l?1:-1)*(DOG?.75:.45);if(z!=='tail')m.tapT=T}cat.pz=z;{const q=T-(m.tapT??-9);if(q<.5)aty-=(DOG?.006:.0035)*Math.sin(q/.5*Math.PI)}
  // ---- a hand on an ear: that ear folds flat out of the way. Keep at it and both go down, the head shakes, and it minds
- {let er=0;if(ptr.down&&T>ptr.blocked&&!gone&&!RIG.back){const x=view[0]+ptr.x/cw*view[2],y=view[1]+ptr.y/chh*view[3];for(const[sd,e]of[[-1,RIG.ear0],[1,RIG.ear1]]){const ax=(e[2]-e[0])*AR,ay=e[3]-e[1],qx=(x-e[0])*AR,qy=y-e[1],L=ax*ax+ay*ay,k=clamp((qx*ax+qy*ay)/L,.22,1.15),d=Math.hypot(qx-ax*k,qy-ay*k);if(d<(cat.er===sd?.040:.030))er=sd}}
+ {let er=0;if(ptr.down&&T>ptr.blocked&&!gone&&!RIG.back&&!(window.FM&&FM.on)){const x=view[0]+ptr.x/cw*view[2],y=view[1]+ptr.y/chh*view[3];for(const[sd,e]of[[-1,RIG.ear0],[1,RIG.ear1]]){const ax=(e[2]-e[0])*AR,ay=e[3]-e[1],qx=(x-e[0])*AR,qy=y-e[1],L=ax*ax+ay*ay,k=clamp((qx*ax+qy*ay)/L,.22,1.15),d=Math.hypot(qx-ax*k,qy-ay*k);if(d<(cat.er===sd?.040:.030))er=sd}}
   if(er){cat.erT=(cat.er===er?cat.erT||0:0)+dt;cat.erOff=T+.22}else if(T>(cat.erOff||0)){if(cat.er&&!DOG){cat.earSide=cat.er<0;cat.ear0=T+.1}cat.erT=0}
   if(er||T>(cat.erOff||0))cat.er=er;const E=cat.er;
   if(E&&DOG){if(cat.erT>.25&&T>(cat.shakeN||0)){cat.shakeN=T+2.6;cat.shake=T;say('{n}甩了甩耳朵',true)}}
@@ -315,9 +315,9 @@ function step(dt){
  m.eye+=(lt-m.eye)*(1-Math.exp(-dt*16));m.eyeY+=(ly-m.eyeY)*(1-Math.exp(-dt*16));
  m.lookV+=((lt-m.look)*30-m.lookV*9)*dt;m.look+=m.lookV*dt;
  let act=cat.act||'';if(act!=='groom'&&m.lkf>0){m.lkf+=dt*RIG.clip.nl*4;if(m.lkf>=RIG.clip.nl)m.lkf=0}const start=(a,d)=>{act=cat.act=a;cat.did=a;cat.act0=T;cat.actEnd=T+d;cat.side=Math.random()<.5?-1:1;cat.beatN=0},stop=(gap)=>{act=cat.act='';cat.nextAct=T+gap};
- if(!DOG){ // ---- cats: wash, blink slowly, look about
+ if(window.FM&&FM.busy){act='';cat.act=''}else if(!DOG){ // ---- cats: wash, blink slowly, look about
   if(!free&&act)stop(rnd(1.5,3));
-  if(free&&!act&&T>(cat.nextAct??=T+2.2)){const a=RIG.clip.none?'slow':cat.did==='groom'?(Math.random()<.45?'slow':'groom'):'groom';start(a,a==='groom'?rnd(4.2,7.5):1.5)}
+  if(free&&!act&&T>(cat.nextAct??=T+2.2)){const a=RIG.clip.none||window.FM&&FM.has('wash')?'slow':cat.did==='groom'?(Math.random()<.45?'slow':'groom'):'groom';start(a,a==='groom'?rnd(4.2,7.5):1.5)}
   if(act&&T>cat.actEnd)stop(rnd(1.2,4));
   const at=T-(cat.act0||0);
   if(act==='groom'){ // the drawn film plays up to the mouth, then the tongue goes in little runs, not like a clock
@@ -385,7 +385,7 @@ function step(dt){
    const o=hs<.20?0:hs<.38?((hs-.20)/.18)**1.4:hs<1.28?1-.10*Math.abs(Math.sin(hs*31))*Math.abs(Math.sin(hs*11)):hs<1.66?1-((hs-1.28)/.38)**.8:0;m.hf=clamp(o,0,1)*(N-.001);
    aty+=.009*o;ata+=o*(.007*Math.sin(T*58)+.02*(cat.er||1));atx+=o*.0012*Math.sin(T*63);if(hs>.12&&!cat.hsZ){cat.hsZ=1;const o='50% '+((HC[1]-view[1])/view[3]*100).toFixed(0)+'%',S=(v,x,y)=>({transform:`translate(${x}px,${y}px) scale(${v})`});$('#stage').animate([{...S(1,0,0),transformOrigin:o},{...S(.992,0,-2),transformOrigin:o,offset:.07},{...S(1.075,0,5),transformOrigin:o,offset:.20},{...S(1.07,-2,4),transformOrigin:o,offset:.30},{...S(1.078,2,5),transformOrigin:o,offset:.40},{...S(1.07,-2,4),transformOrigin:o,offset:.50},{...S(1.072,1,5),transformOrigin:o,offset:.62},{...S(1,0,0),transformOrigin:o}],{duration:1700,easing:'ease-out'})}if(hs>.2&&!cat.hsS){cat.hsS=1;hissSound();buzz([40,30,90])}}else{m.hf=0;cat.hsZ=0}}
   // ---- Ollie has had enough: after the hiss he gets up, walks out of the picture, and comes back from the other side when he feels like it (or is called)
- if(window.WK&&WK.step)WK.step(dt,g,gone,()=>{lid=0;ata=atx=aty=0});
+ {const calm=()=>{lid=0;ata=atx=aty=0};if(window.WK&&WK.step)WK.step(dt,g,gone,calm);if(window.FM)FM.step(dt,g,gone,calm,z,free);if(DOG&&!(window.FM&&FM.busy))m.still=(m.still||0)*Math.exp(-dt*2.5);if(PET.id==='ollie'&&!(window.FM&&FM.busy))m.still=(m.still||0)*Math.exp(-dt*2.5)}
  {const R=RIG.walk,WK=window.WK;if(R&&WK&&!WK.step){
   if(!cat.wk&&gone&&WK.ok&&T-(cat.hs??-9)>1.75&&T-(cat.hs??-9)<3&&cat.hs!==cat.wkH){cat.wkH=cat.hs;cat.wk={ph:'tail',t:0,x:0,f:0};say('{n}不想理你了',true)}
   if(cat.wk&&(cat.away===0||PET.id!=='ollie'))cat.wk=null;const w=cat.wk;if(w){cat.away=T+1;cat.stim=0;cat.offence=0;for(const k of ST)g[k]=0;g.lift=0;lid=0;ata=atx=aty=0;w.t+=dt;
@@ -429,7 +429,7 @@ function step(dt){
  // Dudu's tail is its own piece: lashes when cross, whips up out of a hand that touches it, now and then swishes for no reason
  if(!DOG&&RIG.tail){const on=z==='tail'||T<(cat.tailUp||0);if(z==='tail')cat.tailUp=T+.9;if(T>(cat.swN??=T+3)){cat.sw=T;cat.swN=T+rnd(4.5,10)}const s=T-(cat.sw??-9),sw=s<2.6?Math.sin(s/2.6*Math.PI)**2:0,fast=want==='hiss'||cat.stim>.7?13:10;
   m.tph=(m.tph||0)+dt*(tl.p>.15||on?fast:3.4);const L=Math.max(tl.p,on?1:0);m.tL=(m.tL||0)+(L-(m.tL||0))*(1-Math.exp(-dt*9));m.tU=(m.tU||0)+((on?1:0)-(m.tU||0))*(1-Math.exp(-dt*12));
-  const k=m.tL,i=1-k;m.wag=-(.34*m.tU+k*(.16+.22*Math.sin(m.tph))+i*sw*(.13-.13*Math.cos(m.tph)));m.wtip=-(k*.36*Math.sin(m.tph-1.25)+i*(.10*Math.sin(T*.8)+sw*.30*Math.sin(m.tph-1.2)));const st=1-clamp(W.act.x*9,0,1);{const q=st*(1-(m.still||0));if(RIG.back){m.wag=Math.max(-.62,m.wag*.95-.13*m.tL);m.wtip=m.wtip*.62-.05*m.tL}m.wag*=q;m.wtip*=q}}
+  const k=m.tL,i=1-k;m.wag=-(.34*m.tU+k*(.16+.22*Math.sin(m.tph))+i*sw*(.13-.13*Math.cos(m.tph)));m.wtip=-(k*.36*Math.sin(m.tph-1.25)+i*(.10*Math.sin(T*.8)+sw*.30*Math.sin(m.tph-1.2)));const st=1-clamp(W.act.x*9,0,1);{const q=st*(1-(m.still||0));if(RIG.back){m.wag=Math.max(-.62,m.wag*.95-.13*m.tL);m.wtip=m.wtip*.62-.05*m.tL}const q2=q*(1-(window.FM?FM.tw:0));m.wag*=q2;m.wtip*=q2}}
  const go=(n,on,r)=>m[n]+=((on?1:0)-m[n])*(1-Math.exp(-dt*r));go('press',!!z,24);
  const hissing=want==='hiss',turned=g.away>0;const mad=hissing||cat.stim>.7;
  m.amp+=((DOG||RIG.tail?0:tl.p>.3?.030:mad?.022:.0075+cat.joy*.007)-m.amp)*(1-Math.exp(-dt*4));m.spdT+=((mad||tl.p>.3?6:1.6)-m.spdT)*(1-Math.exp(-dt*3));
@@ -474,14 +474,14 @@ function draw(dt){
  gl.uniform1fv(U0.w,wv);gl.uniform1fv(U0.a,av);const hd_=DOG?1:1-clamp((W.lift.x-.38)/.12,0,1);gl.uniform1f(u.lift,W.lift.x);gl.uniform1f(u.cf,W.lift.x*RIG.clip.top+(DOG?0:m.lkf||0));gl.uniform1f(u.cf3,RIG.hit?m.hp||0:0);gl.uniform1f(u.cf2,RIG.act?W.act.x*RIG.act.top+(m.pk||0):0);gl.uniform1f(u.lapf,DOG?(m.lapf||0)%RIG.lap.n:m.hf||0);gl.uniform1f(u.lid,clamp(m.lidOut*hd_*((m.hp||0)>.3?0:1)*(PET.id==='ollie'?1:1-clamp(W.act.x*12,0,1)),0,1));gl.uniform1f(u.earL,m.eL);gl.uniform1f(u.earR,m.eR);
  gl.uniform1f(u.ang,m.ang+.014*K*n1+(DOG?.045:.034)*lk_-.05*cat.shyK*(hx0<0?-1:1));gl.uniform2f(u.gaze,m.grx,m.gry);
  gl.uniform2f(u.nudge,m.nx+.0022*K*n1+.0075*lk_,m.ny+.0016*n2+.0012*Math.sin(T*1.9));gl.uniform2f(u.hand,ptr.x/cw,ptr.y/chh);
- gl.uniform1f(u.sway,.0030*K*n2+.0022*lk_);gl.uniform1f(u.hips,DOG?.0052*m.wl*Math.sin(m.wp-.5):0);gl.uniform1f(u.hop,cat.hop||0);gl.uniform1f(u.tongue,DOG?(.10+.10*Math.sin(m.tg))*(1-clamp(W.act.x*12,0,1)):0);gl.uniform1f(u.wag,DOG?-.22+(.08+.28*Math.min(m.wl,1.2))*Math.sin(m.wp):m.wag||0);gl.uniform1f(u.wtip,DOG?.10*m.wl*Math.sin(m.wp-.9):m.wtip||0);
+ gl.uniform1f(u.sway,.0030*K*n2+.0022*lk_);gl.uniform1f(u.hips,DOG?(1-(m.still||0))*.0052*m.wl*Math.sin(m.wp-.5):0);gl.uniform1f(u.hop,cat.hop||0);gl.uniform1f(u.tongue,DOG?(.10+.10*Math.sin(m.tg))*(1-clamp(W.act.x*12,0,1)):0);gl.uniform1f(u.wag,DOG?-.22+(1-(m.still||0))*(.08+.28*Math.min(m.wl,1.2))*Math.sin(m.wp):m.wag||0);gl.uniform1f(u.wtip,DOG?(1-(m.still||0))*.10*m.wl*Math.sin(m.wp-.9):m.wtip||0);
 
- gl.uniform1f(u.empty,m.emp||0);if(window.WK)WK.draw();
+ gl.uniform1f(u.empty,Math.max(m.emp||0,window.FM?FM.emp:0));if(window.WK)WK.draw();if(window.FM)FM.draw(dt);gl.uniform1f(u.notail,window.FM&&RIG.back?FM.hide:0);
  const J=DOG?0:m.purr*.0004;gl.uniform2f(u.jit,Math.sin(T*151)*J*.5,Math.sin(T*163)*J*.5);
  gl.activeTexture(gl.TEXTURE10);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,GX,GY,gl.RGBA,gl.FLOAT,F);gl.drawArrays(gl.TRIANGLES,0,3);
  // hand (mouse only: on a phone your own finger is the hand)
  kick*=Math.exp(-dt*5);hx=ptr.x;hy=ptr.y;hr+=(clamp(ptr.vx*5,-11,11)-hr)*(1-Math.exp(-dt*9));
- const over=NAME[regionAt(view[0]+ptr.x/cw*view[2],view[1]+ptr.y/chh*view[3])];if(over)hold=over;hb+=((ARM[hold]||-62)-hb)*(1-Math.exp(-dt*6));
+ const over=NAME[regionAt(view[0]+ptr.x/cw*view[2],view[1]+ptr.y/chh*view[3])];if(window.FM&&FM.on)hold=zone==='head'?'chin':'back';else if(over)hold=over;hb+=((ARM[hold]||-62)-hb)*(1-Math.exp(-dt*6));
  const lift=1-m.press;const vis=ptr.seen&&!ptr.touch;handEl.style.opacity=vis?1:0;shadeEl.style.opacity=vis?.30-lift*.14:0;
  const X=hx-hs*.603+kick*70+lift*5,Y=hy-hs*.4412+kick*60-lift*4+Math.sin(T*70)*kick*5,tr=`rotate(${hb+hr}deg) scale(${1+lift*.04})`;
  handEl.style.transform=`translate(${X}px,${Y}px) ${tr}`;shadeEl.style.transform=`translate(${X+4+lift*10}px,${Y+7+lift*15}px) ${tr}`;
@@ -518,25 +518,32 @@ requestAnimationFrame(frame);
 const steps=async()=>{const b=await(await fetch({"dudu": "/pet/pack/duduwalk-ece7fabb.bin", "ollie": "/pet/pack/olliewalk-e84a0809.bin"}[PET.id])).blob(),n=new DataView(await b.slice(0,4).arrayBuffer()).getUint32(0,true),L=JSON.parse(await b.slice(4,4+n).text());let p=4+n;return L.map(k=>b.slice(p,p+=k,'image/webp'))};
 // Dudu sits or lies; between the two, and on his way out and back, he is a row of see-through drawings on one wide sheet.
 // The camera of the lying pose is also the camera of the walk: k (0 sitting .. 1 lying) moves from one to the other
-const F_=F;if(RIG.walk&&RIG.walk.kind===2){const R=RIG.walk,Q=R.seq,N=R.loop,c=document.createElement('canvas'),x=c.getContext('2d'),SIT=now,B=[],F={},busy={},btn=$('#lie');let LIE=null,BACK=null,lastI=-1;
+const F_=F;if(RIG.walk&&RIG.walk.kind===2){const R=RIG.walk,Q=R.seq,N=R.loop,c=document.createElement('canvas'),x=c.getContext('2d'),SIT=now,B=[],F={},busy={};let LIE=null,BACK=null,lastI=-1;
  c.id='walk';c.style='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:none';cv.after(c);
  const ez=v=>{v=clamp(v,0,1);return v*v*(3-2*v)},AG=R.ag[R.ag.length-1],AS=R.as_[R.as_.length-1],unit=R.step/N,vv=R.step/.8;
  const cam=o=>{const v=viewFor(o.RIG),l=o===LIE,s=l?R.SL:R.SS,ax=l?217:466,ay=l?1288:1306,k=cw/(v[2]*1024*s);return[k,(ax/1024-v[0])/v[2]*cw-480*k,(ay/1536-v[1])/v[3]*chh-916*k]};
  // turning round he is twice as wide as sitting: on a narrow screen the camera steps back for it and comes in again
- const camera=k=>{const w=cat.wk;if(w&&w.ph==='turn'){const c=w.cam||(w.cam=follow(w.L)),f=clamp(w.t*R.fps,0,c.length-1),i=Math.min(c.length-2,Math.floor(f));return c[i].map((v,j)=>v+(c[i+1][j]-v)*(f-i))}
+ const camera=k=>{const w=cat.wk;if(w&&w.ph==='turn'){const c=w.cam||(w.cam=follow(w.L)),f=clamp(w.t*fp(w),0,c.length-1),i=Math.min(c.length-2,Math.floor(f));return c[i].map((v,j)=>v+(c[i+1][j]-v)*(f-i))}
   if(!LIE)return cam(now);const a=cam(SIT),b=cam(LIE);return a.map((v,i)=>v+(b[i]-v)*k)};
  // for every drawing: how small it has to be so that head and body (the end of the tail may leave) fit, and where; then smoothed over a third of a second
- const follow=L=>{const a=cam(SIT),n=L.length,at=i=>R.box[L[clamp(i,0,n-1)]],S=[...Array(n).keys()].map(i=>Math.min(a[0],cw*.93/(at(i)[2]*.82))),lo=S.map((_,i)=>{let m=9;for(let j=-9;j<=9;j++)m=Math.min(m,S[clamp(i+j,0,n-1)]);return m}),
+ // real video: every frame of the next and the last half second has to fit, tail and all; he stays where he sits unless that would push him off the screen
+ const followFilm=L=>{const a=cam(SIT),n=L.length,bx=L.map(i=>R.box[i]),win=(i,f)=>{let v=f(bx[i]);const up=f===rt;for(let j=Math.max(0,i-17);j<=Math.min(n-1,i+17);j++)v=up?Math.max(v,f(bx[j])):Math.min(v,f(bx[j]));return v},lf=b=>b[0],rt=b=>b[0]+b[2],M=5;
+  const l=bx.map((_,i)=>win(i,lf)),r=bx.map((_,i)=>win(i,rt)),sc=l.map((v,i)=>Math.min(a[0],(cw-2*M)/(r[i]-v))),tx=sc.map((s,i)=>{const x=480*a[0]+a[1]-480*s;return Math.min(Math.max(x,M-l[i]*s),cw-M-r[i]*s)}),
+  soft=(A,p)=>A.map((_,i)=>{let t=0,q=0;for(let j=-17;j<=17;j++){const g=Math.exp(-j*j/98),k=i+j;t+=g*(k<0||k>=n?p:A[k]);q+=g}return t/q}),z=soft(sc,a[0]),x=soft(tx,a[1]),e=i=>ez(i/14)*ez((n-1-i)/14);
+  return z.map((s,i)=>{const k=e(i),s_=a[0]+(s-a[0])*k;return[s_,a[1]+(x[i]-a[1])*k,916*a[0]+a[2]-916*s_]})};
+ const follow=L=>{if(L.every(i=>FI[i]))return followFilm(L);const a=cam(SIT),n=L.length,at=i=>R.box[L[clamp(i,0,n-1)]],S=[...Array(n).keys()].map(i=>Math.min(a[0],cw*(FI[L[clamp(i,0,n-1)]]?.95:.93/.82)/at(i)[2])),lo=S.map((_,i)=>{let m=9;for(let j=-9;j<=9;j++)m=Math.min(m,S[clamp(i+j,0,n-1)]);return m}),
   soft=(A,first,last)=>A.map((_,i)=>{let t=0,q=0;for(let j=-24;j<=24;j++){const g=Math.exp(-j*j/162),k=i+j;t+=g*(k<0?first:k>=n?last:A[k]);q+=g}return t/q}),
-  z=soft(lo,a[0],a[0]),x0=soft(S.map((_,i)=>at(i)[0]+at(i)[2]*.41),0,0),e=i=>ez(i/(n*.24))*(1-ez((i-n*.76)/(n*.24)));
+  z=soft(lo,a[0],a[0]),x0=soft(S.map((_,i)=>at(i)[0]+at(i)[2]*(FI[L[clamp(i,0,n-1)]]?.5:.41)),0,0),e=i=>ez(i/(n*.24))*(1-ez((i-n*.76)/(n*.24)));
   return z.map((s,i)=>{const k=e(i),s_=a[0]+(s-a[0])*Math.max(k,0),X=cw/2-x0[i]*s_,X0=480*a[0]+a[1]-480*s_;return[s_,X0+(X-X0)*k,916*a[0]+a[2]-.05*chh*(1-s_/a[0])*1.6-916*s_]})};
- const need=i=>{if(F[i]||busy[i]||!B[i])return;busy[i]=1;createImageBitmap(B[i]).then(b=>{delete busy[i];F[i]=b},()=>{delete busy[i]})};
+ const need=i=>{if(F[i]||busy[i]||!B[i])return;busy[i]=1;createImageBitmap(B[i],{premultiplyAlpha:"premultiply"}).then(b=>{delete busy[i];F[i]=b},()=>{delete busy[i]})};
  const loop=(L,d)=>L[((Math.round(d/unit)%N)+N)%N];
- const name=()=>btn.textContent=now===LIE?'坐起来':'躺下';
+ const name=()=>window.FM&&FM.ui();
+ // plans that are real video run at the video's own pace
+ const VF={},FI={},fp=w=>VF[w.ph==='turn'?w.turn:w.ph==='swap'||w.ph==='wait'&&w.swap?'sl':'']?24:R.fps;
  const plan=w=>w.turn?Q[w.turn]:w.swap?(w.lie?Q.sl:[...Q.sl].reverse()):Q[w.back?'tl':w.lie?'upl':'ups'];
  const go=ph=>{const w=cat.wk;w.ph=ph;w.t=0;if(ph==='up')w.L=[...plan(w),...Q.go];if(ph==='out')w.d=0;if(ph==='down')w.L=[...Q.st,...Q[w.lie?'dnl':'dns']];if(ph==='swap'||ph==='turn')w.L=plan(w);if(ph==='off'&&w.back){dressed(SIT);w.back=0}
   if(ph==='in'){const[k,tx]=camera(1);w.d=Math.ceil(((cw+12-tx)/k-300-AS)/unit)*unit}};
- const coming=w=>{const f=Math.floor(w.t*R.fps),o=[],add=(L,i)=>{for(;i<L.length&&o.length<18;i++)o.push(L[i])};
+ const coming=w=>{const f=Math.floor(w.t*fp(w)),o=[],add=(L,i)=>{for(;i<L.length&&o.length<18;i++)o.push(L[i])};
   if(w.ph==='wait')add(plan(w),0);else if(w.L&&(w.ph==='up'||w.ph==='down'||w.ph==='swap'||w.ph==='turn')){add(w.L,f);if(w.ph==='up')for(let i=0;o.length<18;i++)o.push(Q.l1[i])}
   else if(w.ph==='out')for(let i=0;i<18;i++)o.push(loop(Q.l1,w.d+i*unit));else if(w.ph==='in'){for(let i=0;i<18&&w.d-i*unit>0;i++)o.push(loop(Q.l2,i*unit-w.d));add(Q.st,0)}else if(w.ph==='off'){const[k,tx]=camera(1),d=Math.ceil(((cw+12-tx)/k-300-AS)/unit)*unit;for(let i=0;i<18;i++)o.push(loop(Q.l2,i*unit-d))}
   return o};
@@ -563,11 +570,11 @@ const F_=F;if(RIG.walk&&RIG.walk.kind===2){const R=RIG.walk,Q=R.seq,N=R.loop,c=d
   while((s.low||0)<SAY.length&&f>=SAY[s.low||0][0]){say(SAY[s.low||0][1],true);s.low=(s.low||0)+1}
   if(!s.low&&T-sayT>4)say(z?'{n}装作没感觉到':'轻轻顺着{n}的后背摸一摸，哄一哄')};
  window.WK={ok:false,F,step(dt,g,gone,calm){
-  if(!cat.wk&&gone&&WK.ok&&LIE&&T-(cat.hs??-9)>1.75&&T-(cat.hs??-9)<3&&cat.hs!==cat.wkH){cat.wkH=cat.hs;const base={ph:'wait',t:0,lie:now===LIE,k:now===LIE?1:0,x:0,f:-1,a:0};
+  if(!cat.wk&&!(window.FM&&FM.on)&&gone&&WK.ok&&LIE&&T-(cat.hs??-9)>1.75&&T-(cat.hs??-9)<3&&cat.hs!==cat.wkH){cat.wkH=cat.hs;const base={ph:'wait',t:0,lie:now===LIE,k:now===LIE?1:0,x:0,f:-1,a:0};
    // the first time he turns his back on you; cross again soon after, or lying down: he gets up and goes
    if(now===SIT&&BACK&&T-(cat.sulkT??-99)>45){cat.away=0;cat.wk={...base,turn:'ta'};say('{n}扭过头去，不想看你',true)}else{cat.wk=base;say('{n}不想理你了',true)}}
   if(RIG.back&&!cat.wk)sulking(dt,g,calm);
-  let w=cat.wk;if(w&&!w.swap&&!w.turn&&cat.away===0)w=cat.wk=null;btn.disabled=!!w||gone||!!RIG.back;m.still=(m.still||0)+((w?1:0)-(m.still||0))*(1-Math.exp(-dt*(w?9:2.2)));
+  let w=cat.wk;if(w&&!w.swap&&!w.turn&&cat.away===0)w=cat.wk=null;m.still=(m.still||0)+((w||window.FM&&FM.busy?1:0)-(m.still||0))*(1-Math.exp(-dt*(w?9:2.2)));
   if(w){const quiet=w.swap||w.turn;if(!quiet)cat.away=T+1;cat.stim=Math.min(cat.stim,w.swap?1:0);cat.offence=0;for(const k of ST)g[k]=0;g.lift=g.act=0;calm();cat.tail=0;cat.sw=-9;cat.swN=T+3;w.t+=dt;
    const from=w.from??(w.lie?1:0);
    if(w.ph==='wait'){if(w.turn==='tb')g.bliss=1;else if(!w.swap)g.ears=1;tl.p*=Math.exp(-dt*4);w.a=0;const q=coming(w);if(w.t>(quiet?.4:.5)&&tl.p<.08&&W.lift.x<.02&&ST.every(k=>g[k]||W[k].x<.04)&&q.slice(0,8).every(i=>F[i])||w.t>5){go(w.swap?'swap':w.turn?'turn':'up')}}
@@ -576,20 +583,164 @@ const F_=F;if(RIG.walk&&RIG.walk.kind===2){const R=RIG.walk,Q=R.seq,N=R.loop,c=d
    else if(w.ph==='off'){w.f=-1;if(w.t>.5)say('点一下，叫{n}回来');if(ptr.down&&w.t>.4&&!w.call){w.call=1;w.wait=Math.min(w.wait,w.t+.9);say('{n}听见了，在想要不要理你',true)}if(w.t>w.wait){go('in');ptr.blocked=T+1;say(w.call?'好吧，{n}回来了':'{n}自己溜达回来了',true)}}
    else if(w.ph==='in'){w.d-=vv*dt*(.41+.59*ez(w.d/(R.step*.45)));if(w.d<=0){go('down')}else{const d=Math.round(w.d/unit)*unit;w.f=loop(Q.l2,-d);w.x=AS+d}}
    if(w.ph==='down'){const ns=Q.st.length,f=w.t*R.fps,i=Math.min(w.L.length-1,Math.floor(f));w.f=w.L[i];w.x=i<ns?AS-R.as_[i]:0;w.k=w.lie?1:1-ez((f-ns)/(w.L.length-ns)/.92);if(f>=w.L.length+3){go('fade');w.k=w.lie?1:0}}
-   else if(w.ph==='swap'){const f=w.t*R.fps,i=Math.min(w.L.length-1,Math.floor(f)),q=ez(f/w.L.length);w.a=clamp(w.t/.13,0,1);w.f=w.L[i];w.k=w.lie?q:1-q;if(f>=w.L.length+3){w.k=w.lie?1:0;dressed(w.lie?LIE:SIT);go('fade')}}
-   else if(w.ph==='turn'){const f=w.t*R.fps,i=Math.min(w.L.length-1,Math.floor(f));w.a=clamp(w.t/.13,0,1);w.f=w.L[i];w.k=0;if(f>=w.L.length+3){dressed(w.turn==='ta'?BACK:SIT);if(w.turn==='ta')for(const k of ST){W[k].x=k==='ears'?1:0;W[k].v=0};go('fade')}}
+   else if(w.ph==='swap'){const f=w.t*fp(w),i=Math.min(w.L.length-1,Math.floor(f)),q=ez(f/w.L.length);w.a=clamp(w.t/.13,0,1);w.f=w.L[i];w.k=w.lie?q:1-q;if(f>=w.L.length+3){w.k=w.lie?1:0;dressed(w.lie?LIE:SIT);go('fade')}}
+   else if(w.ph==='turn'){const f=w.t*fp(w),i=Math.min(w.L.length-1,Math.floor(f));w.a=clamp(w.t/.13,0,1);w.f=w.L[i];w.k=0;if(f>=w.L.length+3){dressed(w.turn==='ta'?BACK:SIT);if(w.turn==='ta')for(const k of ST){W[k].x=k==='ears'?1:0;W[k].v=0};go('fade')}}
    if(w.a<1&&(w.ph==='up'||w.ph==='turn'))g[w.turn==='tb'?'bliss':'ears']=1;
    if(w.ph==='fade'){if(w.turn==='ta')g.ears=1;w.a=1-clamp((w.t-.05)/.2,0,1);if(w.a<=0){const s=w.swap,tn=w.turn;cat.wk=null;cat.away=0;cat.hs=-9;cat.stim=s?cat.stim:0;cat.tail=0;cat.lastZ=T-9;cat.nextAct=T+2.5;if(!s)cat.joy=.12;if(tn==='ta')cat.sulk={f:0,mad:0,t:T,seen:T};if(tn==='tb'){cat.sulkT=T;cat.sulk=null;cat.joy=.4;cat.lastZ=T}say(tn?(tn==='ta'?'{n}背对着你生闷气，尾巴一甩一甩的':'{n}转过来看着你了'):s?(w.lie?'{n}侧着躺下了，摸摸看':'{n}又坐起来了'):w.lie?'{n}又躺下了':'{n}又坐下了',true)}}
   }
   w=cat.wk;const on=w&&w.ph!=='wait'&&w.ph!=='fade'&&!(w.a<1);m.emp=on?1:0;
-  const tn=on&&w.turn&&w.ph==='turn'?clamp(w.t*R.fps/w.L.length,0,1):0,mix=on&&LIE?tn||(now===LIE?1-w.k:w.k):0;gl.uniform1f(u.mixb,mix);if(mix>0){const o=tn?(w.turn==='ta'?BACK:SIT):now===LIE?SIT:LIE;gl.uniform4f(u.view2,...viewFor(o.RIG));gl.uniform3fv(U('bg2[0]'),o.RIG.bg)}},
- ready:()=>1,draw(){const w=cat.wk;if(!w){if(c.style.display!=='none'){c.style.display='none';c.width=c.height=1}for(const f in F){F[f].close();delete F[f]}lastI=-1;return}
+  const tn=on&&w.turn&&w.ph==='turn'?clamp(w.t*fp(w)/w.L.length,0,1):0,mix=on&&LIE?tn||(now===LIE?1-w.k:w.k):0;gl.uniform1f(u.mixb,mix);if(mix>0){const o=tn?(w.turn==='ta'?BACK:SIT):now===LIE?SIT:LIE;gl.uniform4f(u.view2,...viewFor(o.RIG));gl.uniform3fv(U('bg2[0]'),o.RIG.bg)}},
+ ready:()=>1,draw(){const w=cat.wk;if(window.FM)FM.ext=null;if(!w){if(c.style.display!=='none'){c.style.display='none';c.width=c.height=1}for(const f in F){F[f].close();delete F[f]}lastI=-1;return}
   const q=coming(w);q.forEach(need);for(const f in F)if(!q.includes(+f)&&+f!==lastI&&+f!==w.f){F[f].close();delete F[f]}
   if(w.f<0||w.ph==='wait'){c.style.display='none';return}
   if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height}c.style.display='block';
-  if(F[w.f])lastI=w.f;const f=F[lastI];if(!f)return;const D=cv.width/cw,[k,tx,ty]=camera(w.k),b=R.box[lastI];x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,cw,chh);x.globalAlpha=w.a;x.drawImage(f,(b[0]+w.x)*k+tx,b[1]*k+ty,b[2]*k,b[3]*k)}};
- btn.onclick=()=>{if(cat.wk||RIG.back||T<cat.away||!LIE||!WK.ok)return;cat.act='';cat.want='';cat.wk={ph:'wait',t:0,swap:1,lie:now===SIT,from:now===SIT?0:1,k:now===SIT?0:1,x:0,f:-1,a:0};say(now===SIT?'{n}准备躺下…':'{n}要起来了…',true)};
- setTimeout(async()=>{const E=await(await fetch({"dudulie": "/pet/pack/dudulie-ddaf41f0.json", "dudubk": "/pet/pack/dudubk-6835e58e.json"}.dudulie)).json(),o=await outfit('dudulie',E);LIE=await sew(o,1);{const E2=await(await fetch({"dudulie": "/pet/pack/dudulie-ddaf41f0.json", "dudubk": "/pet/pack/dudubk-6835e58e.json"}.dudubk)).json();BACK=await sew(await outfit('dudubk',E2),1)}B.push(...await steps());WK.ok=true;name();btn.hidden=false},700)}
+  if(F[w.f])lastI=w.f;const f=F[lastI];if(!f)return;if(FI[lastI]){c.style.display='none';const[k,tx,ty]=camera(w.k),S_=R.SS;FM.ext={f,i:lastI,box:FI[lastI],a:w.a,cam:[k*S_,tx+(480-466*S_)*k,ty+(916-1306*S_)*k]};return}const D=cv.width/cw,[k,tx,ty]=camera(w.k),b=R.box[lastI];x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,cw,chh);x.globalAlpha=w.a;x.drawImage(f,(b[0]+w.x)*k+tx,b[1]*k+ty,b[2]*k,b[3]*k)}};
+ WK.swap=()=>{if(cat.wk||RIG.back||T<cat.away||!LIE||!WK.ok)return;cat.act='';cat.want='';cat.wk={ph:'wait',t:0,swap:1,lie:now===SIT,from:now===SIT?0:1,k:now===SIT?0:1,x:0,f:-1,a:0};say(now===SIT?'{n}准备躺下…':'{n}要起来了…',true)};
+ // the drawn turns give way to filmed ones as soon as those are here: their frames join the row of drawings, on the same wide sheet
+ WK.film=()=>{if(!WK.ok||cat.wk||!window.FM)return;for(const[k,n]of[['ta','ta'],['tb','tb'],['sl','tolie']]){const C=FM.reels[n];if(!C||VF[k])continue;const L=[];for(const i of C.use){const b=C.box[i];L.push(B.length);FI[B.length]=b;R.box[B.length]=[480+(b[0]-466)*R.SS,916+(b[1]-1306)*R.SS,b[2]*R.SS,b[3]*R.SS];B.push(C.B[i])}Q[k]=L;VF[k]=1}};
+ setTimeout(async()=>{const E=await(await fetch({"dudulie": "/pet/pack/dudulie-ddaf41f0.json", "dudubk": "/pet/pack/dudubk-6835e58e.json"}.dudulie)).json(),o=await outfit('dudulie',E);LIE=await sew(o,1);{const E2=await(await fetch({"dudulie": "/pet/pack/dudulie-ddaf41f0.json", "dudubk": "/pet/pack/dudubk-6835e58e.json"}.dudubk)).json();BACK=await sew(await outfit('dudubk',E2),1)}B.push(...await steps());WK.ok=true;WK.film();name()},700)}
+// ---- film: poses and small actions cut out of real video. Frames are see-through pictures with a place in the pet's sitting picture (1024x1536);
+// they are shown on a sheet above the drawn pet, and the fur under the hand still gives way.
+// A pose is a film that goes in (and, played backwards, out), a loop to stay in, and a stretch to hold while it is being stroked
+if({"dudu": {"dudu_leg": "/pet/pack/film-dudu-leg-85a983d8.bin", "dudu_stretch": "/pet/pack/film-dudu-stretch-87becd3d.bin", "dudu_ta": "/pet/pack/film-dudu-ta-fad57a2d.bin", "dudu_tail": "/pet/pack/film-dudu-tail-618b4365.bin", "dudu_tb": "/pet/pack/film-dudu-tb-e658cb7b.bin", "dudu_toleg": "/pet/pack/film-dudu-toleg-0d86cb3f.bin", "dudu_tolie": "/pet/pack/film-dudu-tolie-7eb4d47a.bin", "dudu_wash": "/pet/pack/film-dudu-wash-ee811271.bin"}, "ollie": {"ollie_leg": "/pet/pack/film-ollie-leg-490bb9bb.bin", "ollie_lie": "/pet/pack/film-ollie-lie-2860552a.bin", "ollie_liepet": "/pet/pack/film-ollie-liepet-34a733b1.bin", "ollie_toleg": "/pet/pack/film-ollie-toleg-aa30ed6e.bin", "ollie_tolie": "/pet/pack/film-ollie-tolie-f6e0763b.bin", "ollie_wash": "/pet/pack/film-ollie-wash-c29db3c5.bin", "ollie_yawn": "/pet/pack/film-ollie-yawn-96bed189.bin"}, "toffee": {"toffee_belly": "/pet/pack/film-toffee-belly-4c3c63d3.bin", "toffee_bow": "/pet/pack/film-toffee-bow-34baf123.bin", "toffee_lie": "/pet/pack/film-toffee-lie-8ed84dbd.bin", "toffee_liepet": "/pet/pack/film-toffee-liepet-8dd27a80.bin", "toffee_tobelly": "/pet/pack/film-toffee-tobelly-fbfb90a7.bin", "toffee_tolie": "/pet/pack/film-toffee-tolie-f69d5b39.bin"}}[PET.id]){const URL_={"dudu": {"dudu_leg": "/pet/pack/film-dudu-leg-85a983d8.bin", "dudu_stretch": "/pet/pack/film-dudu-stretch-87becd3d.bin", "dudu_ta": "/pet/pack/film-dudu-ta-fad57a2d.bin", "dudu_tail": "/pet/pack/film-dudu-tail-618b4365.bin", "dudu_tb": "/pet/pack/film-dudu-tb-e658cb7b.bin", "dudu_toleg": "/pet/pack/film-dudu-toleg-0d86cb3f.bin", "dudu_tolie": "/pet/pack/film-dudu-tolie-7eb4d47a.bin", "dudu_wash": "/pet/pack/film-dudu-wash-ee811271.bin"}, "ollie": {"ollie_leg": "/pet/pack/film-ollie-leg-490bb9bb.bin", "ollie_lie": "/pet/pack/film-ollie-lie-2860552a.bin", "ollie_liepet": "/pet/pack/film-ollie-liepet-34a733b1.bin", "ollie_toleg": "/pet/pack/film-ollie-toleg-aa30ed6e.bin", "ollie_tolie": "/pet/pack/film-ollie-tolie-f6e0763b.bin", "ollie_wash": "/pet/pack/film-ollie-wash-c29db3c5.bin", "ollie_yawn": "/pet/pack/film-ollie-yawn-96bed189.bin"}, "toffee": {"toffee_belly": "/pet/pack/film-toffee-belly-4c3c63d3.bin", "toffee_bow": "/pet/pack/film-toffee-bow-34baf123.bin", "toffee_lie": "/pet/pack/film-toffee-lie-8ed84dbd.bin", "toffee_liepet": "/pet/pack/film-toffee-liepet-8dd27a80.bin", "toffee_tobelly": "/pet/pack/film-toffee-tobelly-fbfb90a7.bin", "toffee_tolie": "/pet/pack/film-toffee-tolie-f69d5b39.bin"}}[PET.id],id=PET.id,p_=id+'_',FPS=24,reels={},wait={};
+ const SPEC={
+  dudu:{min:4,order:['ta','tb','tail','wash','tolie','toleg','leg','stretch'],names:[['sit','坐着'],['lie','侧躺'],['leg','大鸡腿']],acts:['wash','wash','stretch'],
+   poses:{leg:{from:'sit',to:'toleg',loop:'leg',pet:['leg',118,162],tired:9,go:'{n}找了个舒服的姿势…',in:'大鸡腿举起来了，{n}专心舔毛',idle:['{n}舔得很认真','舔舔舔，别打扰'],stroke:['{n}停下来看你：干嘛？','{n}举着腿，等你摸完'],enough:'被你看得不好意思，{n}把腿放下了',head:[.45,.34,.15]}}},
+  ollie:{min:2,order:['yawn','wash','tolie','lie','liepet','toleg','leg'],names:[['sit','坐着'],['lie','趴着'],['leg','大鸡腿']],acts:['wash','yawn'],
+   poses:{lie:{from:'sit',to:'tolie',loop:'lie',pet:['liepet',28,107],tired:40,go:'{n}趴下来…',in:'{n}趴好了，摸摸看',idle:['{n}懒洋洋地趴着','{n}左看看，右看看'],stroke:['{n}眯起眼睛','舒服得头都歪过来了','呼噜呼噜'],enough:'摸够了，{n}坐起来了',head:[.35,.41,.14]},
+    leg:{from:'sit',to:'toleg',loop:'leg',pet:['leg',138,172],tired:9,go:'{n}找了个舒服的姿势…',in:'大鸡腿举起来了，{n}专心舔毛',idle:['{n}舔得很认真','大毛腿要慢慢舔'],stroke:['{n}停下来看你：有事吗？','{n}举着腿，等你摸完'],enough:'被你看得不好意思，{n}把腿放下了',head:[.50,.32,.16]}}},
+  toffee:{min:1,order:['bow','tolie','lie','liepet','tobelly','belly'],names:[['sit','坐着'],['lie','趴着'],['belly','翻肚皮']],acts:['bow'],
+   poses:{lie:{from:'sit',to:'tolie',loop:'lie',pet:['liepet',31,88],tired:1e9,go:'{n}趴下来…',in:'{n}趴好了，快来摸',idle:['{n}吐着舌头看你','{n}在等你摸'],stroke:['挠到痒处了，后腿自己动起来','{n}舒服得直蹬腿'],head:[.38,.53,.14]},
+    belly:{from:'lie',to:'tobelly',loop:'belly',seg:[0,96],pet:['belly',106,142],tired:1e9,go:'{n}翻过来…',in:'肚皮翻出来了，随便揉',idle:['{n}四脚朝天，等你揉肚子','肚皮就在这里'],stroke:['揉肚子！{n}高兴得乱蹬','{n}扭来扭去，停不下来'],head:[.16,.53,.13]}}}}[id];
+ // what is heard at a frame of a film
+ const CUE={toffee_lie:{32:()=>woof(1),40:()=>woof(2)},toffee_bow:{92:()=>woof(1),44:()=>woof(1)}};
+ const c=document.createElement('canvas');c.id='film';c.style='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:none';cv.after(c);
+ const G=c.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false}),sh=(t,s)=>{const o=G.createShader(t);G.shaderSource(o,s);G.compileShader(o);return o},pr=G.createProgram();
+ G.attachShader(pr,sh(G.VERTEX_SHADER,`#version 300 es
+uniform vec4 box;uniform vec3 cam;uniform vec2 scr;out vec2 p;void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);p=box.xy+q*box.zw;vec2 s=(p*cam.x+cam.yz)/scr;gl_Position=vec4(s.x*2.-1.,1.-s.y*2.,0.,1.);}`));
+ // the skin moves with the hand and closes again behind it; a stroke also parts the coat a little
+ G.attachShader(pr,sh(G.FRAGMENT_SHADER,`#version 300 es
+precision highp float;uniform sampler2D tx;uniform vec4 box;uniform vec4 hand;uniform vec3 press;uniform vec2 cut;uniform float al;in vec2 p;out vec4 o;
+void main(){vec2 d=p-hand.xy;float r=dot(d,d),g=exp(-r/9000.),nn=exp(-r/2600.);vec2 q=p-hand.zw*g+d*nn*press.z*.10;vec2 t=(q-box.xy)/box.zw;o=vec4(0.);if(any(lessThan(t,vec2(0.)))||any(greaterThan(t,vec2(1.))))return;vec2 x=1./vec2(textureSize(tx,0));vec4 c=texture(tx,t);
+ // the outline is smoothed by a hair, and the floor shadow (stored in few steps) flows together again
+ {vec4 s=c;float lo=c.a,hi=c.a;for(int i=0;i<4;i++){vec2 k=vec2(i&1,i>>1)*2.-1.;vec4 w=texture(tx,t+k*x*.85);s+=w;lo=min(lo,w.a);hi=max(hi,w.a);}c=mix(c,s/5.,smoothstep(.15,.6,hi-lo));}
+ if(c.a<.40&&t.y>.55){vec4 s=c;float n=1.;for(int i=0;i<16;i++){float f=float(i)*2.39996,r2=sqrt(float(i)+.7)*2.6;vec4 w=texture(tx,t+vec2(cos(f),sin(f))*r2*x);if(w.a<.24){s+=w;n+=1.;}}c=mix(c,mix(s/n,c,smoothstep(.28,.40,c.a)),smoothstep(.55,.65,t.y));}
+ // the floor shadow runs out before the picture ends, so no edge shows
+ {vec2 e=min(t,1.-t);c*=mix(smoothstep(0.,.07,min(e.x,e.y)),1.,smoothstep(.22,.42,c.a));}
+ c.rgb*=1.-.07*press.z*nn;o=c*al*(cut.y>0.?smoothstep(cut.x,cut.y,p.y):1.);}`));
+ G.linkProgram(pr);G.useProgram(pr);const u={};for(const n of['box','cam','scr','hand','press','cut','al'])u[n]=G.getUniformLocation(pr,n);G.enable(G.BLEND);
+ const tex=()=>{const t=G.createTexture();G.bindTexture(G.TEXTURE_2D,t);for(const[a,b]of[[G.TEXTURE_WRAP_S,G.CLAMP_TO_EDGE],[G.TEXTURE_WRAP_T,G.CLAMP_TO_EDGE],[G.TEXTURE_MIN_FILTER,G.LINEAR],[G.TEXTURE_MAG_FILTER,G.LINEAR]])G.texParameteri(G.TEXTURE_2D,a,b);return{t,key:'',box:null}};
+ let A=tex(),B=tex(),Tl=tex();
+ // ---- films are fetched one after the other when the pet itself is there; one that is asked for jumps the queue
+ const load=n=>wait[n]||(wait[n]=(async()=>{const b=await(await fetch(URL_[p_+n])).blob(),l=new DataView(await b.slice(0,4).arrayBuffer()).getUint32(0,true),h=JSON.parse(await b.slice(4,4+l).text());let o=4+l;h.B=h.s.map(k=>b.slice(o,o+=k,'image/webp'));h.n=h.B.length;h.pics={};h.busy={};return reels[n]=h})().catch(e=>{delete wait[n];throw e}));
+ const has=(...n)=>n.every(k=>reels[k]);
+ const need=(n,i)=>{const C=reels[n];if(!C||C.pics[i]||C.busy[i])return;C.busy[i]=1;createImageBitmap(C.B[i],{premultiplyAlpha:'premultiply'}).then(b=>{delete C.busy[i];C.pics[i]=b},()=>{delete C.busy[i]})};
+ const key=e=>e[0]+':'+e[1];
+ const tidy=keep=>{for(const n in reels){const P=reels[n].pics;for(const i in P)if(!keep.has(n+':'+i)){P[i].close();delete P[i]}}};
+ // ---- the way from one frame to a stretch of the same film: neighbours, and jumps between frames that look alike
+ const route=(n,i,ok)=>{const C=reels[n],D=new Float32Array(C.n).fill(1e9),P=new Int32Array(C.n).fill(-1),done=new Uint8Array(C.n);D[i]=0;for(;;){let b=-1;for(let k=0;k<C.n;k++)if(!done[k]&&D[k]<1e9&&(b<0||D[k]<D[b]))b=k;if(b<0)return[];if(ok(b)){const L=[];for(let k=b;k!==i;k=P[k])L.unshift([n,k]);return L}done[b]=1;
+   const go=(k,w)=>{if(k>=0&&k<C.n&&D[b]+w<D[k]){D[k]=D[b]+w;P[k]=b}};go(b+1,1);go(b-1,1.02);for(const k of C.j[b])go(k,7)}};
+ const run=(n,a,b)=>{const L=[],s=a<=b?1:-1;for(let i=a;s>0?i<=b:i>=b;i+=s)L.push([n,i]);return L};
+ const sway=(n,a,b,i=a)=>{const L=[],w=b-a,q=Math.max(12,Math.round(w*1.45));let k0=Math.acos(clamp(1-2*(i-a)/w,-1,1))/Math.PI*q;for(let k=Math.ceil(k0);k<k0+2*q;k++)L.push([n,Math.round(a+w*(.5-.5*Math.cos(k/q*Math.PI)))]);return L};
+ const last=n=>reels[n].n-1,way=n=>reels[n].use.map(i=>[n,i]);
+ // ---- state
+ const S=window.FM={on:false,emp:0,pose:'sit',goal:null,busy:null,tw:0,hide:0,spec:SPEC,load,has};let q=[],cur=null,clock=0,rate=1,mix=1,mixN=5,al=0,alT=0,after=null,tween=null,petT=-9,sumT=0,sayN=0,phase_='',vb0=null,lastIdle=T+5,push=[0,0],pv=[0,0],pr_=0,hitZ='',hitT=-9,tl_=null;
+ const pose=()=>SPEC.poses[S.pose];
+ const uni=(L,base)=>{const b=base?base.slice():[9,-9,9,-9];for(const n of L)for(const o of reels[n].box){b[0]=Math.min(b[0],o[0]/1024);b[1]=Math.max(b[1],(o[0]+o[2]-8)/1024);b[2]=Math.min(b[2],o[1]/1536);b[3]=Math.max(b[3],(o[1]+o[3])/1536)}return b};
+ const vbOf=k=>{if(k==='sit')return RIG.vb;const P=SPEC.poses[k];return P.vb||(P.vb=uni([P.loop,P.pet[0]]))};
+ const push_=L=>{q.push(...L)},cutq=()=>{q.length=Math.min(q.length,3);return q.length?q[q.length-1]:cur};
+ const clipsOf=k=>{const P=SPEC.poses[k];return P?[P.to,P.loop,P.pet[0],...clipsOf(P.from),...(now.id==='dudulie'?['tolie']:[])]:id==='dudu'&&(k==='lie'||now.id==='dudulie')?['tolie']:[]};
+ // start: the drawn pet comes to rest first, then the film is laid over it
+ const begin=(busy,L,from,to,then)=>{S.busy=busy;S.settle=T;q=L;cur=null;after=then;tween=[from,to,L.length,busy==='act'];rate=1};
+ const enter=k=>{S.into=k;const P=SPEC.poses[k];say(P.go,true);const L=way(P.to);if(S.on){push_(L);tween=[vbOf(S.pose),vbOf(k),q.length,0,0];phase_='move';after=()=>arrive(k)}else begin('pose',L,RIG.vb,vbOf(k),()=>arrive(k))};
+ const arrive=k=>{S.into=null;S.pose=k;phase_='idle';sumT=0;sayN=0;cat.stim=Math.min(cat.stim,.3);if(k!=='sit'&&(!S.goal||S.goal===k))say(SPEC.poses[k].in,true);if(S.goal===k)S.goal=null;after=null;tween=[vbOf(k),vbOf(k),1,0,1];ui()};
+ const heads=(g,k)=>{for(;SPEC.poses[g];g=SPEC.poses[g].from)if(g===k)return true;return false};
+ const turnBack=()=>{const k=S.into,P=SPEC.poses[k];if(!P||!S.goal||heads(S.goal,k)||!S.on||!cur||cur[0]!==P.to||tween[5]>0)return;const w=way(P.to),i=w.findIndex(e=>e[1]===cur[1]);if(i<0)return;S.into=null;q=w.slice(0,i).reverse();rate=1.6;const N=Math.max(q.length+1,tween[2]);tween=[tween[1],tween[0],N,0,N-q.length];const to=P.from;after=()=>{rate=1;if(to==='sit')finish();else arrive(to)}};
+ const leave_=()=>{S.into=null;if(S.fed)S.fed=0;else say('{n}换个姿势…',true);const P=pose(),to=P.from,e=cutq();rate=1.7;
+  if(e&&e[0]!==P.loop&&e[0]===P.pet[0])push_(run(e[0],e[1],last(e[0])));else if(e)push_(route(P.loop,e[1],i=>i<3||i>last(P.loop)-3));
+  const n0=q.length;push_(way(P.to).reverse());phase_='move';const a=vbOf(S.pose),b=vbOf(to);tween=[a,b,q.length-n0,0,0,n0];after=()=>{rate=1;if(to==='sit')finish();else{arrive(to)}}};
+ const finish=()=>{alT=0;S.pose='sit';phase_='out';tween=null;S.busy='out';if(S.goal==='sit')S.goal=null;cat.nextAct=T+2;lastIdle=T;after=null;ui()};
+ const act=n=>{begin('act',run(n,0,last(n)),RIG.vb,uni([n],RIG.vb),finish);S.actN=n;say({wash:'{n}开始洗脸了',stretch:'{n}打了个大哈欠，伸个懒腰',yawn:'{n}困了，打个哈欠',bow:'{n}想跟你玩！'}[n],true)};
+ // ---- pose chooser
+ const bar=$('#pose'),ui=()=>{const at=now.id==='dudulie'?'lie':S.pose,g=S.goal||at;for(const b of bar.children)b.setAttribute('aria-pressed',b.dataset.k===g)};S.ui=ui;
+ for(const[k,t]of SPEC.names){const b=document.createElement('button');b.dataset.k=k;b.textContent=t;b.onclick=()=>{audio();if(cat.wk&&!cat.wk.swap||T<cat.away||RIG.back){say('{n}还在生气，等一会儿',true);return}S.goal=k;ui();const L=clipsOf(k);if(!has(...L)){say('{n}准备一下…',true);Promise.all(L.map(load)).catch(()=>{say('网络不太好，再点一次试试',true);S.goal=null;ui()})}};bar.append(b)}
+ bar.hidden=false;ui();
+ S.reels=reels;S.choose=k=>[...bar.children].find(b=>b.dataset.k===k).click();
+ S.act=act;S.state=()=>({pose:S.pose,goal:S.goal,busy:S.busy,phase:phase_,cur,q:q.length,al,rate});
+ // ---- the hand on a pet in a film
+ const probe=document.createElement('canvas');probe.width=probe.height=40;const pc=probe.getContext('2d',{willReadFrequently:true});
+ const under=()=>{if(!cur||!A.box)return'';const x=(view[0]+ptr.x/cw*view[2])*1024,y=(view[1]+ptr.y/chh*view[3])*1536,b=A.box,X=(x-b[0])/b[2]*40,Y=(y-b[1])/b[3]*40;if(X<0||Y<0||X>=40||Y>=40)return'';const f=reels[cur[0]].pics[cur[1]];if(f){pc.clearRect(0,0,40,40);pc.drawImage(f,0,0,40,40)}
+  const d=pc.getImageData(clamp(X-1.5|0,0,37),clamp(Y-1.5|0,0,37),3,3).data;let s=0;for(let i=3;i<36;i+=4)s=Math.max(s,d[i]);if(s<150)return'';const P=pose(),m_=reels[cur[0]].pl;if(P){const h=P.head;if(Math.hypot((x-m_[1])/m_[0]/960-h[0],(y-m_[2])/m_[0]/960-h[1])<h[2])return'head'}return S.pose==='belly'?'belly':'back'};
+ S.seen=0;S.touch=dt=>{ptr.z_='';let z=ptr.down&&T>ptr.blocked?under():'';if(z){hitZ=z;hitT=T}else if(ptr.down&&T-hitT<.15)z=hitZ;if(z!==zone){zone=z;zoneT=0}else zoneT+=dt;if(!z)return z;
+  const sp=Math.hypot(ptr.vx,ptr.vy),nice=clamp(sp/.35,.12,1);if(zoneT>.12)petT=T;cat.joy=clamp(cat.joy+dt*nice*.16,0,1);cat.why='fave';if(sp>.05)sumT+=dt;return z};
+ // ---- every frame, after everybody else has said what they want
+ S.step=(dt,g,gone,calm,z,free)=>{S.seen+=dt*(ptr.down?3:1);if(!cat.wk&&window.WK&&WK.film)WK.film();
+  // Dudu's tail while he sulks: three real whips
+  // the film's tail stays on all the time he sits with his back to you: it rests, lashes, rests again, always from where it is, so there is never a second tail
+  if(RIG.back&&has('tail')&&(!cat.wk||cat.wk.ph==='wait')){S.tw+=(1-S.tw)*(1-Math.exp(-dt*9));const RS=[[2,17],[49,54],[84,94]],STOP=[49,84,131];if(!tl_)tl_={x:2,i:2,a:0,r:0,go:0,p:0};
+   const t=tl_,want=T<cat.tail||t.r&&cat.sulk&&cat.sulk.f>=.7;for(let j=-15;j<16;j++)if(reels.tail.B[t.i+j])need('tail',t.i+j);if(t.i>112)for(let j=8;j<22;j++)need('tail',j);
+   if(t.a<1){if(S.tw>.93&&reels.tail.pics[t.i])t.a=Math.min(1,t.a+dt/.12)}
+   else if(t.go||want&&!cat.wk){t.go=1;const n=t.x+dt*FPS;if(reels.tail.pics[Math.min(144,Math.round(n))])t.x=n;if(t.x>=STOP[t.r]){t.go=0;t.r=(t.r+1)%3;const[lo,hi]=RS[t.r];if(!t.r)t.x=14;t.p=Math.acos(clamp(1-2*(t.x-lo)/(hi-lo),-1,1))}}
+   else{const[lo,hi]=RS[t.r];t.p+=dt*1.1;t.x=lo+(hi-lo)*(.5-.5*Math.cos(t.p))}
+   t.i=clamp(Math.round(t.x),0,144);S.hide=t.a>=1?1:0}
+  else if(tl_||S.tw){tl_=null;S.tw=0;S.hide=0}
+  if(cat.wk||RIG.back||gone){if(!S.on){S.busy=null;q=[];after=null;lastIdle=T;return}}
+  if(z||asking)lastIdle=T;
+  const rest=()=>{for(const k of ST)g[k]=0;g.lift=g.act=0;calm()};
+  // what next, when nothing is going on
+  if(!S.on&&!S.busy){const at=now.id==='dudulie'?'lie':'sit';
+   if(S.goal===at){S.goal=null;ui()}
+   if(S.goal){if(at==='lie'||(id==='dudu'&&S.goal==='lie')){if(window.WK&&WK.swap&&(reels.tolie||!wait.tolie))WK.swap()}else{let k=S.goal;while(SPEC.poses[k].from!=='sit')k=SPEC.poses[k].from;if(has(...clipsOf(k)))enter(k)}}
+   else if(at==='sit'&&free&&!asking&&T-lastIdle>(S.gap??=2.5)){const L=SPEC.acts.filter(n=>reels[n]&&(n!==S.actN||SPEC.acts.length<2||Math.random()<.3));if(L.length){S.gap=(DOG?7:5)+Math.random()*6;act(L[Math.random()*L.length|0])}}}
+  if(!S.busy&&!S.on)return;
+  if(S.busy==='act'&&!S.on&&(z||asking||S.goal)){S.busy=null;q=[];after=null;return}
+  rest();cat.lapTill=0;m.lkf=0;cat.act='';cat.nextAct=T+2;cat.offence=0;cat.tail=0;cat.want='';
+  if(!window.WK||!WK.step)m.still=(m.still||0)+(1-(m.still||0))*(1-Math.exp(-dt*9));
+  q.slice(0,16).forEach(e=>need(...e));
+  if(!S.on){const calmed=ST.every(k=>W[k].x<.03)&&W.lift.x<.015&&W.act.x<.015&&(m.still||0)>.9&&!m.lapf,rdy=q.slice(0,8).every(e=>reels[e[0]].pics[e[1]]);if(!(calmed&&rdy)&&T-S.settle<4)return;S.on=true;alT=1;phase_='move';clock=0;mix=1;S.done=0;tween.push(0)}
+  // ---- in a pose: keep the film going, and answer the hand
+  if(phase_==='move')turnBack();const P=pose();
+  if(P&&phase_!=='move'){const petting=T-petT<.6,[pc_,ha,hb]=P.pet;
+   if(S.goal&&S.goal!==S.pose){let k=SPEC.poses[S.goal]?S.goal:'sit',up=false;for(;k!=='sit';k=SPEC.poses[k].from)if(SPEC.poses[k].from===S.pose){up=true;break}
+    if(up){if(has(...clipsOf(k))){const e=cutq();if(e)push_(e[0]===P.loop?route(P.loop,e[1],i=>i<3||i>last(P.loop)-3):run(e[0],e[1],last(e[0])));const n0=q.length;enter(k);tween[2]=q.length-n0;tween[5]=n0;rate=1.5}}else leave_()}
+   else if(sumT>P.tired){sumT=0;S.goal='sit';S.fed=1;say(P.enough,true)}
+   else if(phase_==='idle'&&petting){const e=cutq();if(pc_===P.loop){push_(route(pc_,e[1],i=>i>=ha&&i<=hb));if(!q.length)q.push(e)}else{push_(route(P.loop,e[1],i=>i<3||i>last(P.loop)-3));push_(run(pc_,0,ha))}phase_='to';rate=clamp(q.length/26,1.3,2.4);cat.sayP=T-9}
+   else if(phase_==='to'&&q.length<2){phase_='hold';rate=1;const e=q[q.length-1]||cur;q.push(...sway(pc_,ha,hb,clamp(e[1],ha,hb)))}
+   else if(phase_==='hold'){if(!petting){const e=cutq();push_(run(pc_,e[1],last(pc_)));phase_='idle'}else if(q.length<4){const e=q[q.length-1]||cur;q.push(...sway(pc_,ha,hb,clamp(e[1],ha,hb)))}}
+   else if(phase_==='idle'&&q.length<4){const s=P.seg&&Math.random()<.75?P.seg:null;push_(s?sway(P.loop,...s):run(P.loop,0,last(P.loop)));rate=1}
+   if(petting&&phase_==='hold'&&T-(cat.sayP??-9)>3.6){cat.sayP=T;S.told=1;say(P.stroke[sayN++%P.stroke.length],true)}
+   // what was said about the hand goes when he goes back to what he was doing
+   else if(phase_==='idle'&&!petting&&!S.goal&&(T-sayT>6||S.told&&cur&&cur[0]===P.loop&&(pc_!==P.loop||cur[1]>hb+4||cur[1]<ha-4))){S.told=0;say(P.idle[Math.floor(T/7)%P.idle.length],true)}}
+  // a hand during a small action: he finishes it quickly
+  if(S.busy==='act'&&S.on&&!S.done&&(z||S.goal)){S.done=1;const e=cutq();if(e){const r=route(e[0],e[1],i=>i<2||i>last(e[0])-2);push_(r);rate=clamp(r.length/28,1.2,3);tween[5]=0}}
+  // ---- the clock: a frame is only left when the next one is ready
+  al+=clamp(alT-al,-dt/.13,dt/.13);
+  if(phase_==='out'){if(al<=0){S.on=false;S.busy=null;phase_='';S.emp=0;cur=null;q=[];c.style.display='none';c.width=c.height=1;A.key=B.key='';tidy(new Set);S.gap=(DOG?7:5)+Math.random()*6;lastIdle=T}}
+  else if(al>=1||!cur){clock+=dt*FPS*rate;let n=0;while(clock>=1&&q.length&&n<3){const e=q[0],C=reels[e[0]];if(!C.pics[e[1]]&&cur){clock=Math.min(clock,1);break}
+     if(!C.pics[e[1]])break;clock-=1;n++;q.shift();S.k=(S.k||0)+1;
+     if(cur&&(e[0]!==cur[0]||Math.abs(e[1]-cur[1])>3)){if(mix>=1){mix=0;[A,B]=[B,A];A.key=''}}
+     const f=CUE[p_+e[0]];if(f&&f[e[1]]&&cur&&e[1]>cur[1])f[e[1]]();cur=e;if(tween){if(tween[5]>0)tween[5]--;else tween[4]=(tween[4]||0)+1}}
+   if(mix<1)mix=Math.min(1,mix+dt*FPS/mixN);
+   if(!q.length&&after){const f=after;f()}}
+  if(phase_!=='out')S.emp=al>=1?1:0;else S.emp=0;
+  // the camera steps back for a wide pose and comes in again
+  if(S.on&&tween){const e=v=>{v=clamp(v,0,1);return v*v*v*(v*(v*6-15)+10)},x=(tween[4]||0)/Math.max(1,tween[2]),k=tween[3]?e(x/.3)*(1-e((x-.68)/.32)):tween[4]===1&&tween[2]===1?1:e(x),a=viewFor({vb:tween[0]}),b=viewFor({vb:tween[1]}),kk=S.done?Math.min(S.kk??1,k):k;S.kk=S.done?(S.kk+=(0-S.kk)*(1-Math.exp(-dt*5))):k;const w=S.done?S.kk:kk;view=a.map((v,i)=>v+(b[i]-v)*w);goal=view.slice()}
+  else if(phase_==='out'){goal=viewFor(RIG)}};
+ // ---- drawing
+ const show=(t,e)=>{const n=key(e);if(t.key===n)return true;const f=reels[e[0]].pics[e[1]];if(!f)return false;G.bindTexture(G.TEXTURE_2D,t.t);G.texImage2D(G.TEXTURE_2D,0,G.RGBA,G.RGBA,G.UNSIGNED_BYTE,f);t.key=n;t.box=reels[e[0]].box[e[1]];return true};
+ const quad=(t,a)=>{if(!t.box||a<=0)return;G.bindTexture(G.TEXTURE_2D,t.t);G.uniform4f(u.box,...t.box);G.uniform1f(u.al,a);G.drawArrays(G.TRIANGLE_STRIP,0,4)};
+ S.draw=dt=>{const tail=tl_&&RIG.back,X=S.ext;if(!S.on&&!tail&&!X){if(Tl.key==='ext')Tl.key='';if(c.style.display!=='none'){c.style.display='none';c.width=c.height=1}return}
+  if(c.width!==cv.width||c.height!==cv.height){c.width=cv.width;c.height=cv.height}c.style.display='block';G.viewport(0,0,c.width,c.height);G.clearColor(0,0,0,0);G.clear(G.COLOR_BUFFER_BIT);
+  let k=cw/view[2]/1024,tx=-view[0]/view[2]*cw,ty=-view[1]/view[3]*chh;G.uniform2f(u.scr,cw,chh);G.uniform3f(u.cam,k,tx,ty);
+  if(X){G.uniform3f(u.cam,...X.cam);G.uniform2f(u.cut,0,0);G.uniform4f(u.hand,0,0,0,0);G.uniform3f(u.press,0,0,0);G.blendFunc(G.ONE,G.ONE_MINUS_SRC_ALPHA);if(X.f&&Tl.ext!==X.i){G.bindTexture(G.TEXTURE_2D,Tl.t);G.texImage2D(G.TEXTURE_2D,0,G.RGBA,G.RGBA,G.UNSIGNED_BYTE,X.f);Tl.key='ext';Tl.ext=X.i}Tl.box=X.box;quad(Tl,X.a);return}
+  Tl.ext=-1;
+  // the push of the hand, on a spring
+  const on=ptr.down&&zone&&T>ptr.blocked?1:0,x=(ptr.x-tx)/k,y=(ptr.y-ty)/k,s=1/k;pr_+=(on-pr_)*(1-Math.exp(-dt*(on?18:7)));const gx=on?clamp(ptr.vx*chh/k*.05,-30,30):0,gy=on?clamp(ptr.vy*chh/k*.05,-30,30):0;for(let i=0;i<2;i++){const h=Math.min(dt,.04)/2;pv[0]+=((gx-push[0])*190-pv[0]*17)*h;pv[1]+=((gy-push[1])*190-pv[1]*17)*h;push[0]+=pv[0]*h;push[1]+=pv[1]*h}
+  if(on){S.hx=x;S.hy=y}G.uniform4f(u.hand,S.hx||0,S.hy||0,push[0],push[1]);G.uniform3f(u.press,0,0,pr_);
+  if(tail){show(Tl,['tail',tl_.i]);G.uniform2f(u.cut,.555*1536,.625*1536);G.blendFunc(G.ONE,G.ONE_MINUS_SRC_ALPHA);quad(Tl,tl_.a);const keep=new Set;for(let j=-16;j<17;j++)keep.add('tail:'+(tl_.i+j));if(tl_.i>112||tl_.i<24)for(let j=0;j<24;j++)keep.add('tail:'+j);tidy(keep);return}
+  G.uniform2f(u.cut,0,0);if(!cur)return;show(A,cur);G.blendFunc(G.ONE,G.ONE);if(mix<1){const t=mix*mix*(3-2*mix);quad(B,al*(1-t));quad(A,al*t)}else quad(A,al);
+  const keep=new Set([key(cur)]);q.slice(0,18).forEach(e=>keep.add(key(e)));tidy(keep)};
+ setTimeout(async()=>{const thrifty=navigator.connection&&navigator.connection.saveData;let i=0;for(const n of SPEC.order){if(thrifty&&i>=SPEC.min)return;if(i++===SPEC.min)await new Promise(r=>{const t=setInterval(()=>{if(S.seen>15&&!document.hidden){clearInterval(t);r()}},500)});try{await load(n)}catch(e){}}},1500)}
 // Ollie on foot: see-through drawings on a sheet of their own above the scene
 if(RIG.walk&&!RIG.walk.kind){const R=RIG.walk,c=document.createElement('canvas'),x=c.getContext('2d');c.id='walk';c.style='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:none';cv.after(c);const B=[],F={};let lastI=0,busy={};
  const need=i=>{if(F[i]||busy[i]||!B[i])return;busy[i]=1;createImageBitmap(B[i]).then(b=>{delete busy[i];F[i]=b},()=>{delete busy[i]})};
