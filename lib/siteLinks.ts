@@ -22,7 +22,7 @@ export const AGENT_REPO = `${GITHUB_URL}/allpath-agent`;
 export const POLARBEAR_REPO = `${GITHUB_URL}/PolarBear`;
 export const PAPER_URL = "https://arxiv.org/abs/2610.26662";
 
-export const TRADING_DEMO_COMMAND = `uvx --from git+${TRADING_REPO} allpath-trade demo`;
+export const TRADING_DEMO_COMMAND = "uvx allpath-trade demo";
 
 /** Host → the route tree it shows, for every host this app serves. */
 const TREES: Record<string, string> = {
