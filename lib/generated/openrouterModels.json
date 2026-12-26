@@ -1,6 +1,6 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-12-25T15:08:18.988Z",
+  "generatedAt": "2026-12-26T16:02:31.005Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
     {
@@ -15,7 +15,14 @@
       "label": "Tencent: Hy4.1 flash",
       "price": "$",
       "created": 1798084902,
-      "variantCount": 1
+      "variantCount": 2
+    },
+    {
+      "id": "tencent/hy4.1-flash:tee",
+      "label": "Tencent: Hy4.1 flash (TEE)",
+      "price": "$",
+      "created": 1798084902,
+      "variantCount": 2
     },
     {
       "id": "openai/gpt-6.2-cyber",
@@ -300,7 +307,7 @@
     {
       "id": "~moonshotai/kimi-pro-latest:tee",
       "label": "MoonshotAI: Kimi Pro Latest (TEE)",
-      "price": "$$$",
+      "price": "$$",
       "created": 1796047803,
       "variantCount": 2
     },
@@ -706,7 +713,7 @@
     {
       "id": "moonshotai/kimi-k3.1-pro:tee",
       "label": "MoonshotAI: Kimi K3.1 Pro (TEE)",
-      "price": "$$$",
+      "price": "$$",
       "created": 1792778188,
       "variantCount": 3
     },
@@ -2507,7 +2514,14 @@
       "label": "Qwen: Qwen3 Coder Next",
       "price": "$",
       "created": 1770164101,
-      "variantCount": 1
+      "variantCount": 2
+    },
+    {
+      "id": "qwen/qwen3-coder-next:tee",
+      "label": "Qwen: Qwen3 Coder Next (TEE)",
+      "price": "$",
+      "created": 1770164101,
+      "variantCount": 2
     },
     {
       "id": "openrouter/free",
@@ -2962,7 +2976,14 @@
       "label": "Qwen: Qwen3 30B A3B Instruct 2507",
       "price": "$",
       "created": 1753806965,
-      "variantCount": 1
+      "variantCount": 2
+    },
+    {
+      "id": "qwen/qwen3-30b-a3b-instruct-2507:tee",
+      "label": "Qwen: Qwen3 30B A3B Instruct 2507 (TEE)",
+      "price": "$",
+      "created": 1753806965,
+      "variantCount": 2
     },
     {
       "id": "z-ai/glm-4.5-air",
