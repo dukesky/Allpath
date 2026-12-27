@@ -1,6 +1,6 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-12-26T16:02:31.005Z",
+  "generatedAt": "2026-12-27T04:19:09.051Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
     {
@@ -1618,21 +1618,14 @@
       "label": "MoonshotAI: Kimi K3",
       "price": "$$",
       "created": 1784215858,
-      "variantCount": 3
+      "variantCount": 2
     },
     {
       "id": "moonshotai/kimi-k3:batch",
       "label": "MoonshotAI: Kimi K3 (batch)",
       "price": "$$",
       "created": 1784215858,
-      "variantCount": 3
-    },
-    {
-      "id": "moonshotai/kimi-k3:tee",
-      "label": "MoonshotAI: Kimi K3 (TEE)",
-      "price": "$$",
-      "created": 1784215858,
-      "variantCount": 3
+      "variantCount": 2
     },
     {
       "id": "meta/muse-spark-1.1",
@@ -2017,14 +2010,7 @@
       "label": "MoonshotAI: Kimi Latest",
       "price": "$$",
       "created": 1777318428,
-      "variantCount": 2
-    },
-    {
-      "id": "~moonshotai/kimi-latest:tee",
-      "label": "MoonshotAI: Kimi Latest (TEE)",
-      "price": "$$",
-      "created": 1777318428,
-      "variantCount": 2
+      "variantCount": 1
     },
     {
       "id": "~google/gemini-flash-latest",
@@ -2710,7 +2696,14 @@
       "label": "DeepSeek: DeepSeek V3.2",
       "price": "$",
       "created": 1764594642,
-      "variantCount": 1
+      "variantCount": 2
+    },
+    {
+      "id": "deepseek/deepseek-v3.2:tee",
+      "label": "DeepSeek: DeepSeek V3.2 (TEE)",
+      "price": "$",
+      "created": 1764594642,
+      "variantCount": 2
     },
     {
       "id": "anthropic/claude-opus-4.5",
@@ -2815,7 +2808,14 @@
       "label": "Qwen: Qwen3 VL 30B A3B Instruct",
       "price": "$",
       "created": 1759794476,
-      "variantCount": 1
+      "variantCount": 2
+    },
+    {
+      "id": "qwen/qwen3-vl-30b-a3b-instruct:tee",
+      "label": "Qwen: Qwen3 VL 30B A3B Instruct (TEE)",
+      "price": "$",
+      "created": 1759794476,
+      "variantCount": 2
     },
     {
       "id": "z-ai/glm-4.6",
@@ -2913,14 +2913,21 @@
       "label": "OpenAI: gpt-oss-120b",
       "price": "$",
       "created": 1754414231,
-      "variantCount": 2
+      "variantCount": 3
     },
     {
       "id": "openai/gpt-oss-120b:batch",
       "label": "OpenAI: gpt-oss-120b (batch)",
       "price": "$",
       "created": 1754414231,
-      "variantCount": 2
+      "variantCount": 3
+    },
+    {
+      "id": "openai/gpt-oss-120b:tee",
+      "label": "OpenAI: gpt-oss-120b (TEE)",
+      "price": "$",
+      "created": 1754414231,
+      "variantCount": 3
     },
     {
       "id": "openai/gpt-oss-20b",
