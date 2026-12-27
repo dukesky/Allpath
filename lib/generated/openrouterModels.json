@@ -1,6 +1,6 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-12-27T04:19:09.051Z",
+  "generatedAt": "2026-12-27T17:47:02.852Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
     {
@@ -85,7 +85,14 @@
       "label": "Meta: Muse Glimmer 1.5",
       "price": "$",
       "created": 1797630757,
-      "variantCount": 1
+      "variantCount": 2
+    },
+    {
+      "id": "meta/muse-glimmer-1.5:tee",
+      "label": "Meta: Muse Glimmer 1.5 (TEE)",
+      "price": "$",
+      "created": 1797630757,
+      "variantCount": 2
     },
     {
       "id": "~google/gemini-helium-latest",
@@ -2701,7 +2708,7 @@
     {
       "id": "deepseek/deepseek-v3.2:tee",
       "label": "DeepSeek: DeepSeek V3.2 (TEE)",
-      "price": "$",
+      "price": "$$",
       "created": 1764594642,
       "variantCount": 2
     },
