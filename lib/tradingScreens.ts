@@ -11,6 +11,8 @@
  */
 export type Screen = { src: string; alt: string; width: number; height: number };
 
+export type Clip = { video: string; poster: string; width: number; height: number; label: string };
+
 export type ScreenSet = {
   desk: Screen & {
     /** Part of the picture shown on phones, as fractions of its size. Leave
@@ -22,7 +24,7 @@ export type ScreenSet = {
   reviews: Screen;
   strategyDetail: Screen;
   timeline: Screen;
-  tour: { video: string; poster: string; width: number; height: number; label: string };
+  tour: Clip;
 };
 
 const size = { width: 1920, height: 1200 };
@@ -115,3 +117,25 @@ export const SETS = { v2: V2, v3: V3 } as const;
 
 /** The set shown on the product pages. */
 export const TRADING_SCREENS: ScreenSet = SETS.v3;
+
+const FILM_LABEL =
+  "Introduction film, 54 seconds. You tell the AI you like NVDA; together you turn it into a plan with a buy price, a target and a stop. It watches every day, the price reaches the buy level, it alerts you, and you approve, or let that strategy buy by itself. It runs on your own computer. All figures are sample data.";
+
+/** The introduction film. `allpath-intro-zh.mp4` in the same folder is the
+    Chinese cut, linked from the Chinese README. */
+export const INTRO_FILM: { wide: Clip; phone: Clip } = {
+  wide: {
+    width: 1920,
+    height: 1080,
+    video: "/trading/film/allpath-intro-en.mp4",
+    poster: "/trading/film/allpath-intro-en.jpg",
+    label: FILM_LABEL
+  },
+  phone: {
+    width: 1080,
+    height: 1920,
+    video: "/trading/film/allpath-intro-phone-en.mp4",
+    poster: "/trading/film/allpath-intro-phone-en.jpg",
+    label: FILM_LABEL
+  }
+};
