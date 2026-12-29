@@ -7,7 +7,7 @@ import { Section } from "../_site/SiteShell";
 import { pageMetadata } from "@/lib/pageMetadata";
 import { PAPER_URL, TRADING_DEMO_COMMAND, TRADING_REPO, TRADING_URL } from "@/lib/siteLinks";
 import { TRADING_SCREENS } from "@/lib/tradingScreens";
-import TourVideo from "./TourVideo";
+import TourVideo, { IntroFilm } from "./TourVideo";
 import TradingShell from "./TradingShell";
 
 export const metadata: Metadata = pageMetadata({
@@ -150,9 +150,9 @@ export default function TradingPage() {
             </dl>
           </div>
           <figure className="-mx-gutter mt-10 lg:mx-0 lg:mt-14">
-            <TourVideo />
+            <IntroFilm />
             <figcaption className="mt-3 px-gutter text-[15px] text-quiet lg:px-0">
-              Recorded from the demo. Sample data, not a real account.
+              54 seconds, with sound if you turn it on. Sample data and a simulated account, not real results.
             </figcaption>
           </figure>
         </div>
@@ -168,6 +168,12 @@ export default function TradingPage() {
           get a receipt. Only you can switch a strategy to <Setting>auto</Setting>, and the agent you chat with cannot
           place an order on its own.
         </p>
+        <figure className="mt-12">
+          <TourVideo />
+          <figcaption className="mt-3 text-[15px] text-quiet">
+            The same steps in the app itself, recorded from the demo. Sample data, not a real account.
+          </figcaption>
+        </figure>
       </Section>
 
       <Section>
