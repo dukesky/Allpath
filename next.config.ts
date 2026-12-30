@@ -20,6 +20,11 @@ const nextConfig: NextConfig = {
       {
         source: "/pet/pack/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }]
+      },
+      // Unlisted demo pages, one shelter or breeder animal each.
+      {
+        source: "/pets/demo/:animal/pack/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }]
       }
     ];
   },
@@ -41,7 +46,8 @@ const nextConfig: NextConfig = {
       { source: "/trading/game", destination: "/trading/game/index.html" },
       { source: "/trading/game/", destination: "/trading/game/index.html" },
       { source: "/mypets", destination: "/mypets/index.html" },
-      { source: "/pets", destination: "/pets/index.html" }
+      { source: "/pets", destination: "/pets/index.html" },
+      { source: "/pets/demo/:animal(vesper|mocha)", destination: "/pets/demo/:animal/index.html" }
     ];
   }
 };
