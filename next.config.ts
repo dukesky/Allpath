@@ -47,7 +47,7 @@ const nextConfig: NextConfig = {
       { source: "/trading/game/", destination: "/trading/game/index.html" },
       { source: "/mypets", destination: "/mypets/index.html" },
       { source: "/pets", destination: "/pets/index.html" },
-      { source: "/pets/demo/:animal(vesper|mocha)", destination: "/pets/demo/:animal/index.html" }
+      { source: "/pets/demo/:animal(vesper|mocha|samson|fortuna)", destination: "/pets/demo/:animal/index.html" }
     ];
   }
 };
