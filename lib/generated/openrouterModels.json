@@ -1,6 +1,6 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-12-31T05:00:09.925Z",
+  "generatedAt": "2026-12-31T19:30:34.793Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
     {
@@ -260,7 +260,14 @@
       "label": "Z.ai: GLM 5.4",
       "price": "$$",
       "created": 1796186836,
-      "variantCount": 1
+      "variantCount": 2
+    },
+    {
+      "id": "z-ai/glm-5.4:tee",
+      "label": "Z.ai: GLM 5.4 (TEE)",
+      "price": "$$",
+      "created": 1796186836,
+      "variantCount": 2
     },
     {
       "id": "amazon/ergo-1.0",
@@ -2935,20 +2942,6 @@
       "price": "$$$",
       "created": 1754411591,
       "variantCount": 1
-    },
-    {
-      "id": "mistralai/codestral-2508",
-      "label": "Mistral: Codestral 2508",
-      "price": "$",
-      "created": 1754079630,
-      "variantCount": 2
-    },
-    {
-      "id": "mistralai/codestral-2508:batch",
-      "label": "Mistral: Codestral 2508 (batch)",
-      "price": "$",
-      "created": 1754079630,
-      "variantCount": 2
     },
     {
       "id": "qwen/qwen3-coder-30b-a3b-instruct",
