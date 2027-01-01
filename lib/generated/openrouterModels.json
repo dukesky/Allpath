@@ -1,8 +1,15 @@
 {
   "source": "openrouter",
-  "generatedAt": "2026-12-31T19:30:34.793Z",
+  "generatedAt": "2027-01-01T19:27:11.855Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
+    {
+      "id": "river/river-1-base",
+      "label": "River: River-1 Base",
+      "price": "$$",
+      "created": 1798811598,
+      "variantCount": 1
+    },
     {
       "id": "moonshotai/kimi-k3.2-flash",
       "label": "MoonshotAI: Kimi K3.2 Flash",
@@ -1273,7 +1280,7 @@
     {
       "id": "google/gemini-3.8-flash:batch",
       "label": "Google: Gemini 3.8 Flash (batch)",
-      "price": "$",
+      "price": "$$",
       "created": 1788362056,
       "variantCount": 2
     },
@@ -1448,7 +1455,7 @@
     {
       "id": "google/gemini-3.7-flash:batch",
       "label": "Google: Gemini 3.7 Flash (batch)",
-      "price": "$",
+      "price": "$$",
       "created": 1786640581,
       "variantCount": 2
     },
@@ -1595,7 +1602,7 @@
     {
       "id": "google/gemini-3.6-flash:batch",
       "label": "Google: Gemini 3.6 Flash (batch)",
-      "price": "$",
+      "price": "$$",
       "created": 1784646733,
       "variantCount": 2
     },
