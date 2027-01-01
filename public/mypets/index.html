@@ -41,6 +41,7 @@ body.asking footer{visibility:hidden}
 @media(min-width:760px){#fix{position:fixed;right:22px;bottom:18px;margin:0}}
 @media(max-width:400px){#ask .o{gap:8px}#ask .o button{padding:0 15px}}
 #err{position:fixed;inset:0;display:none;place-items:center;padding:30px;text-align:center;font-size:18px}
+#age{position:fixed;left:22px;top:calc(max(18px,env(safe-area-inset-top)) + 46px);display:flex;gap:2px;font:500 14px/1 -apple-system,'PingFang SC',sans-serif}#age a,#age b{min-height:44px;display:flex;align-items:center;padding:0 10px 0 0;color:#75604d;text-decoration:none;font-weight:500;touch-action:manipulation}#age b{color:var(--ink);font-weight:700}#age a span{text-decoration:underline;text-underline-offset:5px;text-decoration-color:#0005}body.asking #age{display:none}#age a:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;border-radius:6px}
 </style></head><body>
 <canvas id="stage" role="img" aria-label="猫"></canvas>
 <img id="shade" alt=""><img id="hand" alt="">
@@ -498,7 +499,7 @@ const up=e=>{if(e.pointerId!==active)return;active=null;ptr.down=false;audio()};
 cv.addEventListener('pointerleave',()=>{if(!ptr.down)ptr.seen=false});cv.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
 const ui=$('#ask'),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e},link=(x,f)=>{const b=el('button','',x);b.onclick=f;return b};
-for(const id in PETS){const b=el('button','',PETS[id].name);b.setAttribute('aria-pressed',id===PET.id);b.onclick=()=>{if(id!==PET.id){location.hash=id;location.reload()}};$('#who3').append(b)}document.title='摸摸'+PET.name;cv.setAttribute('aria-label',PET.name+'，一只'+PET.look+'，正坐着等你摸');
+for(const id in PETS){const b=el('button','',PETS[id].name);b.setAttribute('aria-pressed',id===PET.id);b.onclick=()=>{if(id!==PET.id){location.hash=id;location.reload()}};$('#who3').append(b)}{const k={dudu:'minidudu',ollie:'miniollie',toffee:'minitoffee'}[PET.id];if(k){const d=document.createElement('div');d.id='age';d.innerHTML="<b>\u957f\u5927\u4e86</b><a href=\"/mypets/little#@\"><span>\u5c0f\u65f6\u5019</span></a>".replace('@',k);$('header').after(d)}}document.title='摸摸'+PET.name;cv.setAttribute('aria-label',PET.name+'，一只'+PET.look+'，正坐着等你摸');
 const panel=(...kids)=>{ui.replaceChildren(...kids);ui.hidden=false;const was=asking;asking=true;document.body.classList.add('asking');if(!was)size('glide')};
 const shut=msg=>{ui.hidden=true;asking=false;document.body.classList.remove('asking');size('glide');cat.stim=0;cat.offence=0;cat.away=0;cat.want='';sayMsg='';say(msg||'按住{n}，慢慢摸',true)};
 const row=(...b)=>{const d=el('div','b');d.append(...b);return d};
