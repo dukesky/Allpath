@@ -1,12 +1,12 @@
 {
   "source": "openrouter",
-  "generatedAt": "2027-01-01T19:27:11.855Z",
+  "generatedAt": "2027-01-01T22:57:53.743Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
     {
       "id": "river/river-1-base",
       "label": "River: River-1 Base",
-      "price": "$$",
+      "price": "$",
       "created": 1798811598,
       "variantCount": 1
     },
