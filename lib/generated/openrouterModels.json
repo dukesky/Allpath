@@ -1,6 +1,6 @@
 {
   "source": "openrouter",
-  "generatedAt": "2027-01-01T22:57:53.743Z",
+  "generatedAt": "2027-01-02T17:53:38.445Z",
   "minCreatedAt": "2025-03-01T00:00:00Z",
   "models": [
     {
@@ -988,6 +988,13 @@
       "label": "AionLabs: Aion 3.5",
       "price": "$$",
       "created": 1790170961,
+      "variantCount": 1
+    },
+    {
+      "id": "upstage/solar-mini4",
+      "label": "Upstage: Solar Mini 4",
+      "price": "$",
+      "created": 1790160358,
       "variantCount": 1
     },
     {
